@@ -20,7 +20,7 @@ function detectInitialBlitzDay() {
   if (now.getFullYear() === 2026 && now.getMonth() === 11) {
     const dayOfMonth = now.getDate();
     if (dayOfMonth >= 21 && dayOfMonth <= 25) {
-      return dayOfMonth - 20; // Dec 21 -> Day 1 ... Dec 25 -> Day 5
+      return dayOfMonth - 20;
     }
   }
   return 1;
@@ -68,11 +68,11 @@ const els = {
   memberBannerPct: document.getElementById("member-banner-pct"),
   memberBannerAction: document.getElementById("member-banner-action"),
 
-  dayTabs: document.getElementById("day-tabs"),
+  dayIndicators: document.getElementById("day-indicators"),
   prevDayBtn: document.getElementById("prev-day-btn"),
   nextDayBtn: document.getElementById("next-day-btn"),
   hideCompletedToggle: document.getElementById("hide-completed-toggle"),
-  dayEntryContainer: document.getElementById("day-entry-container"),
+  dayCarouselTrack: document.getElementById("day-carousel-track"),
 
   guideTitleHeading: document.getElementById("guide-title-heading"),
   guideSearchInput: document.getElementById("guide-search-input"),
@@ -94,6 +94,7 @@ const els = {
 };
 
 let toastTimer = null;
+let scrollRaf = null;
 
 function showToast(message, type = "info") {
   clearTimeout(toastTimer);
@@ -166,49 +167,35 @@ function updateSyncBadge(mode, errorText = "") {
     els.syncMetaText.textContent = "GitHub read-only · Add Team Key to save";
   } else {
     els.syncStatusLabel.textContent = "Local Only";
-    els.syncMetaText.textContent = "Local browser only · Click Team Sync to share";
+    els.syncMetaText.textContent = "Local only · Click Team Sync to share";
   }
 }
 
 /* =========================================================
-   RENDER: LEFT SIDEBAR & MEMBER BANNER
+   RENDER: MINIMAL SIDEBAR (NAMES ONLY) & TEAM STRIP
    ========================================================= */
 
-function renderSidebar() {
+function renderOverallProgress() {
   const total = TASKS.length;
   const completed = TASKS.filter((t) => isTaskDone(t.id)).length;
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   els.overallPercent.textContent = `${pct}%`;
-  els.overallCount.textContent = `${completed} / ${total} team tasks done`;
+  els.overallCount.textContent = `${completed} / ${total} tasks`;
   els.overallProgressbar.setAttribute("aria-valuenow", String(pct));
   els.overallProgressFill.style.width = `${pct}%`;
+}
 
+function renderSidebar() {
   els.sidebarMemberList.innerHTML = TEAM_MEMBERS.map((m) => {
-    const memberTasks = TASKS.filter((t) => taskAppliesToMember(t, m.name));
-    const doneCount = memberTasks.filter((t) => isTaskDone(t.id)).length;
-    const mPct = memberTasks.length > 0 ? Math.round((doneCount / memberTasks.length) * 100) : 0;
     const isSelected = state.selectedMember === m.name;
-
     return `
       <button
         type="button"
         class="sidebar-member-btn"
         data-select-member="${m.name}"
         aria-current="${isSelected ? "true" : "false"}"
-      >
-        <span class="member-avatar" style="background:${m.accent}" aria-hidden="true">${m.name.slice(0, 1)}</span>
-        <div class="sidebar-member-info">
-          <div class="sidebar-member-top">
-            <span class="sidebar-member-name">${m.name}</span>
-            <span class="sidebar-member-count">${doneCount}/${memberTasks.length}</span>
-          </div>
-          <div class="sidebar-member-role">${m.role}</div>
-          <div class="mini-track" aria-hidden="true">
-            <div class="mini-fill" style="width:${mPct}%; background:${m.accent}"></div>
-          </div>
-        </div>
-      </button>
+      >${m.name}</button>
     `;
   }).join("");
 }
@@ -229,27 +216,26 @@ function renderMemberBanner() {
 }
 
 /* =========================================================
-   RENDER: FOCUSED SINGLE-DAY ENTRY VIEW
+   RENDER: HORIZONTAL DAY CAROUSEL WITH CHEVRONS
    ========================================================= */
 
-function renderDayTabs() {
-  els.dayTabs.innerHTML = DAYS.map((d) => {
+function updateCarouselControls() {
+  els.dayIndicators.innerHTML = DAYS.map((d) => {
     const selected = state.selectedDay === d.day;
     const dayTasks = TASKS.filter((t) => t.day === d.day && taskAppliesToMember(t, state.selectedMember));
     const done = dayTasks.filter((t) => isTaskDone(t.id)).length;
     const complete = dayTasks.length > 0 && done === dayTasks.length;
-    const shortDate = d.dateLabel.split(", ")[1];
 
     return `
       <button
         type="button"
         role="tab"
-        class="day-tab-btn"
+        class="day-dot-btn"
         aria-selected="${selected}"
-        data-select-day="${d.day}"
+        data-jump-day="${d.day}"
       >
-        <span>Day ${d.day} · ${shortDate}</span>
-        <span class="day-tab-badge ${complete ? "complete" : ""}">${complete ? "✓" : `${done}/${dayTasks.length}`}</span>
+        <span>Day ${d.day}</span>
+        ${complete ? '<span class="day-dot-check" aria-label="completed">✓</span>' : ""}
       </button>
     `;
   }).join("");
@@ -258,86 +244,133 @@ function renderDayTabs() {
   els.nextDayBtn.disabled = state.selectedDay >= DAYS.length;
 }
 
-function renderDayEntry() {
-  const dayObj = DAYS.find((d) => d.day === state.selectedDay) || DAYS[0];
-  const dayTasksAll = TASKS.filter(
-    (t) => t.day === dayObj.day && taskAppliesToMember(t, state.selectedMember)
-  );
-  const dayTasksVisible = state.hideCompleted
-    ? dayTasksAll.filter((t) => !isTaskDone(t.id))
-    : dayTasksAll;
+function scrollToDay(dayNum, behavior = "smooth") {
+  const clamped = Math.max(1, Math.min(DAYS.length, Number(dayNum) || 1));
+  state.selectedDay = clamped;
+  const slide = els.dayCarouselTrack.querySelector(`[data-day-slide="${clamped}"]`);
+  if (slide) {
+    els.dayCarouselTrack.scrollTo({
+      left: slide.offsetLeft,
+      behavior
+    });
+  }
+  updateCarouselControls();
+}
 
-  const doneCount = dayTasksAll.filter((t) => isTaskDone(t.id)).length;
-  const isComplete = dayTasksAll.length > 0 && doneCount === dayTasksAll.length;
+function renderDayCarousel(preserveScrollInstant = true) {
+  els.dayCarouselTrack.innerHTML = DAYS.map((dayObj) => {
+    const dayTasksAll = TASKS.filter(
+      (t) => t.day === dayObj.day && taskAppliesToMember(t, state.selectedMember)
+    );
+    const dayTasksVisible = state.hideCompleted
+      ? dayTasksAll.filter((t) => !isTaskDone(t.id))
+      : dayTasksAll;
 
-  const tasksHtml = dayTasksVisible.map((task) => {
-    const entry = state.progress.tasks ? state.progress.tasks[task.id] : null;
-    const done = Boolean(entry && entry.done);
+    const doneCount = dayTasksAll.filter((t) => isTaskDone(t.id)).length;
+    const isComplete = dayTasksAll.length > 0 && doneCount === dayTasksAll.length;
 
-    let scopeTagHtml = `<span class="tag">All Team</span>`;
-    if (task.owners.length === 1 && task.owners[0] === state.selectedMember) {
-      scopeTagHtml = `<span class="tag tag-personal">${state.selectedMember}'s Task</span>`;
-    } else if (!task.owners.includes("All")) {
-      scopeTagHtml = `<span class="tag tag-partner">Partner: ${task.owners.join(" + ")}</span>`;
-    }
+    const tasksHtml = dayTasksVisible.map((task) => {
+      const entry = state.progress.tasks ? state.progress.tasks[task.id] : null;
+      const done = Boolean(entry && entry.done);
 
-    const stampHtml = done && entry && entry.by
-      ? `<span class="tag tag-done-stamp">Done by ${entry.by}${entry.at ? " · " + formatStampTime(entry.at) : ""}</span>`
-      : "";
+      let scopeTagHtml = `<span class="tag">All Team</span>`;
+      if (task.owners.length === 1 && task.owners[0] === state.selectedMember) {
+        scopeTagHtml = `<span class="tag tag-personal">${state.selectedMember}'s Task</span>`;
+      } else if (!task.owners.includes("All")) {
+        scopeTagHtml = `<span class="tag tag-partner">Partner: ${task.owners.join(" + ")}</span>`;
+      }
+
+      const stampHtml = done && entry && entry.by
+        ? `<span class="tag tag-done-stamp">Done by ${entry.by}${entry.at ? " · " + formatStampTime(entry.at) : ""}</span>`
+        : "";
+
+      return `
+        <li class="task-item ${done ? "done" : ""}">
+          <label class="task-label">
+            <input
+              type="checkbox"
+              class="task-checkbox"
+              data-task-id="${task.id}"
+              ${done ? "checked" : ""}
+            >
+            <div class="task-body">
+              <div class="task-title">${task.title}</div>
+              <p class="task-detail">${task.detail}</p>
+              <div class="task-meta">
+                <span class="tag tag-time">${task.timeBlock}</span>
+                ${scopeTagHtml}
+                <span class="tag">${task.category}</span>
+                ${stampHtml}
+              </div>
+            </div>
+          </label>
+        </li>
+      `;
+    }).join("");
+
+    const bodyContent = dayTasksVisible.length > 0
+      ? `<ul class="task-list">${tasksHtml}</ul>`
+      : `<div class="empty-state">
+           <p><strong>All tasks for Day ${dayObj.day} are done!</strong></p>
+           <p>Uncheck "Hide completed" to review completed items, or use the chevron to view the next day.</p>
+         </div>`;
 
     return `
-      <li class="task-item ${done ? "done" : ""}">
-        <label class="task-label">
-          <input
-            type="checkbox"
-            class="task-checkbox"
-            data-task-id="${task.id}"
-            ${done ? "checked" : ""}
-          >
-          <div class="task-body">
-            <div class="task-title">${task.title}</div>
-            <p class="task-detail">${task.detail}</p>
-            <div class="task-meta">
-              <span class="tag tag-time">${task.timeBlock}</span>
-              ${scopeTagHtml}
-              <span class="tag">${task.category}</span>
-              ${stampHtml}
+      <div class="day-slide" data-day-slide="${dayObj.day}">
+        <section class="day-card" aria-labelledby="day-heading-${dayObj.day}">
+          <div class="day-header">
+            <div>
+              <span class="day-kicker">${state.selectedMember} · Day ${dayObj.day} (${dayObj.dateLabel})</span>
+              <h3 id="day-heading-${dayObj.day}" class="day-title">${dayObj.title}</h3>
+              <p class="muted-text">${dayObj.subtitle}</p>
             </div>
+            <span class="day-pill ${isComplete ? "complete" : ""}">
+              ${doneCount} / ${dayTasksAll.length} done
+            </span>
           </div>
-        </label>
-      </li>
+          ${bodyContent}
+        </section>
+      </div>
     `;
   }).join("");
 
-  const bodyContent = dayTasksVisible.length > 0
-    ? `<ul class="task-list">${tasksHtml}</ul>`
-    : `<div class="empty-state">
-         <p><strong>All tasks for Day ${dayObj.day} are done!</strong></p>
-         <p>Uncheck "Hide completed tasks" to review completed items, or move to Day ${Math.min(dayObj.day + 1, 5)}.</p>
-       </div>`;
+  updateCarouselControls();
+  if (preserveScrollInstant) {
+    requestAnimationFrame(() => scrollToDay(state.selectedDay, "auto"));
+  }
+}
 
-  els.dayEntryContainer.innerHTML = `
-    <section class="day-card" aria-labelledby="focused-day-heading">
-      <div class="day-header">
-        <div>
-          <span class="day-kicker">${state.selectedMember} · Day ${dayObj.day} (${dayObj.dateLabel})</span>
-          <h3 id="focused-day-heading" class="day-title">${dayObj.title}</h3>
-          <p class="muted-text">${dayObj.subtitle}</p>
-        </div>
-        <span class="day-pill ${isComplete ? "complete" : ""}">
-          ${doneCount} / ${dayTasksAll.length} done
-        </span>
-      </div>
-      ${bodyContent}
-    </section>
-  `;
+function handleCarouselScroll() {
+  if (scrollRaf) cancelAnimationFrame(scrollRaf);
+  scrollRaf = requestAnimationFrame(() => {
+    const track = els.dayCarouselTrack;
+    const slides = [...track.querySelectorAll(".day-slide")];
+    if (slides.length === 0) return;
+
+    const currentScroll = track.scrollLeft;
+    let closestDay = state.selectedDay;
+    let minDist = Infinity;
+
+    for (const slide of slides) {
+      const dist = Math.abs(slide.offsetLeft - currentScroll);
+      if (dist < minDist) {
+        minDist = dist;
+        closestDay = Number(slide.dataset.daySlide);
+      }
+    }
+
+    if (closestDay !== state.selectedDay) {
+      state.selectedDay = closestDay;
+      updateCarouselControls();
+    }
+  });
 }
 
 function renderAll() {
+  renderOverallProgress();
   renderSidebar();
   renderMemberBanner();
-  renderDayTabs();
-  renderDayEntry();
+  renderDayCarousel(true);
 }
 
 /* =========================================================
@@ -413,6 +446,8 @@ function switchView(viewName) {
 
   if (viewName === "guides") {
     loadSelectedGuide();
+  } else {
+    requestAnimationFrame(() => scrollToDay(state.selectedDay, "auto"));
   }
 }
 
@@ -478,7 +513,6 @@ function openSyncModal() {
 }
 
 function bindEvents() {
-  // Signed-in user dropdown (stamps checkbox updates & jumps to your sidebar entry)
   els.activeMemberSelect.value = state.signedInMember;
   els.activeMemberSelect.addEventListener("change", () => {
     state.signedInMember = els.activeMemberSelect.value;
@@ -487,14 +521,14 @@ function bindEvents() {
     showToast(`Signed in as ${state.signedInMember}`);
   });
 
-  // Left sidebar member clicks
+  // Left sidebar name clicks
   els.sidebarMemberList.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-select-member]");
     if (!btn) return;
     selectMember(btn.dataset.selectMember);
   });
 
-  // Top nav tabs & banner quick-switch button
+  // Top nav tabs & banner quick-switch
   els.navTabs.forEach((tab) => {
     tab.addEventListener("click", () => switchView(tab.dataset.view));
   });
@@ -503,38 +537,34 @@ function bindEvents() {
     switchView(state.activeView === "tracker" ? "guides" : "tracker");
   });
 
-  // Day switcher tabs & Prev/Next buttons
-  els.dayTabs.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-select-day]");
+  // Horizontal carousel chevrons, indicators, & scroll sync
+  els.prevDayBtn.addEventListener("click", () => scrollToDay(state.selectedDay - 1, "smooth"));
+  els.nextDayBtn.addEventListener("click", () => scrollToDay(state.selectedDay + 1, "smooth"));
+
+  els.dayIndicators.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-day]");
     if (!btn) return;
-    state.selectedDay = Number(btn.dataset.selectDay);
-    renderDayTabs();
-    renderDayEntry();
+    scrollToDay(Number(btn.dataset.jumpDay), "smooth");
   });
 
-  els.prevDayBtn.addEventListener("click", () => {
-    if (state.selectedDay > 1) {
-      state.selectedDay--;
-      renderDayTabs();
-      renderDayEntry();
-    }
-  });
-
-  els.nextDayBtn.addEventListener("click", () => {
-    if (state.selectedDay < DAYS.length) {
-      state.selectedDay++;
-      renderDayTabs();
-      renderDayEntry();
+  els.dayCarouselTrack.addEventListener("scroll", handleCarouselScroll, { passive: true });
+  els.dayCarouselTrack.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      scrollToDay(state.selectedDay - 1, "smooth");
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      scrollToDay(state.selectedDay + 1, "smooth");
     }
   });
 
   els.hideCompletedToggle.addEventListener("change", () => {
     state.hideCompleted = els.hideCompletedToggle.checked;
-    renderDayEntry();
+    renderDayCarousel(true);
   });
 
-  // Task checkbox toggle
-  els.dayEntryContainer.addEventListener("change", (e) => {
+  // Task checkbox toggle inside any horizontal slide
+  els.dayCarouselTrack.addEventListener("change", (e) => {
     const cb = e.target.closest(".task-checkbox");
     if (!cb) return;
     handleTaskToggle(cb.dataset.taskId, cb.checked);
