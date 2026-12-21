@@ -115,10 +115,10 @@ Picture walking through 10 spots in your home (front gate → bedroom) and placi
 
 ## Nikki's 5-Day Checklist & Stage Role Tips
 
-* **Day 1 (Dec 21):** Read all 4 books aloud with team; memorize 20-Chapter Map + `Col 1:15–18` word for word.
-* **Day 2 (Dec 22):** Deep study of **Colossians 1–4**; lock in 10-Station Memory Palace; submit Colossians Fact Sheet + **20 Difficult KJV Questions** by 8:00 PM.
-* **Day 3 (Dec 23):** Study Backup **Ephesians 4–6**; run **30-question Eph vs. Col drill with KL** & Col 4 drill with Chak; pass team KJV Spelling Bee at 100%.
-* **Day 4 (Dec 24):** Lead Theme Book review; run **Mock Contests #1 & #2** on real whiteboard; log misses in Red Deck.
-* **Day 5 (Dec 25):** Review Red Deck + `Col 1:15–20` only; run **Mock Contest #3**; test backup markers & eraser; sleep 8 hours by 9:00 PM.
+* **Day 1 (Dec 22):** Read all 4 books aloud with team; memorize 20-Chapter Map + `Col 1:15–18` word for word.
+* **Day 2 (Dec 23):** Deep study of **Colossians 1–4**; lock in 10-Station Memory Palace; submit Colossians Fact Sheet + **20 Difficult KJV Questions** by 8:00 PM.
+* **Day 3 (Dec 24):** Study Backup **Ephesians 4–6**; run **30-question Eph vs. Col drill with KL** & Col 4 drill with Chak; pass team KJV Spelling Bee at 100%.
+* **Day 4 (Dec 25):** Lead Theme Book review; run **Mock Contests #1 & #2** on real whiteboard; log misses in Red Deck.
+* **Day 5 (Dec 26):** Review Red Deck + `Col 1:15–20` only; run **Mock Contest #3**; test backup markers & eraser; sleep 8 hours by 9:00 PM.
 
 **Stage Role — Board Cleaner & Helper:** Hold 2–3 tested backup markers and the microfiber eraser. Wipe the board 100% spotless right after judges record each score so zero old ink distracts on the next question, and keep the team calm and breathing!

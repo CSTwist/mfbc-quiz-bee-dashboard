@@ -1,38 +1,38 @@
 export const DAYS = [
   {
     day: 1,
-    dateLabel: "Mon, Dec 21",
+    dateLabel: "Tue, Dec 22",
     title: "Evening Kickoff",
     subtitle: "Rules check, role lock, 1-hour KJV read-through & 20-chapter map (~2.5 hrs)"
   },
   {
     day: 2,
-    dateLabel: "Tue, Dec 22",
+    dateLabel: "Wed, Dec 23",
     title: "Main Book Deep Study",
     subtitle: "Master your Main Part detail by detail & build 80 Difficult KJV questions (4–5 hrs)"
   },
   {
     day: 3,
-    dateLabel: "Wed, Dec 23",
+    dateLabel: "Thu, Dec 24",
     title: "Backup Study & Partner Drills",
     subtitle: "Complete Backup Parts, paired showdowns & 100% KJV Spelling Bee (4–5 hrs)"
   },
   {
     day: 4,
-    dateLabel: "Thu, Dec 24",
+    dateLabel: "Fri, Dec 25",
     title: "Difficult-Round Practice & Mocks #1–#2",
     subtitle: "Theme Book, OT quotes, lists & two full timed whiteboard mock contests (4–5 hrs)"
   },
   {
     day: 5,
-    dateLabel: "Fri, Dec 25",
+    dateLabel: "Sat, Dec 26",
     title: "Taper, Red Deck Polish, Mock #3 & Rest",
     subtitle: "Error-only review, final confidence mock, kit check & full 8 hours sleep (3 hrs max)"
   }
 ];
 
 export const TASKS = [
-  // DAY 1 — Mon, Dec 21
+  // DAY 1 — Tue, Dec 22
   {
     id: "d1-t1",
     day: 1,
@@ -88,7 +88,7 @@ export const TASKS = [
     category: "Admin"
   },
 
-  // DAY 2 — Tue, Dec 22
+  // DAY 2 — Wed, Dec 23
   {
     id: "d2-t1",
     day: 2,
@@ -135,7 +135,7 @@ export const TASKS = [
     category: "Main"
   },
 
-  // DAY 3 — Wed, Dec 23
+  // DAY 3 — Thu, Dec 24
   {
     id: "d3-t1",
     day: 3,
@@ -218,7 +218,7 @@ export const TASKS = [
     category: "Drill"
   },
 
-  // DAY 4 — Thu, Dec 24
+  // DAY 4 — Fri, Dec 25
   {
     id: "d4-t1",
     day: 4,
@@ -256,7 +256,7 @@ export const TASKS = [
     category: "Mock"
   },
 
-  // DAY 5 — Fri, Dec 25
+  // DAY 5 — Sat, Dec 26
   {
     id: "d5-t1",
     day: 5,
@@ -289,7 +289,7 @@ export const TASKS = [
     day: 5,
     timeBlock: "Evening (9:00 PM Hard Stop)",
     title: "Team Prayer, Seating Check & Full 8 Hours Sleep",
-    detail: "Pray together, confirm stage seating order once, and get a full 8 hours of sleep before departing for Cabatuan on December 26!",
+    detail: "Pray together, confirm stage seating order once, and get a full 8 hours of sleep before contest day!",
     owners: ["All"],
     category: "Team"
   }

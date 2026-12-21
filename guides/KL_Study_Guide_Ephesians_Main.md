@@ -127,10 +127,10 @@
 
 ## KL's 5-Day Checklist & Stage Role Tips
 
-* **Day 1 (Dec 21):** Read all 4 books aloud with team; memorize 20-Chapter Map + `Col 1:17–18`.
-* **Day 2 (Dec 22):** Deep study of **Ephesians 1–6**; write Ephesians Fact Sheet + **20 Difficult KJV Questions** by 8:00 PM.
-* **Day 3 (Dec 23):** Study Backup **Colossians 1–2**; run **30-question Eph vs. Col drill with Nikki**; pass team KJV Spelling Bee at 100%.
-* **Day 4 (Dec 24):** Review OT quotes, lists, & Theme Book; run **Mock Contests #1 & #2** as **Board Writer**; log misses in Red Deck.
-* **Day 5 (Dec 25):** Review Red Deck only; run **Mock Contest #3**; test all markers; sleep 8 hours by 9:00 PM.
+* **Day 1 (Dec 22):** Read all 4 books aloud with team; memorize 20-Chapter Map + `Col 1:17–18`.
+* **Day 2 (Dec 23):** Deep study of **Ephesians 1–6**; write Ephesians Fact Sheet + **20 Difficult KJV Questions** by 8:00 PM.
+* **Day 3 (Dec 24):** Study Backup **Colossians 1–2**; run **30-question Eph vs. Col drill with Nikki**; pass team KJV Spelling Bee at 100%.
+* **Day 4 (Dec 25):** Review OT quotes, lists, & Theme Book; run **Mock Contests #1 & #2** as **Board Writer**; log misses in Red Deck.
+* **Day 5 (Dec 26):** Review Red Deck only; run **Mock Contest #3**; test all markers; sleep 8 hours by 9:00 PM.
 
 **Stage Role — Board Writer:** Sit dead center with marker uncapped and ready. Start writing by **second 6** in **LARGE, BOLD ALL-CAPS** so judges at the back can read it instantly. Pause at **second 11** so **Lanze** (beside you) checks KJV spelling before you raise the board cleanly on signal!

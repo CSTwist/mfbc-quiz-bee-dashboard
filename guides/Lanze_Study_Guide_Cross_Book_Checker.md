@@ -135,10 +135,10 @@
 
 ## Lanze's 5-Day Checklist & Stage Role Tips
 
-* **Day 1 (Dec 21):** Read all 4 books aloud with team; memorize 20-Chapter Map + `Col 1:17–18`; set up shared Anki/Quizlet deck.
-* **Day 2 (Dec 22):** Load all 80 team Difficult Questions into shared deck; drill Master Trap & Spelling Sheet; start Backup **Galatians 1–3**.
-* **Day 3 (Dec 23):** Finish Backup **Galatians 4–6** & **Philippians 3–4**; run **Galatians + Phil 3 drill with Shunjee**; lead the **Full-Team KJV Spelling Bee**!
-* **Day 4 (Dec 24):** Lead OT quotes, lists, & KJV vocab review; run **Mock Contests #1 & #2** as Spelling & Format Checker; build Red Deck.
-* **Day 5 (Dec 25):** Review Red Deck + KJV Spelling Watchlist; run **Mock Contest #3**; sleep 8 hours by 9:00 PM.
+* **Day 1 (Dec 22):** Read all 4 books aloud with team; memorize 20-Chapter Map + `Col 1:17–18`; set up shared Anki/Quizlet deck.
+* **Day 2 (Dec 23):** Load all 80 team Difficult Questions into shared deck; drill Master Trap & Spelling Sheet; start Backup **Galatians 1–3**.
+* **Day 3 (Dec 24):** Finish Backup **Galatians 4–6** & **Philippians 3–4**; run **Galatians + Phil 3 drill with Shunjee**; lead the **Full-Team KJV Spelling Bee**!
+* **Day 4 (Dec 25):** Lead OT quotes, lists, & KJV vocab review; run **Mock Contests #1 & #2** as Spelling & Format Checker; build Red Deck.
+* **Day 5 (Dec 26):** Review Red Deck + KJV Spelling Watchlist; run **Mock Contest #3**; sleep 8 hours by 9:00 PM.
 
 **Stage Role — Spelling & Format Checker:** Sit right beside **KL** (Board Writer). During **seconds 11–14**, scan every letter on the whiteboard for KJV spelling (`Agar`, `Colosse`, `Euodias`, `Luke`, `Timotheus`, `Hierapolis`) and confirm the format matches the exact question asked (`Book Chapter:Verse` vs. name vs. exact phrase) before KL raises the board!

@@ -118,11 +118,11 @@
 
 ## Chak's 5-Day Checklist & Team Captain Stage Tips
 
-* **Day 1 (Dec 21):** Call/text **Angel Grace Jimenez (`09345522688`)** to verify rules; lead aloud read-through; memorize 20-Chapter Map + `Col 1:17–18`.
-* **Day 2 (Dec 22):** Deep study of **Philippians 1–4**; submit Philippians Fact Sheet + **20 Difficult KJV Questions** by 8:00 PM.
-* **Day 3 (Dec 23):** Study Backup **Ephesians 1–3** & **Colossians 3–4**; drill Col 4 Memory Palace with Nikki; pass team KJV Spelling Bee at 100%.
-* **Day 4 (Dec 24):** Lead **Mock Contests #1 & #2** as Team Captain; track team miss categories in Red Deck.
-* **Day 5 (Dec 25):** Review Red Deck only; run **Mock Contest #3**; confirm whiteboard kit is packed; sleep 8 hours by 9:00 PM.
+* **Day 1 (Dec 22):** Call/text **Angel Grace Jimenez (`09345522688`)** to verify rules; lead aloud read-through; memorize 20-Chapter Map + `Col 1:17–18`.
+* **Day 2 (Dec 23):** Deep study of **Philippians 1–4**; submit Philippians Fact Sheet + **20 Difficult KJV Questions** by 8:00 PM.
+* **Day 3 (Dec 24):** Study Backup **Ephesians 1–3** & **Colossians 3–4**; drill Col 4 Memory Palace with Nikki; pass team KJV Spelling Bee at 100%.
+* **Day 4 (Dec 25):** Lead **Mock Contests #1 & #2** as Team Captain; track team miss categories in Red Deck.
+* **Day 5 (Dec 26):** Review Red Deck only; run **Mock Contest #3**; confirm whiteboard kit is packed; sleep 8 hours by 9:00 PM.
 
 **Stage Role — Team Captain (Who Answers First?):**
 * **Gal 1–6:** Shunjee (Main) + Lanze (Backup) · **Eph 1–3:** KL + Chak · **Eph 4–6:** KL + Nikki · **Phil 1–2:** Chak + Shunjee · **Phil 3–4:** Chak + Lanze · **Col 1–2:** Nikki + KL · **Col 3–4:** Nikki + Chak.

@@ -2,7 +2,7 @@
 
 Accessible, zero-build **GitHub Pages** dashboard for **Chak, KL, Lanze, Shunjee, and Nikki** preparing for the **77th VFFBC-AFC Keswick Conference Ultimate Bible Quiz Bee** (December 26–29, 2026 | Cabatuan, Iloilo).
 
-* **Daily Tasks (Main Page):** Minimal left sidebar with all 5 names and a horizontally scrolling 5-day checklist (Dec 21–25, 2026) navigated with chevrons or swipe.
+* **Daily Tasks (Main Page):** Minimal left sidebar with all 5 names and a horizontally scrolling 5-day checklist (Dec 22–26, 2026) navigated with chevrons or swipe.
 * **Study Guides (Web + PDF):** Full KJV Study Guides for all 5 team members with mobile-friendly tables, collapsible self-test Answer Keys, and one-click **Download PDF** files.
 * **Real-Time Shared Progress via Supabase:** Zero login, zero tokens, and zero manual refresh needed—every checkbox tap updates all 5 teammates' screens in real time via Supabase Realtime WebSockets (`public.task_progress`).
 

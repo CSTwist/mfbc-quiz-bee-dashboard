@@ -15,8 +15,8 @@ function detectInitialBlitzDay() {
   const now = new Date();
   if (now.getFullYear() === 2026 && now.getMonth() === 11) {
     const dayOfMonth = now.getDate();
-    if (dayOfMonth >= 21 && dayOfMonth <= 25) {
-      return dayOfMonth - 20;
+    if (dayOfMonth >= 22 && dayOfMonth <= 26) {
+      return dayOfMonth - 21;
     }
   }
   return 1;
