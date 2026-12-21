@@ -6,71 +6,37 @@
 
 ## Know in Full: Philippians 1–4
 
-* **Senders (`1:1`):** **Paul and Timotheus**, to saints at **Philippi** with **bishops and deacons** · **Direct OT Quotes:** **0** *(Isa 45:23 allusion in `2:10–11`)*.
+### Philippians Chapter 1
+**Paul and Timotheus**, calling themselves servants of Jesus Christ, write from prison to all the saints at **Philippi**, specifically greeting the **bishops and deacons** (`1:1`). Paul thanks God for their partnership in the gospel and expresses confidence that God, who began a good work in them, will perform it until the day of Jesus Christ (`1:6`). He reassures them that his chains have actually advanced the gospel—his bonds in Christ are known throughout **all the palace** (`1:13`), and even though some preach Christ out of envy and strife while others preach out of good will (`1:15`), Paul rejoices that Christ is preached. Torn in a **strait betwixt two** between departing to be with Christ or staying to help them (`1:23`), Paul declares, *"For to me **to live is Christ, and to die is gain**"* (`1:21`), and urges them to stand firm together in one spirit.
 
-| Ch | High-Yield KJV Facts & Traps |
-| :---: | :--- |
-| **Phil 1** | Confidence in God's good work (`1:6`). Bonds known in **all the palace** (`1:13`). Some preach of envy/strife, others of good will (`1:15`). **`1:21`** (*to live is Christ, to die is gain*). In a **strait betwixt two** (`1:23`). |
-| **Phil 2** | Esteem other better (`2:3`). **Humility of Christ (`2:5–11`):** form of God → no reputation → servant → death of the cross → highly exalted, name above every name, every knee bow. Work out salvation (`2:12–13`); without murmurings/disputings (`2:14`). Sending **Timotheus** (`2:19–23`) & **Epaphroditus** (`2:25–30`, sick nigh unto death). |
-| **Phil 3** | Beware dogs, evil workers, **`the concision`** (`3:2`). **7-Point Pedigree (`3:5–6`):** circumcised **`eighth day`**, stock of Israel, tribe of **`Benjamin`**, Hebrew of Hebrews, **Pharisee**, zeal (persecuting church), law-righteousness blameless. Counts all as **dung** (`3:8`). **Press toward the mark** (`3:14`). Conversation in heaven (`3:20`). |
-| **Phil 4** | *"My joy and crown"* (`4:1`). **`Euodias`** & **`Syntyche`** be of same mind (`4:2`). True **`yokefellow`** & **`Clement`** in book of life (`4:3`). **Rejoice alway** (`4:4`). Peace of God (`4:6–7`). **6 Things + 2 Qualities (`4:8`)**. Contentment (`4:11`); **`4:13`**. Departed **`Macedonia`** (`4:15`); sent **`once and again`** in **`Thessalonica`** (`4:16`). Supply all need (`4:19`). Greetings chiefly from **`Caesar's household`** (`4:22`). |
+### Philippians Chapter 2
+Paul pleads for humble unity, urging them to esteem others better than themselves (`2:3`) and to have the same mind as Christ Jesus (`2:5`). In the great **Humility of Christ** passage (`2:5–11`), Christ—being in the form of God—made himself of no reputation, took the form of a servant, and humbled himself unto the death of the cross; therefore God highly exalted him and gave him a name above every name, so that every knee will bow and every tongue confess that Jesus Christ is Lord *(an echo of Isaiah 45:23—note that Philippians has no direct formal Old Testament quotations)*. Paul tells them to work out their own salvation with fear and trembling because God works in them (`2:12–13`), and to do everything without murmurings and disputings (`2:14`). He then shares his travel plans: he hopes to send **Timotheus**, whom he calls likeminded (`2:19–23`), and is immediately sending back **Epaphroditus**, their messenger who had been **sick nigh unto death** while risking his life for Christ's work (`2:25–30`).
 
-* **Key Verbatim Verses (KJV):**
-  * `1:6` — *"Being confident of this very thing, that he which hath begun a good work in you will perform it until the day of Jesus Christ:"* (`B C O T V T, T H W H B A G W I Y W P I U T D O J C`)
-  * `1:21` — *"For to me to live is Christ, and to die is gain."* (`F T M T L I C, A T D I G`)
-  * `3:14` — *"I press toward the mark for the prize of the high calling of God in Christ Jesus."* (`I P T T M F T P O T H C O G I C J`)
-  * `4:8` — **true, honest, just, pure, lovely, of good report**; if any **virtue**, if any **praise**, think on these things.
-  * `4:13` — *"I can do all things through Christ which strengtheneth me."* (`I C D A T T C W S M`)
-* **KJV Spelling Watch:** `Euodias` *(not Euodia)* · `Syntyche` · `Epaphroditus` · `Timotheus` · `concision` · `yokefellow` · `Thessalonica` · `Macedonia`.
+### Philippians Chapter 3
+Paul shifts to a sharp warning against legalistic teachers: *"Beware of dogs, beware of evil workers, beware of **the concision**"* (`3:2`). To prove that heritage cannot save, Paul lays out his own seven-point Hebrew pedigree (`3:5–6`): circumcised the **eighth day**, of the stock of Israel, of the tribe of **Benjamin**, a Hebrew of the Hebrews, a **Pharisee** regarding the law, zealous enough to persecute the church, and blameless in legal righteousness. Yet he counts all of those credentials as **dung** compared to knowing Christ by faith (`3:8`). Forgetting what is behind, Paul says, *"I **press toward the mark** for the prize of the high calling of God in Christ Jesus"* (`3:14`), reminding them that their conversation (citizenship) is in heaven (`3:20`).
+
+### Philippians Chapter 4
+Calling the Philippians *"my joy and crown"* (`4:1`), Paul personally urges two women—**Euodias** and **Syntyche**—to be of the same mind (`4:2`), and asks his **"true yokefellow"** to help them, noting that **Clement** and his other fellowlabourers have their names in the book of life (`4:3`). He commands them to **"Rejoice in the Lord alway"** (`4:4`), trade anxiety for prayer so the peace of God guards their hearts (`4:6–7`), and think on whatever is **true, honest, just, pure, lovely, and of good report**—anything of **virtue** or **praise** (`4:8`). Paul testifies that he has learned to be content in every state (`4:11`) because *"I can do all things through **Christ which strengtheneth me**"* (`4:13`). He thanks them for being the only church that supported him when he departed from **Macedonia** (`4:15`) and for sending aid **once and again** while he was in **Thessalonica** (`4:16`), promising that God will supply all their need (`4:19`), and closes with greetings from the saints, chiefly **"they that are of Caesar's household"** (`4:22`).
 
 ---
 
 ## Also Review: Ephesians 1–3
 
-* **Sender Trap (`1:1`):** **Paul alone** *(no Timotheus)*.
-* **Eph 1:** Spiritual blessings in heavenly places (`1:3`); redemption through blood (`1:7`); sealed w/ Holy Spirit (`1:13`); 1st Prayer (`1:15–23`); Christ **head over all things to the church, which is his body** (`1:22–23`).
-* **Eph 2:** Saved by grace through faith, not of works (`2:8–9`); His workmanship (`2:10`); aliens from **`commonwealth of Israel`** (`2:12`); broke down **`middle wall of partition`** (`2:14`); twain → one new man (`2:15`); Christ chief corner stone (`2:20`).
-* **Eph 3:** Mystery: Gentiles fellowheirs (`3:6`); *"less than the least of all saints"* (`3:8`); 2nd Prayer (`3:14–21`); **4 dimensions of love (`3:18`)**: **breadth, length, depth, height**; exceeding abundantly (`3:20`).
+### Ephesians Chapter 1
+Writing **alone** (without Timotheus, `1:1`), Paul opens by praising God for blessing believers with all spiritual blessings in heavenly places (`1:3`). God chose them before the foundation of the world (`1:4`), redeemed them through Christ's blood (`1:7`), and sealed them with the Holy Spirit of promise (`1:13`). Paul then prays (`1:15–23`) that God would give them wisdom to grasp the power that raised Christ from the dead and set him as **head over all things to the church, which is his body** (`1:22–23`).
+
+### Ephesians Chapter 2
+Paul reminds the Ephesians that they were once dead in trespasses and sins (`2:1`), following the prince of the power of the air (`2:2`), until God made them alive and seated them in heavenly places in Christ (`2:5–6`). Salvation is **by grace through faith**, the gift of God and not of works (`2:8–9`), making believers His **workmanship** created for good works (`2:10`). Once Gentiles were aliens from the **commonwealth of Israel** (`2:12`), but Christ brought them near by his blood (`2:13`), broke down the **middle wall of partition** between Jew and Gentile (`2:14`), made the two into one new man (`2:15`), and built them into one household with Jesus Christ as the **chief corner stone** (`2:20`).
+
+### Ephesians Chapter 3
+Calling himself the prisoner of Jesus Christ for the Gentiles (`3:1`), Paul explains the **mystery** now revealed: Gentiles are fellowheirs and part of the same body through the gospel (`3:6`). Humbly describing himself as *"less than the least of all saints"* (`3:8`), Paul bows his knees in a second prayer (`3:14–21`) that Christ may dwell in their hearts by faith and that they may comprehend the **breadth, length, depth, and height** of Christ's love (`3:18`). He closes with a soaring praise to God, who is able to do **exceeding abundantly** above all we ask or think (`3:20`).
 
 ---
 
 ## Also Review: Colossians 3–4
 
-* **Col 3 Lists & Code:** Seek things above (`3:1–2`). **5 to mortify (`3:5`):** fornication, uncleanness, inordinate affection, evil concupiscence, covetousness (idolatry). **6 to put off (`3:8–9`):** anger, wrath, malice, blasphemy, filthy communication, lying. **Put on (`3:12–14`):** `bowels of mercies`, kindness, humbleness of mind, meekness, longsuffering, forbearing/forgiving, charity (bond of perfectness). **`3:16`:** *"Let the word of Christ dwell in you richly"* + psalms/hymns. **Code (`3:18–4:1`):** husbands *"be not bitter"* (`3:19`); fathers *"lest they be discouraged"* (`3:21`); servants no `eyeservice`/`menpleasers` (`3:22`); heartily as to the Lord (`3:23`).
-* **Col 4 Extra (`4:5–6, 16, 18`):** Redeeming the time (`4:5`); speech **seasoned with salt** (`4:6`); swap letter with **Laodicea** (`4:16`); *"Remember my bonds"* (`4:18`).
+### Colossians Chapter 3
+Because believers are risen with Christ, Paul tells them to set their affection on **things above**, where Christ sits at God's right hand (`3:1–2`). They must mortify five earthly sins—fornication, uncleanness, inordinate affection, evil concupiscence, and covetousness, which is idolatry (`3:5`)—and put off six more: anger, wrath, malice, blasphemy, filthy communication, and lying (`3:8–9`). In their place, they should put on **bowels of mercies**, kindness, humbleness of mind, meekness, longsuffering, forgiveness, and above all **charity**, the bond of perfectness (`3:12–14`), letting *"the **word of Christ** dwell in you richly"* with psalms, hymns, and spiritual songs (`3:16`). Paul closes the chapter with brief household instructions (`3:18–4:1`): wives submit, husbands love and **"be not bitter against them"** (`3:19`), children obey, fathers do not provoke children **"lest they be discouraged"** (`3:21`), and servants work heartily as to the Lord rather than with **eyeservice** as **menpleasers** (`3:22–23`).
 
-| # | KJV Name | Ref | Key Role / Cue |
-| :---: | :--- | :---: | :--- |
-| 1 | **Tychicus** | `4:7` | Beloved brother, faithful minister, fellowservant (carrier) |
-| 2 | **Onesimus** | `4:9` | Faithful & beloved brother, one of you *(Colossians only)* |
-| 3 | **Aristarchus** | `4:10` | Fellowprisoner |
-| 4 | **`Marcus`** | `4:10` | Sister's son to Barnabas |
-| 5 | **Jesus (Justus)** | `4:11` | Of the circumcision, fellowworker |
-| 6 | **Epaphras** | `4:12–13` | Fervent in prayer; zeal for Colosse, **Laodicea**, **Hierapolis** |
-| 7 | **`Luke`** | `4:14` | **Beloved physician** *(KJV = `Luke`, NOT `Lucas`!)* |
-| 8 | **Demas** | `4:14` | Greets alongside Luke |
-| 9 | **`Nymphas`** | `4:15` | Church in his house |
-| 10 | **Archippus** | `4:17` | *"Take heed to the ministry... that thou fulfil it"* |
-
----
-
-## Self-Test (10 Qs)
-
-**Easy (1–3):**
-1. Name the two church offices greeted in `Phil 1:1`.
-2. Complete `Phil 4:13`: *"I can do all things through ..."*
-3. What is Luke's title in `Col 4:14` (and exact KJV spelling of his name)?
-
-**Average (4–7):**
-4. Spell the two women Paul exhorts in `Phil 4:2` (KJV).
-5. Which tribe was Paul from, and on what day was he circumcised (`Phil 3:5`)?
-6. Which city sent aid to Paul "once and again" (`Phil 4:16`), and which group sends greetings "chiefly" (`Phil 4:22`)?
-7. What are the 4 dimensions of Christ's love in `Eph 3:18`?
-
-**Difficult (8–10):**
-8. List all 6 "whatsoever things" in `Phil 4:8` (exact KJV).
-9. What KJV term names the legalists in `Phil 3:2`, and which wall is broken down in `Eph 2:14`?
-10. In `Col 4`, who is "sister's son to Barnabas" (`4:10`), who has a house church (`4:15`), and which 2 nearby cities are named (`4:13`)?
-
-### KJV Answer Key
-1. **Bishops and deacons** (`Phil 1:1`) · 2. **"...Christ which strengtheneth me."** (`Phil 4:13`) · 3. **The beloved physician**; **`Luke`** *(not Lucas)* (`Col 4:14`) · 4. **`Euodias`** and **`Syntyche`** (`Phil 4:2`) · 5. **Benjamin**; **eighth day** (`Phil 3:5`) · 6. **Thessalonica** (`4:16`); **they that are of Caesar's household** (`4:22`) · 7. **Breadth, length, depth, height** (`Eph 3:18`) · 8. **True, honest, just, pure, lovely, of good report** (`Phil 4:8`) · 9. **`The concision`** (`Phil 3:2`); **`middle wall of partition`** (`Eph 2:14`) · 10. **`Marcus`** (`4:10`); **`Nymphas`** (`4:15`); **Laodicea** and **Hierapolis** (`4:13`).
+### Colossians Chapter 4
+Paul calls the church to continue steadfastly in prayer (`4:2`), walk in wisdom toward outsiders while **redeeming the time** (`4:5`), and keep their speech gracious and **seasoned with salt** (`4:6`). He then sends greetings through a remarkable ten-person closing roster (`4:7–17`): **Tychicus** (beloved brother, faithful minister, and fellowservant) carries the letter together with **Onesimus** (faithful and beloved brother, one of them—a detail unique to Colossians). Greetings also come from **Aristarchus** (Paul's fellowprisoner), **Marcus** (sister's son to Barnabas), **Jesus, which is called Justus** (of the circumcision), and **Epaphras**, who prays fervently and has great zeal for **Colosse**, **Laodicea**, and **Hierapolis** (`4:12–13`). **Luke**, the **beloved physician**, and **Demas** also send greetings (`4:14`), while Paul greets **Nymphas** and the church in his house (`4:15`), instructs them to swap letters with **Laodicea** (`4:16`), tells **Archippus** to fulfill his ministry (`4:17`), and signs off in his own hand: *"Remember my bonds"* (`4:18`).

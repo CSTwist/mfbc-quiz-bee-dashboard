@@ -4,79 +4,36 @@
 
 ---
 
-## Eph vs. Col Trap Table
+## Know in Full: How the Four Letters Connect and Differ
 
-| Trap Point | **Ephesians** | **Colossians** |
-| :--- | :--- | :--- |
-| **Sender (`1:1`)** | **Paul alone** | **Paul and Timotheus** |
-| **Big Focus** | Church (Body); calm teaching | Christ (Head); warns vs. heresy (Ch. 2) |
-| **Redemption** | `1:7` — *"riches of his grace"* | `1:14` — *"even the forgiveness of sins"* |
-| **Head of Church** | `1:22–23` — *"head over all things"* | `1:18` — *"have the preeminence"* *(Theme)* |
-| **Barrier Removed** | `2:14` — **`middle wall of partition`** | `2:14` — **`handwriting of ordinances`** |
-| **Psalms Trigger** | `5:18–19` — **"be filled with the Spirit"** | `3:16` — **"word of Christ dwell in you richly"** |
-| **Redeeming Time** | `5:16` — *"...because the days are evil"* | `4:5` — *"Walk in wisdom toward them that are without"* |
-| **Household Code** | `5:22–6:9` — Gen 2:24; 5th Commandment (`6:2–3`) | `3:18–4:1` — *"be not bitter"* (`3:19`); *"lest discouraged"* (`3:21`) |
-| **Letter Carrier** | **Tychicus alone** (`6:21`) | **Tychicus + Onesimus** (`4:7–9`) |
+### Setting, Senders, and Letter Carriers
+The four contest books divide cleanly into two settings: **Galatians** is an urgent, fiery defense of grace written by Paul together with **"all the brethren which are with me"** (no Timothy) to the churches of **Galatia** (`Gal 1:1–2`), while **Ephesians, Philippians, and Colossians** are Prison Epistles written from chains. Among the Prison Epistles, **Ephesians** is sent by **Paul alone** (`Eph 1:1`) and carried by **Tychicus alone** (`Eph 6:21`), the only companion named in the entire letter. **Philippians** is sent by **Paul and Timotheus** to the saints with **bishops and deacons** (`Phil 1:1`), and **Colossians** is also sent by **Paul and Timotheus** to **Colosse** (`Col 1:1–2`), carried by **Tychicus and Onesimus** together (`Col 4:7–9`).
+
+### Ephesians vs. Colossians (The Twin Letters)
+Because Ephesians and Colossians share many parallel passages, quiz questions often swap their wording. **Ephesians** calmly centers on **the Church (the Body)**, picturing believers already seated in heavenly places (`Eph 2:6`), breaking down the **middle wall of partition** (`Eph 2:14`), being **filled with the Spirit** before speaking in psalms and hymns (`Eph 5:18–19`), **redeeming the time because the days are evil** (`Eph 5:16`), giving a full Household Code with **Genesis 2:24** and the **5th Commandment** (`Eph 5:31, 6:2–3`), and ending with the **Armor of God** (`Eph 6:10–18`). **Colossians** urgently exalts **Christ (the Head)** against local false teaching, urging believers to seek things above (`Col 3:1–2`), blotting out the **handwriting of ordinances** (`Col 2:14`), letting the **word of Christ dwell in you richly** with psalms and hymns (`Col 3:16`), walking in wisdom toward outsiders while redeeming the time (`Col 4:5`), giving shorter household warnings (*"be not bitter"*, *"lest they be discouraged"*, `Col 3:19, 21`), and closing with a 10-person roster including **Luke** (the beloved physician), **Marcus**, **Nymphas**, **Archippus**, and the neighboring cities **Laodicea** and **Hierapolis** (`Col 4:7–17`).
+
+### Old Testament Quotes and Exact KJV Names
+Only two of the four books contain direct formal Old Testament quotations: **Galatians** has **eight** (`3:6` Gen 15:6; `3:8` Gen 12:3; `3:10` Deut 27:26; `3:11` Hab 2:4; `3:12` Lev 18:5; `3:13` Deut 21:23; `4:27` Isa 54:1; `5:14` Lev 19:18) and **Ephesians** has **five** (`4:8` Ps 68:18; `4:25` Zech 8:16; `4:26` Ps 4:4; `5:31` Gen 2:24; `6:2–3` Exod 20:12 / Deut 5:16), whereas **Philippians** and **Colossians** have **none** (only allusions like Isa 45:23 in `Phil 2:10–11`). Across all four letters, watch the exact KJV spellings: **Agar** (`Gal 4:24–25`), **Colosse** (`Col 1:2`), **Euodias** and **Syntyche** (`Phil 4:2`), **Timotheus**, **Marcus** (`Col 4:10`), **Luke** (`Col 4:14`), **Nymphas** (`Col 4:15`), and **Cephas**—which appears in Galatians **only in `Gal 2:9`**, while `Gal 1:18, 2:7–8, 2:11, 2:14` all use **Peter**.
 
 ---
 
-## KJV Spelling, OT Quotes & Vocab
+## Also Review: Galatians 1–6
 
-| Book | Sender (`1:1–2`) | Named People (Exact KJV) | Places (Exact KJV) |
-| :--- | :--- | :--- | :--- |
-| **Gal** | Paul + *all the brethren* | Peter, **`Cephas`** *(2:9 only)*, James (Lord's brother), John, Barnabas, Titus, Abraham, Isaac, **`Agar`** | Galatia, Arabia, Damascus, Jerusalem, Syria, Cilicia, Antioch, Mount Sinai |
-| **Eph** | Paul **alone** | **Tychicus** *(ONLY companion)* | Ephesus |
-| **Phil** | Paul **and Timotheus** | Timotheus, Epaphroditus, **`Euodias`**, **`Syntyche`**, Clement, *true yokefellow*, Caesar's household | Philippi, Macedonia, Thessalonica |
-| **Col** | Paul **and Timotheus** | Timotheus, Epaphras, Tychicus, Onesimus, Aristarchus, **`Marcus`**, Jesus/Justus, **`Luke`**, Demas, **`Nymphas`**, Archippus | **`Colosse`**, Laodicea, Hierapolis |
+### Galatians Chapters 1–2
+Paul marvels that the Galatians are so quickly turning to another gospel (`1:6–9`), insisting his gospel came by direct revelation from Jesus Christ (`1:12`). He traces his timeline: after going to **Arabia** and returning to **Damascus** (`1:17`), he waited **3 years** before visiting **Peter** in Jerusalem for **15 days**, seeing no other apostle except **James the Lord's brother** (`1:18–19`), then traveled to **Syria and Cilicia** (`1:21`). **14 years** later he returned to Jerusalem with **Barnabas** and the uncircumcised Greek **Titus** (`2:1–3`), stood firm against **false brethren** (`2:4`), received fellowship from the pillars **James, Cephas, and John** (`2:9`), and later withstood **Peter** to the face at **Antioch** for **dissimulation** (`2:11–13`), declaring himself crucified with Christ (`2:20`).
 
-* **KJV-Only Spellings (Drill to 100%):**
-  * `Agar` (`Gal 4:24–25`, *not* Hagar) · `Colosse` (`Col 1:2`, *not* Colossae) · `Euodias` (`Phil 4:2`, *not* Euodia) · `Timotheus` · `Marcus` (`Col 4:10`) · **`Luke`** (`Col 4:14` — **KJV = `Luke`, NOT `Lucas`!**) · `Nymphas` (`Col 4:15`) · **`Cephas`** (`Gal 2:9` **only**; KJV uses `Peter` in `Gal 1:18, 2:7–8, 2:11, 2:14`).
-  * **Hard Spellings:** `Epaphroditus`, `Syntyche`, `Tychicus`, `Onesimus`, `Aristarchus`, `Archippus`, `Epaphras`, `Hierapolis`, `Laodicea`, `Thessalonica`, `Macedonia`, `Cilicia`, `Damascus`, `Antioch`, `Philippi`, `Galatia`.
-* **All 13 Direct OT Quotes:**
-  * **Gal (8):** `3:6` Gen 15:6 · `3:8` Gen 12:3 · `3:10` Deut 27:26 · `3:11` Hab 2:4 · `3:12` Lev 18:5 · `3:13` Deut 21:23 · `4:27` Isa 54:1 · `5:14` Lev 19:18.
-  * **Eph (5):** `4:8` Ps 68:18 · `4:25` Zech 8:16 · `4:26` Ps 4:4 · `5:31` Gen 2:24 · `6:2–3` Exod 20:12 / Deut 5:16.
-  * **Phil & Col:** **ZERO direct formal OT quotes** *(allusion: Isa 45:23 in `Phil 2:10–11`)*.
-* **Numbers & List Counts:** `3 yrs` & `15 days` (`Gal 1:18`) · `14 yrs` (`Gal 2:1`) · `430 yrs` (`Gal 3:17`) · `2 sons/covenants` (`Gal 4:22–24`) · `eighth day` & `Benjamin` (`Phil 3:5`) · `once and again` (`Phil 4:16`) · **Lists:** 17 Works (`Gal 5:19–21`), 9 Fruit (`Gal 5:22–23`), 4 Love (`Eph 3:18`), 7 Ones (`Eph 4:4–6`), 5 Gifts (`Eph 4:11`), 6 Armor (`Eph 6:14–17`), 6+2 Virtues (`Phil 4:8`), 5 mortify / 6 put off (`Col 3:5, 8–9`).
+### Galatians Chapters 3–4
+Addressing the *"foolish Galatians"* (`3:1`), Paul strings together six Old Testament quotes in Chapter 3 to prove Abraham was justified by faith (`3:6`), explains that the law came **430 years** after God's covenant (`3:17`) as our **schoolmaster** to bring us to Christ (`3:24–25`), and declares all believers one in Christ (`3:28`). In Chapter 4, God sent his Son in the fulness of the time (`4:4`) so the Spirit cries **"Abba, Father"** (`4:6`); Paul recalls they would have plucked out their own eyes for him (`4:15`), then compares Abraham's two sons and two covenants (`4:22–24`), where **Agar** represents **Mount Sinai in Arabia** (bondage) in contrast to the freewoman and Jerusalem above, quoting **Isaiah 54:1** (`4:27`).
 
-| Distinctive KJV Term | Ref | Meaning |
-| :--- | :--- | :--- |
-| `dissimulation` | `Gal 2:13` | Hypocrisy |
-| `schoolmaster` | `Gal 3:24–25` | Guardian/tutor to Christ |
-| `commonwealth of Israel` / `middle wall of partition` | `Eph 2:12, 14` | Israel's citizenship / Jew-Gentile wall |
-| `sleight of men` / `cunning craftiness` | `Eph 4:14` | Trickery / clever deceit |
-| `eyeservice` / `menpleasers` | `Eph 6:6`, `Col 3:22` | Working only when watched |
-| `concision` / `yokefellow` | `Phil 3:2`, `4:3` | False mutilators / close partner |
-| `handwriting of ordinances` | `Col 2:14` | Legal debt nailed to cross |
-| `beguile` / `voluntary humility` / `will worship` | `Col 2:18, 23` | Cheat / fake humility / self-made religion |
-| `bowels of mercies` | `Col 3:12` | Deep compassion |
+### Galatians Chapters 5–6
+Paul commands them to stand fast in Christian **liberty** (`5:1`), warns that a little leaven leavens the whole lump (`5:9`), summarizes the law in loving one's neighbour (**Leviticus 19:18**, `5:14`), and contrasts the **17 works of the flesh** (`5:19–21`) against the **9 fruit of the Spirit** (`5:22–23`). In Chapter 6, he calls them to restore the fallen in meekness (`6:1`), bear one another's burdens while each bears his own (`6:2, 5`), remember that whatever a man sows he will reap (`6:7–9`), notice how **large a letter** he wrote with his own hand (`6:11`), and glory only in the cross of Christ (`6:14`).
 
 ---
 
-## Also Review: Galatians 1–6 & Philippians 3–4
+## Also Review: Philippians 3–4
 
-* **Gal vs. Phil 3 Trap:** Both fight legalists pushing circumcision — **`schoolmaster` / Titus** = **Galatians**; **`concision` / beware of dogs** = **Phil 3:2**.
-* **Gal 1–6 Cues:** **1** No other gospel; Arabia, Damascus, 3 yrs, 15 days w/ Peter, Syria/Cilicia · **2** 14 yrs w/ Barnabas & Titus; pillars (`James, Cephas, John` `2:9`); rebukes Peter at Antioch (`2:11`); `2:20` · **3** 6 OT quotes; 430 yrs (`3:17`); *"God is one"* (`3:20`); `schoolmaster` (`3:24`); `3:28` · **4** Fullness of time (`4:4`); Abba Father (`4:6`); pluck out eyes (`4:15`); `Agar` = Mt. Sinai in Arabia (`4:24–25`) · **5** Liberty (`5:1`); leaven (`5:9`); 17 Works vs. 9 Fruit · **6** Burdens (`6:2, 5`); sow/reap (`6:7–9`); `large letter` (`6:11`); cross (`6:14`).
-* **Phil 3–4 Cues:** **3** `concision` (`3:2`); 7-point pedigree (`eighth day`, `Benjamin`, Pharisee, `3:5–6`); counts all **dung** (`3:8`); press toward mark (`3:14`); heavenly citizenship (`3:20`) · **4** `Euodias`, `Syntyche`, `yokefellow`, `Clement` (`4:2–3`); rejoice (`4:4`); peace (`4:6–7`); `4:8` (true, honest, just, pure, lovely, good report; virtue, praise); `4:13`; Macedonia/Thessalonica (`4:15–16`); `Caesar's household` (`4:22`).
+### Philippians Chapter 3
+Like Galatians, Philippians 3 confronts legalists pushing circumcision—but while Galatians calls the law a **schoolmaster** and mentions Titus, Philippians 3 warns *"Beware of dogs, beware of evil workers, beware of **the concision**"* (`3:2`). Paul recounts his seven-point Hebrew pedigree—circumcised the **eighth day**, tribe of **Benjamin**, a **Pharisee** (`3:5–6`)—yet counts it all as **dung** compared to knowing Christ (`3:8`), pressing toward the mark (`3:14`) with citizenship in heaven (`3:20`).
 
----
-
-## Self-Test (10 Qs)
-
-**Easy (1–3):**
-1. Which book lists **Paul alone** in `1:1`, and which two list **Paul and Timotheus**?
-2. How many direct formal OT quotes are in **Philippians** and **Colossians**?
-3. Spell the KJV name of Hagar (`Gal 4:24`) and Colossae (`Col 1:2`).
-
-**Average (4–7):**
-4. Contrast the letter carrier(s) in **Ephesians (`6:21`)** vs. **Colossians (`4:7–9`)**.
-5. Which book uses **`concision`**, and which uses **`schoolmaster`**?
-6. Which two books share **`eyeservice`** and **`menpleasers`**?
-7. In which single verse of Galatians does KJV use **`Cephas`** instead of `Peter`?
-
-**Difficult (8–10):**
-8. Spell these 4 KJV names: the 2 women in `Phil 4:2`, the physician in `Col 4:14`, and the house-church host in `Col 4:15`.
-9. Compare the psalms/hymns trigger (`Eph 5:18–19` vs. `Col 3:16`) and "redeeming the time" (`Eph 5:16` vs. `Col 4:5`).
-10. Give the exact book & verse for **430 years** and **the eighth day**, plus the OT quote counts for Galatians vs. Ephesians.
-
-### KJV Answer Key
-1. **Ephesians** = Paul alone; **Philippians** & **Colossians** = Paul and Timotheus · 2. **Zero (0)** · 3. **`Agar`**; **`Colosse`** · 4. **Eph** = Tychicus alone; **Col** = Tychicus + Onesimus · 5. **Philippians (`3:2`)** = `concision`; **Galatians (`3:24`)** = `schoolmaster` · 6. **Ephesians (`6:6`)** & **Colossians (`3:22`)** · 7. **Galatians `2:9`** *(KJV uses `Peter` in `1:18, 2:7–8, 2:11, 2:14`)* · 8. **`Euodias`**, **`Syntyche`**, **`Luke`** *(not Lucas)*, **`Nymphas`** · 9. **Psalms:** Eph `5:18` = filled w/ Spirit vs. Col `3:16` = word of Christ dwell richly; **Time:** Eph `5:16` = *days are evil* vs. Col `4:5` = *walk in wisdom toward them that are without* · 10. **Gal `3:17`** (430 yrs); **Phil `3:5`** (eighth day); **Gal = 8**, **Eph = 5**.
+### Philippians Chapter 4
+Paul urges **Euodias** and **Syntyche** to be of one mind (`4:2`), enlists his **true yokefellow** alongside **Clement** (`4:3`), and calls the church to rejoice always (`4:4`), pray for God's peace (`4:6–7`), and think on the six virtues and two qualities of `4:8` (**true, honest, just, pure, lovely, of good report; virtue, praise**). After testifying to contentment and strength through Christ (`4:11–13`), he thanks them for supporting him out of **Macedonia** (`4:15`) and **once and again** in **Thessalonica** (`4:16`), closing with greetings from **Caesar's household** (`4:22`).

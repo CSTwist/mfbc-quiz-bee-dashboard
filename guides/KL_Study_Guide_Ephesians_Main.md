@@ -6,80 +6,30 @@
 
 ## Know in Full: Ephesians 1–6
 
-* **Sender Trap (`1:1`):** **Paul alone** *(NO Timotheus)* · **Only Named Companion:** **`Tychicus`** (`6:21`) · **Place:** **Ephesus** · **Structure:** Ch. 1–3 = Belief · Ch. 4–6 = Walk & Warfare.
+### Ephesians Chapter 1
+Writing **alone** (without Timotheus, `1:1`) to the saints at **Ephesus**, Paul praises God for blessing believers with all spiritual blessings in heavenly places (`1:3`). God chose them before the foundation of the world (`1:4`), gave them redemption through Christ's blood according to the riches of his grace (`1:7`), and sealed them with the Holy Spirit of promise (`1:13`). Paul then prays (`1:15–23`) that their eyes would be enlightened to know the mighty power that raised Christ from the dead and set him as **head over all things to the church, which is his body** (`1:22–23`).
 
-| Ch | High-Yield KJV Facts & Traps |
-| :---: | :--- |
-| **Eph 1** | All spiritual blessings in heavenly places (`1:3`); chosen before foundation of world (`1:4`); redemption through blood (`1:7`); sealed w/ Holy Spirit (`1:13`). **1st Prayer (`1:15–23`):** Christ **head over all things to the church, which is his body** (`1:22–23`). |
-| **Eph 2** | Dead in trespasses/sins (`2:1`); prince of power of the air (`2:2`); seated in heavenly places (`2:6`). **Grace through faith** (`2:8–9`); His **workmanship** (`2:10`). Aliens from **`commonwealth of Israel`** (`2:12`); broke **`middle wall of partition`** (`2:14`); twain → one new man (`2:15`); Christ chief corner stone (`2:20`). |
-| **Eph 3** | Prisoner for Gentiles (`3:1`); mystery: Gentiles fellowheirs (`3:6`); *"less than the least of all saints"* (`3:8`). **2nd Prayer (`3:14–21`):** 4 dimensions of love (`3:18`) & doxology (`3:20`). |
-| **Eph 4** | Walk worthy (`4:1`); **7 Ones** (`4:4–6`); **5-Fold Gifts** (`4:11`). Not tossed by **`sleight of men`** / **`cunning craftiness`** (`4:14`). Old/new man (`4:22–24`). *"Neither give place to the devil"* (`4:27`); *"Grieve not the holy Spirit"* (`4:30`); kind, tenderhearted, forgiving (`4:32`). |
-| **Eph 5** | Walk in love (`5:2`), light (`5:8`). *"Awake thou that sleepest"* (`5:14`). **"Redeeming the time, because the days are evil"** (`5:16`). **"Be filled with the Spirit"** (`5:18`) → psalms/hymns (`5:19`). **Household Code Pt. 1 (`5:22–33`):** wives submit; husbands love as Christ loved church. |
-| **Eph 6** | **Household Code Pt. 2 (`6:1–9`):** children obey (*first commandment with promise*, `6:2–3`); fathers provoke not to wrath (`6:4`); servants no **`eyeservice`/`menpleasers`** (`6:6`). **Armor of God (`6:10–18`):** wrestle not against flesh & blood (`6:12`). **Tychicus** sent (`6:21`). |
+### Ephesians Chapter 2
+Paul contrasts their past and present: they were once dead in trespasses and sins (`2:1`), walking under the prince of the power of the air (`2:2`), but God made them alive and seated them with Christ in heavenly places (`2:5–6`). Salvation is **by grace through faith**, the gift of God and not of works lest any man boast (`2:8–9`), making believers His **workmanship** (`2:10`). Formerly Gentiles were aliens from the **commonwealth of Israel** (`2:12`), yet Christ brought them near by his blood (`2:13`), broke down the **middle wall of partition** (`2:14`), created one new man out of Jew and Gentile (`2:15`), and joined them into one spiritual temple with Jesus Christ as the **chief corner stone** (`2:20`).
 
----
+### Ephesians Chapter 3
+Calling himself the prisoner of Jesus Christ for the Gentiles (`3:1`), Paul explains the **mystery** revealed to him: Gentiles are fellowheirs and members of the same body (`3:6`). Humbly calling himself *"less than the least of all saints"* (`3:8`), Paul prays a second time (`3:14–21`) that Christ would dwell in their hearts by faith so they might comprehend the **breadth, length, depth, and height** of Christ's love (`3:18`). He ends the doctrinal half of the letter with a doxology to God, who can do **exceeding abundantly** above all we ask or think (`3:20`).
 
-## Lists, OT Quotes & Key Verses
+### Ephesians Chapter 4
+Turning from belief to daily walk (`4:1`), Paul calls for unity built on seven "Ones": **one body, one Spirit, one hope, one Lord, one faith, one baptism, and one God and Father of all** (`4:4–6`). Quoting **Psalm 68:18** (`4:8`)—Christ ascended on high, led captivity captive, and gave gifts to men—Paul lists the five ministry gifts: **apostles, prophets, evangelists, pastors and teachers** (`4:11`), given so believers grow mature and are not tossed about by **sleight of men** and **cunning craftiness** (`4:14`). He urges them to put off the old man and put on the new (`4:22–24`), speak truth with their neighbour (quoting **Zechariah 8:16**, `4:25`), be angry and sin not (quoting **Psalm 4:4**, `4:26`), give no place to the devil (`4:27`), not grieve the Holy Spirit (`4:30`), and be kind, tenderhearted, and forgiving (`4:32`).
 
-* **4 Signature Lists (Exact KJV Order):**
-  1. **4 Dimensions of Love (`3:18`):** **Breadth, length, depth, height**.
-  2. **7 "Ones" (`4:4–6`):** **One body, one Spirit, one hope, one Lord, one faith, one baptism, one God and Father of all**.
-  3. **5-Fold Gifts (`4:11`):** **Apostles, prophets, evangelists, pastors and teachers**.
-  4. **6 Armor Pieces (`6:14–17`):** Loins = **truth** (`6:14`) · Breastplate = **righteousness** (`6:14`) · Feet = **preparation of the gospel of peace** (`6:15`) · *Above all*, Shield = **faith** (`6:16`, fiery darts) · Helmet = **salvation** (`6:17`) · Sword of the Spirit = **word of God** (`6:17`).
+### Ephesians Chapter 5
+Paul urges the church to follow God as dear children, walking in love (`5:1–2`) and as children of light (`5:8`), waking from sleep (`5:14`), and **"redeeming the time, because the days are evil"** (`5:16`). Instead of getting drunk with wine, they must **"be filled with the Spirit"** (`5:18`), which overflows in speaking to one another in psalms, hymns, and spiritual songs (`5:19`). Paul then begins his extended Household Code (`5:22–33`): wives submit to their husbands as to the Lord, and husbands love their wives as Christ loved the church and gave himself for it, quoting **Genesis 2:24** (`5:31`) on a man leaving father and mother to be joined to his wife as one flesh.
 
-| Eph Ref | Direct OT Source (5 Total) | KJV Key Phrase |
-| :---: | :--- | :--- |
-| `4:8` | **Psalm 68:18** | *"led captivity captive, and gave gifts unto men"* |
-| `4:25` | **Zechariah 8:16** | *"speak every man truth with his neighbour"* |
-| `4:26` | **Psalm 4:4** | *"Be ye angry, and sin not"* |
-| `5:31` | **Genesis 2:24** | *"leave his father and mother... joined unto his wife"* |
-| `6:2–3` | **Exodus 20:12 / Deut 5:16** | *"Honour thy father and mother"* (5th Commandment) |
-
-* **Key Verbatim Verses (KJV):**
-  * `2:8–9` — *"For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast."* (`F B G A Y S T F; A T N O Y: I I T G O G: N O W, L A M S B`)
-  * `3:20` — *"Now unto him that is able to do exceeding abundantly above all that we ask or think..."* (`N U H T I A T D E A A A T W A O T`)
-  * `4:32` — *"And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ's sake hath forgiven you."* (`A B Y K O T A, T, F O A, E A G F C S H F Y`)
-  * `6:11` — *"Put on the whole armour of God, that ye may be able to stand against the wiles of the devil."* (`P O T W A O G, T Y M B A T S A T W O T D`)
+### Ephesians Chapter 6
+Continuing the Household Code (`6:1–9`), Paul tells children to obey their parents, quoting the **5th Commandment** (**Exodus 20:12 / Deuteronomy 5:16**, *"the first commandment with promise"*, `6:2–3`); fathers must not provoke their children to wrath (`6:4`), and servants must obey sincerely rather than with **eyeservice** as **menpleasers** (`6:6`). Paul then calls believers to stand against spiritual wickedness—not flesh and blood (`6:12`)—by putting on the **whole armour of God** (`6:10–18`): loins girt with **truth**, the **breastplate of righteousness**, feet shod with the **preparation of the gospel of peace**, the **shield of faith** to quench fiery darts, the **helmet of salvation**, and the **sword of the Spirit**, which is the **word of God**. Finally, Paul sends **Tychicus**—the only named companion in the entire letter—to tell them how he is doing (`6:21–22`).
 
 ---
 
-## Also Review: Colossians 1–2 & Eph vs. Col
+## Also Review: Colossians 1–2
 
-> **Theme (`Col 1:17–18`):** And he is before all things, and by him all things consist. And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the preeminence.
-> *Cue:* `17: A H I B A T, A B H A T C. | 18: A H I T H O T B, T C: W I T B, T F F T D; T I A T H M H T P.`
+### Colossians Chapter 1
+Unlike Ephesians, Colossians is sent by **Paul and Timotheus** (`1:1`) to the saints at **Colosse** (`1:2`), and contains no direct formal Old Testament quotations. Paul thanks God for their faith, which they learned from **Epaphras**, *"our dear fellowservant"* (`1:7`), and rejoices that God delivered them from darkness into Christ's kingdom with redemption and forgiveness of sins (`1:13–14`). Paul then exalts Christ's supremacy (`1:15–18`): he is the image of the invisible God and creator of all things visible and invisible (`1:15–16`); *"And he is before all things, and by him all things consist. And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the **preeminence**"* (**Conference Theme, `1:17–18`**). Paul closes by describing his ministry of filling up afflictions for the church (`1:24`) and proclaiming the mystery: **"Christ in you, the hope of glory"** (`1:27`).
 
-* **Col 1–2 Quick Facts:** Senders: **Paul and Timotheus** (`1:1`) · Place: **`Colosse`** (`1:2`) · **0 direct OT quotes**.
-  * **Col 1:** **Epaphras** (`1:7`, dear fellowservant); image of invisible God, firstborn of every creature (`1:15`); all things created by him & for him (`1:16`); Theme (`1:17–18`); fills up afflictions (`1:24`); mystery = **"Christ in you, the hope of glory"** (`1:27`).
-  * **Col 2:** Conflict for **Laodicea** (`2:1`); beware philosophy & **`rudiments of the world`** (`2:8`); **"fulness of the Godhead bodily"** (`2:9`); blotted out **`handwriting of ordinances`** (`2:14`); no man **`beguile`** you in **`voluntary humility`** & **`worshipping of angels`** (`2:18`); **`will worship`** (`2:23`).
-
-| Trap Point | **Ephesians 1–3** | **Colossians 1–2** |
-| :--- | :--- | :--- |
-| **Sender(s)** | **Paul alone** (`1:1`) | **Paul and Timotheus** (`1:1`) |
-| **Big Focus** | Church (the Body) | Christ (the Head) |
-| **Redemption** | `1:7` — *"riches of his grace"* | `1:14` — *"even the forgiveness of sins"* |
-| **Head of Church** | `1:22–23` — *"head over all things"* | `1:18` — *"have the preeminence"* *(Theme)* |
-| **Mystery** | `3:6` — Gentiles fellowheirs | `1:27` — *"Christ in you, the hope of glory"* |
-| **Barrier Removed** | `2:14` — **`middle wall of partition`** | `2:14` — **`handwriting of ordinances`** |
-
----
-
-## Self-Test (10 Qs)
-
-**Easy (1–3):**
-1. Who is the ONLY sender in `Eph 1:1`, and who is the ONLY companion named in Ephesians (`6:21`)?
-2. Which Armor piece is "the word of God" (`6:17`), and which quenches "fiery darts" (`6:16`)?
-3. Quote `Col 1:17` verbatim.
-
-**Average (4–7):**
-4. List the 4 dimensions of love (`Eph 3:18`) and the 5-fold gifts (`Eph 4:11`).
-5. Name all 7 "Ones" in `Eph 4:4–6`.
-6. Who taught the Colossians the gospel (`Col 1:7`), and what is the mystery in `Col 1:27`?
-7. In `Eph 5:18–19`, what must believers be filled with before speaking in psalms and hymns?
-
-**Difficult (8–10):**
-8. Name the OT source quoted in `Eph 4:8` (*"ascended up on high"*) and `Eph 6:2–3` (*"first commandment with promise"*).
-9. Contrast `Eph 2:14` vs. `Col 2:14` (exact KJV phrases).
-10. Complete `Col 2:9` verbatim, and name the two false practices warned against in `Col 2:18`.
-
-### KJV Answer Key
-1. **Paul** (`1:1`); **Tychicus** (`6:21`) · 2. **Sword of the Spirit** (`6:17`); **shield of faith** (`6:16`) · 3. **"And he is before all things, and by him all things consist."** (`Col 1:17`) · 4. **Breadth, length, depth, height** (`3:18`); **apostles, prophets, evangelists, pastors and teachers** (`4:11`) · 5. **One body, one Spirit, one hope, one Lord, one faith, one baptism, one God and Father** (`4:4–6`) · 6. **Epaphras** (`1:7`); **"Christ in you, the hope of glory"** (`1:27`) · 7. **The Spirit** (`5:18`) · 8. **Psalm 68:18** (`4:8`); **Exodus 20:12 / Deut 5:16** (5th Commandment, `6:2–3`) · 9. **Eph `2:14`** = `middle wall of partition`; **Col `2:14`** = `handwriting of ordinances` · 10. **"...the Godhead bodily."** (`Col 2:9`); **`voluntary humility`** and **`worshipping of angels`** (`Col 2:18`).
+### Colossians Chapter 2
+Paul expresses his deep conflict for the believers at **Colosse** and **Laodicea** (`2:1`), reminding them that all treasures of wisdom and knowledge are hidden in Christ (`2:3`). He warns them not to be spoiled by **philosophy and vain deceit** or the **rudiments of the world** (`2:8`), because *"in him dwelleth all the **fulness of the Godhead bodily**"* (`2:9`). Whereas Ephesians 2:14 speaks of breaking down the *middle wall of partition*, Colossians 2:14 declares that Christ blotted out the **handwriting of ordinances** against us, nailing it to his cross. Paul warns them not to let anyone **beguile** them through **voluntary humility**, **worshipping of angels** (`2:18`), strict rules like *"Touch not; taste not; handle not"* (`2:21`), or self-made **will worship** (`2:23`).
