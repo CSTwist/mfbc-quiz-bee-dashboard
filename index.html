@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,7 +29,7 @@
     <!-- RIGHT WORKSPACE PANEL -->
     <main id="main-content" class="workspace-panel" tabindex="-1">
       <div class="workspace-inner">
-        <!-- WORKSPACE TOOLBAR: VIEW TABS + LIVE SYNC STATUS -->
+        <!-- WORKSPACE TOOLBAR: VIEW TABS + THEME SWITCHER + LIVE STATUS -->
         <div class="workspace-toolbar">
           <div class="view-tabs" role="tablist" aria-label="Dashboard sections">
             <button
@@ -56,7 +56,13 @@
             </button>
           </div>
 
-          <div class="sync-controls">
+          <div class="toolbar-right">
+            <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Color theme">
+              <button type="button" class="theme-btn" data-theme-opt="light" aria-pressed="true" title="Light theme">Light</button>
+              <button type="button" class="theme-btn" data-theme-opt="sepia" aria-pressed="false" title="Warm paper theme">Sepia</button>
+              <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false" title="Dark study theme">Dark</button>
+            </div>
+
             <span class="sync-pill" aria-live="polite">
               <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
               <span id="sync-status-label">Connecting…</span>
@@ -64,25 +70,23 @@
           </div>
         </div>
 
-        <!-- SELECTED MEMBER BANNER -->
-        <section class="card member-banner" aria-label="Selected team member">
-          <div class="member-banner-info">
-            <div class="member-banner-title-row">
-              <h2 id="member-banner-name" class="member-banner-name">Chak</h2>
-              <span id="member-banner-role" class="badge badge-navy-solid">Philippians Main</span>
-              <span id="member-banner-pct" class="badge badge-gold-soft">0% done</span>
+        <!-- COMPACT 1-ROW MEMBER IDENTITY STRIP -->
+        <section class="member-strip" aria-label="Selected team member">
+          <div class="member-strip-main">
+            <div class="member-strip-heading">
+              <h2 id="member-banner-name" class="member-strip-name">Chak</h2>
+              <span class="strip-sep" aria-hidden="true">·</span>
+              <span id="member-banner-role" class="member-strip-role">Philippians Main</span>
             </div>
-            <p id="member-banner-parts" class="muted-text"></p>
+            <p id="member-banner-parts" class="member-strip-parts"></p>
           </div>
-          <button type="button" id="member-banner-action" class="btn btn-secondary">
-            Open Study Guide →
-          </button>
+          <span id="member-banner-pct" class="member-strip-pct">0%</span>
         </section>
 
         <!-- VIEW 1: HORIZONTAL DAY ENTRY CAROUSEL (MAIN PAGE) -->
         <section id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker">
           <div class="carousel-toolbar">
-            <div class="day-indicators" id="day-indicators" role="tablist" aria-label="Jump to day">
+            <div class="day-stepper" id="day-indicators" role="tablist" aria-label="Jump to day">
               <!-- Rendered by app.js -->
             </div>
             <label class="toggle-label">
@@ -97,9 +101,9 @@
               id="prev-day-btn"
               class="chevron-btn chevron-prev"
               aria-label="Previous day"
-              title="Previous day"
+              title="Previous day (Left arrow)"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 18 9 12 15 6"></polyline>
               </svg>
             </button>
@@ -119,9 +123,9 @@
               id="next-day-btn"
               class="chevron-btn chevron-next"
               aria-label="Next day"
-              title="Next day"
+              title="Next day (Right arrow)"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </button>
@@ -134,11 +138,15 @@
             <div class="guides-header-row">
               <div>
                 <h2 id="guide-title-heading" class="section-heading">KJV Study Guide</h2>
-                <p class="muted-text">Click any name in the left sidebar to switch guides · Self-test Answer Keys stay hidden until clicked</p>
+                <p class="muted-text">Self-test Answer Keys stay hidden until clicked · Press <code>/</code> to search</p>
               </div>
               <div class="guide-actions">
-                <a id="download-pdf-btn" class="btn btn-primary" href="#" download>Download PDF</a>
-                <button type="button" id="print-guide-btn" class="btn btn-secondary">Print</button>
+                <div class="font-size-group" role="group" aria-label="Reading text size">
+                  <button type="button" id="font-dec-btn" class="btn btn-secondary btn-sm" aria-label="Decrease text size" title="Smaller text">A−</button>
+                  <button type="button" id="font-inc-btn" class="btn btn-secondary btn-sm" aria-label="Increase text size" title="Larger text">A+</button>
+                </div>
+                <a id="download-pdf-btn" class="btn btn-primary btn-sm" href="#" download>Download PDF</a>
+                <button type="button" id="print-guide-btn" class="btn btn-secondary btn-sm">Print</button>
               </div>
             </div>
 
@@ -150,13 +158,23 @@
                 class="text-input"
                 placeholder="Search inside this guide (e.g. Agar, 430, Tychicus, Armor, Luke)…"
               >
-              <span id="guide-search-status" class="muted-text" aria-live="polite"></span>
+              <div class="search-nav-group">
+                <button type="button" id="search-prev-btn" class="btn btn-secondary btn-sm" aria-label="Previous search match" title="Previous match" disabled>↑</button>
+                <button type="button" id="search-next-btn" class="btn btn-secondary btn-sm" aria-label="Next search match" title="Next match" disabled>↓</button>
+              </div>
+              <span id="guide-search-status" class="search-status" aria-live="polite"></span>
             </div>
+
+            <nav id="guide-toc" class="guide-toc" aria-label="Study guide sections"></nav>
           </section>
 
           <article id="guide-article" class="card guide-article" aria-live="polite">
             <p class="muted-text">Loading study guide…</p>
           </article>
+
+          <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="Back to top" hidden>
+            ↑ Top
+          </button>
         </section>
       </div>
     </main>
