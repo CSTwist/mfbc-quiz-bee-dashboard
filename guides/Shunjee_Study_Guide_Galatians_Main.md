@@ -1,14 +1,13 @@
-# Shunjee — Galatians Main (KJV)
+# Shunjee — Galatians 1–6 (KJV)
 
-**Scope:** Main `Gal 1–6` (149v) · Backup `Phil 1–2` (60v) · **Stage:** Trap Spotter
-**Trap Spotter Rule:** Flag 5 question traps aloud on read-aloud: *"Eph vs. Col"*, *"except/not"*, *"how many"*, *"chapter vs. verse"*, *"exact KJV"*.
+**Know in full:** `Gal 1–6` (149v) · **Also review:** `Phil 1–2` (60v, helping Chak)
 
 > **Theme (`Col 1:17–18`):** And he is before all things, and by him all things consist. And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the preeminence.
 > *Cue:* `17: A H I B A T, A B H A T C. | 18: A H I T H O T B, T C: W I T B, T F F T D; T I A T H M H T P.`
 
 ---
 
-## Main: Galatians 1–6
+## Know in Full: Galatians 1–6
 
 * **Senders (`1:1–2`):** Paul **and all the brethren which are with me** *(NO Timothy)* · **Recipients:** Churches of **Galatia** · **Trap:** Sarah & Ishmael are never named by name (*freewoman / born after the flesh*).
 
@@ -53,7 +52,7 @@
 
 ---
 
-## Backup: Philippians 1–2
+## Also Review: Philippians 1–2
 
 * **Senders (`1:1`):** **Paul and Timotheus**, to saints with **bishops and deacons** · **Direct OT Quotes:** **0** *(Isa 45:23 allusion in `2:10–11`)*.
 * **Phil 1:** Good work performed until day of Christ (`1:6`); bonds known in **all the palace** (`1:13`); preach of envy/strife vs. good will (`1:15`); **`1:21`** (*"For to me to live is Christ, and to die is gain"*).

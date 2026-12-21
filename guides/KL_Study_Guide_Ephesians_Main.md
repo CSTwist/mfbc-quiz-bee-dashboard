@@ -1,11 +1,10 @@
-# KL — Ephesians Main (KJV)
+# KL — Ephesians 1–6 (KJV)
 
-**Scope:** Main `Eph 1–6` (155v) · Backup `Col 1–2` (52v) · **Stage:** Board Writer
-**Writer Rule:** Sit center; write **LARGE ALL-CAPS** by sec 6; pause at sec 11 for Lanze's KJV spelling check.
+**Know in full:** `Eph 1–6` (155v) · **Also review:** `Col 1–2` (52v, helping Nikki)
 
 ---
 
-## Main: Ephesians 1–6
+## Know in Full: Ephesians 1–6
 
 * **Sender Trap (`1:1`):** **Paul alone** *(NO Timotheus)* · **Only Named Companion:** **`Tychicus`** (`6:21`) · **Place:** **Ephesus** · **Structure:** Ch. 1–3 = Belief · Ch. 4–6 = Walk & Warfare.
 
@@ -44,7 +43,7 @@
 
 ---
 
-## Backup: Colossians 1–2 & Eph vs. Col
+## Also Review: Colossians 1–2 & Eph vs. Col
 
 > **Theme (`Col 1:17–18`):** And he is before all things, and by him all things consist. And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the preeminence.
 > *Cue:* `17: A H I B A T, A B H A T C. | 18: A H I T H O T B, T C: W I T B, T F F T D; T I A T H M H T P.`

@@ -62,11 +62,6 @@
               <button type="button" class="theme-btn" data-theme-opt="sepia" aria-pressed="false" title="Warm paper theme">Sepia</button>
               <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false" title="Dark study theme">Dark</button>
             </div>
-
-            <span class="sync-pill" aria-live="polite">
-              <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
-              <span id="sync-status-label">Connecting…</span>
-            </span>
           </div>
         </div>
 
@@ -76,9 +71,12 @@
             <div class="member-strip-heading">
               <h2 id="member-banner-name" class="member-strip-name">Chak</h2>
               <span class="strip-sep" aria-hidden="true">·</span>
-              <span id="member-banner-role" class="member-strip-role">Philippians Main</span>
+              <span id="member-banner-role" class="member-strip-role">Philippians 1–4</span>
             </div>
-            <p id="member-banner-parts" class="member-strip-parts"></p>
+            <div class="member-assignments">
+              <p class="member-assignment-line"><strong class="assign-label">Know in full:</strong> <span id="member-deep-study"></span></p>
+              <p class="member-assignment-line"><strong class="assign-label">Also review:</strong> <span id="member-secondary-review"></span></p>
+            </div>
           </div>
           <span id="member-banner-pct" class="member-strip-pct">0%</span>
         </section>
@@ -138,7 +136,7 @@
             <div class="guides-header-row">
               <div>
                 <h2 id="guide-title-heading" class="section-heading">KJV Study Guide</h2>
-                <p class="muted-text">Self-test Answer Keys stay hidden until clicked · Press <code>/</code> to search</p>
+                <p class="muted-text">Self-test Answer Keys stay hidden until clicked</p>
               </div>
               <div class="guide-actions">
                 <div class="font-size-group" role="group" aria-label="Reading text size">
@@ -148,21 +146,6 @@
                 <a id="download-pdf-btn" class="btn btn-primary btn-sm" href="#" download>Download PDF</a>
                 <button type="button" id="print-guide-btn" class="btn btn-secondary btn-sm">Print</button>
               </div>
-            </div>
-
-            <div class="guide-search-row">
-              <label for="guide-search-input" class="sr-only">Search inside this study guide</label>
-              <input
-                type="search"
-                id="guide-search-input"
-                class="text-input"
-                placeholder="Search inside this guide (e.g. Agar, 430, Tychicus, Armor, Luke)…"
-              >
-              <div class="search-nav-group">
-                <button type="button" id="search-prev-btn" class="btn btn-secondary btn-sm" aria-label="Previous search match" title="Previous match" disabled>↑</button>
-                <button type="button" id="search-next-btn" class="btn btn-secondary btn-sm" aria-label="Next search match" title="Next match" disabled>↓</button>
-              </div>
-              <span id="guide-search-status" class="search-status" aria-live="polite"></span>
             </div>
 
             <nav id="guide-toc" class="guide-toc" aria-label="Study guide sections"></nav>

@@ -1,7 +1,6 @@
-# Lanze — Cross-Book Checker (KJV)
+# Lanze — Cross-Book Traps & KJV Spelling (KJV)
 
-**Scope:** Main Cross-Book Traps & KJV Spelling · Backup `Gal 1–6` (149v), `Phil 3–4` (44v) · **Stage:** Spelling & Format Checker
-**Checker Rule:** Sit beside KL; during sec 11–14 check every KJV letter and exact answer format before the board goes up.
+**Know in full:** Cross-book differences, OT quotes & KJV spelling · **Also review:** `Gal 1–6` (149v, helping Shunjee) & `Phil 3–4` (44v, helping Chak)
 
 > **Theme (`Col 1:17–18`):** And he is before all things, and by him all things consist. And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the preeminence.
 > *Cue:* `17: A H I B A T, A B H A T C. | 18: A H I T H O T B, T C: W I T B, T F F T D; T I A T H M H T P.`
@@ -56,7 +55,7 @@
 
 ---
 
-## Backup: Galatians 1–6 & Philippians 3–4
+## Also Review: Galatians 1–6 & Philippians 3–4
 
 * **Gal vs. Phil 3 Trap:** Both fight legalists pushing circumcision — **`schoolmaster` / Titus** = **Galatians**; **`concision` / beware of dogs** = **Phil 3:2**.
 * **Gal 1–6 Cues:** **1** No other gospel; Arabia, Damascus, 3 yrs, 15 days w/ Peter, Syria/Cilicia · **2** 14 yrs w/ Barnabas & Titus; pillars (`James, Cephas, John` `2:9`); rebukes Peter at Antioch (`2:11`); `2:20` · **3** 6 OT quotes; 430 yrs (`3:17`); *"God is one"* (`3:20`); `schoolmaster` (`3:24`); `3:28` · **4** Fullness of time (`4:4`); Abba Father (`4:6`); pluck out eyes (`4:15`); `Agar` = Mt. Sinai in Arabia (`4:24–25`) · **5** Liberty (`5:1`); leaven (`5:9`); 17 Works vs. 9 Fruit · **6** Burdens (`6:2, 5`); sow/reap (`6:7–9`); `large letter` (`6:11`); cross (`6:14`).

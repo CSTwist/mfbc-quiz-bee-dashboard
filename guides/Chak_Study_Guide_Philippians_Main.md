@@ -1,14 +1,13 @@
-# Chak — Philippians Main (KJV)
+# Chak — Philippians 1–4 (KJV)
 
-**Scope:** Main `Phil 1–4` (104v) · Backup `Eph 1–3` (66v), `Col 3–4` (43v) · **Stage:** Team Captain
-**Captain Rule:** First call — `Gal` Shunjee/Lanze · `Eph` KL + Chak(`1–3`)/Nikki(`4–6`) · `Phil` Chak + Shunjee(`1–2`)/Lanze(`3–4`) · `Col` Nikki + KL(`1–2`)/Chak(`3–4`). Break ties in 2s; lock at 5s.
+**Know in full:** `Phil 1–4` (104v) · **Also review:** `Eph 1–3` (66v, helping KL) & `Col 3–4` (43v, helping Nikki)
 
 > **Theme (`Col 1:17–18`):** And he is before all things, and by him all things consist. And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the preeminence.
 > *Cue:* `17: A H I B A T, A B H A T C. | 18: A H I T H O T B, T C: W I T B, T F F T D; T I A T H M H T P.`
 
 ---
 
-## Main: Philippians 1–4
+## Know in Full: Philippians 1–4
 
 * **Senders (`1:1`):** **Paul and Timotheus**, to saints at **Philippi** with **bishops and deacons** · **Direct OT Quotes:** **0** *(Isa 45:23 allusion in `2:10–11`)*.
 
@@ -29,7 +28,7 @@
 
 ---
 
-## Backup: Ephesians 1–3
+## Also Review: Ephesians 1–3
 
 * **Sender Trap (`1:1`):** **Paul alone** *(no Timotheus)*.
 * **Eph 1:** Spiritual blessings in heavenly places (`1:3`); redemption through blood (`1:7`); sealed w/ Holy Spirit (`1:13`); 1st Prayer (`1:15–23`); Christ **head over all things to the church, which is his body** (`1:22–23`).
@@ -38,7 +37,7 @@
 
 ---
 
-## Backup: Colossians 3–4
+## Also Review: Colossians 3–4
 
 * **Col 3 Lists & Code:** Seek things above (`3:1–2`). **5 to mortify (`3:5`):** fornication, uncleanness, inordinate affection, evil concupiscence, covetousness (idolatry). **6 to put off (`3:8–9`):** anger, wrath, malice, blasphemy, filthy communication, lying. **Put on (`3:12–14`):** `bowels of mercies`, kindness, humbleness of mind, meekness, longsuffering, forbearing/forgiving, charity (bond of perfectness). **`3:16`:** *"Let the word of Christ dwell in you richly"* + psalms/hymns. **Code (`3:18–4:1`):** husbands *"be not bitter"* (`3:19`); fathers *"lest they be discouraged"* (`3:21`); servants no `eyeservice`/`menpleasers` (`3:22`); heartily as to the Lord (`3:23`).
 * **Col 4 Extra (`4:5–6, 16, 18`):** Redeeming the time (`4:5`); speech **seasoned with salt** (`4:6`); swap letter with **Laodicea** (`4:16`); *"Remember my bonds"* (`4:18`).

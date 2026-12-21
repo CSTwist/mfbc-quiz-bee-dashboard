@@ -41,15 +41,11 @@ const state = {
   theme: getSavedTheme(),
   guideFontSize: getSavedFontSize(),
   guideCache: new Map(),
-  searchMatches: [],
-  searchIndex: -1,
   progress: loadLocalProgress()
 };
 
 // DOM Elements
 const els = {
-  syncDot: document.getElementById("sync-dot"),
-  syncStatusLabel: document.getElementById("sync-status-label"),
   toastBanner: document.getElementById("toast-banner"),
 
   viewTabs: document.querySelectorAll(".view-tab"),
@@ -61,7 +57,8 @@ const els = {
 
   memberBannerName: document.getElementById("member-banner-name"),
   memberBannerRole: document.getElementById("member-banner-role"),
-  memberBannerParts: document.getElementById("member-banner-parts"),
+  memberDeepStudy: document.getElementById("member-deep-study"),
+  memberSecondaryReview: document.getElementById("member-secondary-review"),
   memberBannerPct: document.getElementById("member-banner-pct"),
 
   dayIndicators: document.getElementById("day-indicators"),
@@ -75,10 +72,6 @@ const els = {
   fontIncBtn: document.getElementById("font-inc-btn"),
   downloadPdfBtn: document.getElementById("download-pdf-btn"),
   printGuideBtn: document.getElementById("print-guide-btn"),
-  guideSearchInput: document.getElementById("guide-search-input"),
-  searchPrevBtn: document.getElementById("search-prev-btn"),
-  searchNextBtn: document.getElementById("search-next-btn"),
-  guideSearchStatus: document.getElementById("guide-search-status"),
   guideToc: document.getElementById("guide-toc"),
   guideArticle: document.getElementById("guide-article"),
   backToTopBtn: document.getElementById("back-to-top-btn")
@@ -146,20 +139,6 @@ function applyGuideFontSize(px) {
   els.fontIncBtn.disabled = clamped >= 20;
 }
 
-function updateSyncBadge(mode) {
-  els.syncDot.className = "sync-dot";
-  if (mode === "live") {
-    els.syncDot.classList.add("live");
-    els.syncStatusLabel.textContent = "Live";
-  } else if (mode === "reconnecting") {
-    els.syncDot.classList.add("reconnecting");
-    els.syncStatusLabel.textContent = "Reconnecting…";
-  } else {
-    els.syncDot.classList.add("error");
-    els.syncStatusLabel.textContent = "Offline";
-  }
-}
-
 /* =========================================================
    RENDER: MINIMAL SIDEBAR (NAMES ONLY) & IDENTITY STRIP
    ========================================================= */
@@ -185,9 +164,10 @@ function renderMemberBanner() {
   const pct = memberTasks.length > 0 ? Math.round((doneCount / memberTasks.length) * 100) : 0;
 
   els.memberBannerName.textContent = m.name;
-  els.memberBannerRole.textContent = `${m.role} · ${m.stageRole}`;
+  els.memberBannerRole.textContent = m.focusLabel;
+  els.memberDeepStudy.textContent = m.deepStudy;
+  els.memberSecondaryReview.textContent = m.secondaryReview;
   els.memberBannerPct.textContent = `${pct}% (${doneCount}/${memberTasks.length})`;
-  els.memberBannerParts.textContent = `Main: ${m.mainPart} · Backup: ${m.backupPart}`;
 }
 
 /* =========================================================
@@ -425,7 +405,7 @@ function renderAll() {
 }
 
 /* =========================================================
-   RENDER: EDITORIAL STUDY GUIDE + TOC + INLINE SEARCH
+   RENDER: EDITORIAL STUDY GUIDE + TOC
    ========================================================= */
 
 function buildGuideToc() {
@@ -436,117 +416,11 @@ function buildGuideToc() {
   }).join("");
 }
 
-function clearSearchHighlights() {
-  const marks = els.guideArticle.querySelectorAll("mark.search-mark");
-  marks.forEach((mark) => {
-    const parent = mark.parentNode;
-    if (!parent) return;
-    parent.replaceChild(document.createTextNode(mark.textContent), mark);
-    parent.normalize();
-  });
-  state.searchMatches = [];
-  state.searchIndex = -1;
-}
-
-function updateSearchUi() {
-  const count = state.searchMatches.length;
-  const query = els.guideSearchInput.value.trim();
-
-  els.searchPrevBtn.disabled = count <= 1;
-  els.searchNextBtn.disabled = count <= 1;
-
-  if (!query) {
-    els.guideSearchStatus.textContent = "";
-    return;
-  }
-  if (count === 0) {
-    els.guideSearchStatus.textContent = "0 matches";
-    return;
-  }
-  els.guideSearchStatus.textContent = `${state.searchIndex + 1} / ${count}`;
-}
-
-function jumpToSearchMatch(index) {
-  if (state.searchMatches.length === 0) return;
-  const total = state.searchMatches.length;
-  state.searchIndex = ((index % total) + total) % total;
-
-  state.searchMatches.forEach((m, idx) => {
-    m.classList.toggle("active", idx === state.searchIndex);
-  });
-
-  const activeMark = state.searchMatches[state.searchIndex];
-  // If match sits inside a collapsed Answer Key, leave it closed unless user opens it, or scroll to summary
-  const parentDetails = activeMark.closest("details");
-  if (parentDetails && !parentDetails.open) {
-    parentDetails.scrollIntoView({ behavior: "smooth", block: "center" });
-  } else {
-    activeMark.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-  updateSearchUi();
-}
-
-function handleGuideSearch() {
-  clearSearchHighlights();
-  const query = els.guideSearchInput.value.trim();
-  if (!query) {
-    updateSearchUi();
-    return;
-  }
-
-  const lowerQuery = query.toLowerCase();
-  const walker = document.createTreeWalker(els.guideArticle, NodeFilter.SHOW_TEXT);
-  const textNodes = [];
-  let node;
-  while ((node = walker.nextNode())) {
-    if (node.nodeValue && node.nodeValue.toLowerCase().includes(lowerQuery)) {
-      textNodes.push(node);
-    }
-  }
-
-  for (const textNode of textNodes) {
-    const text = textNode.nodeValue;
-    const lower = text.toLowerCase();
-    const frag = document.createDocumentFragment();
-    let cursor = 0;
-    let idx = lower.indexOf(lowerQuery, cursor);
-
-    while (idx !== -1) {
-      if (idx > cursor) {
-        frag.appendChild(document.createTextNode(text.slice(cursor, idx)));
-      }
-      const mark = document.createElement("mark");
-      mark.className = "search-mark";
-      mark.textContent = text.slice(idx, idx + query.length);
-      frag.appendChild(mark);
-      state.searchMatches.push(mark);
-
-      cursor = idx + query.length;
-      idx = lower.indexOf(lowerQuery, cursor);
-    }
-
-    if (cursor < text.length) {
-      frag.appendChild(document.createTextNode(text.slice(cursor)));
-    }
-    textNode.parentNode.replaceChild(frag, textNode);
-  }
-
-  if (state.searchMatches.length > 0) {
-    jumpToSearchMatch(0);
-  } else {
-    updateSearchUi();
-  }
-}
-
 async function loadSelectedGuide() {
   const member = getMemberObj(state.selectedMember);
-  els.guideTitleHeading.textContent = `${member.name}'s KJV Study Guide (${member.role})`;
+  els.guideTitleHeading.textContent = `${member.name}'s KJV Study Guide — ${member.focusLabel}`;
   els.downloadPdfBtn.href = member.pdfPath;
   els.downloadPdfBtn.setAttribute("download", member.pdfPath.split("/").pop());
-  els.guideSearchInput.value = "";
-  state.searchMatches = [];
-  state.searchIndex = -1;
-  updateSearchUi();
 
   if (state.guideCache.has(member.name)) {
     els.guideArticle.innerHTML = state.guideCache.get(member.name);
@@ -605,9 +479,6 @@ function selectMember(memberName) {
 async function syncInitialProgress() {
   const result = await fetchRemoteProgress();
   state.progress = result.state;
-  if (!result.ok) {
-    updateSyncBadge("offline");
-  }
   // Patch all rendered rows in-place without jarring rebuild
   for (const t of TASKS) {
     syncTaskRowInPlace(t.id);
@@ -620,7 +491,6 @@ async function handleTaskToggle(taskId, checked) {
   syncTaskRowInPlace(taskId);
 
   if (!result.ok) {
-    updateSyncBadge("offline");
     showToast(result.error, "error");
   }
 }
@@ -675,7 +545,7 @@ function bindEvents() {
     handleTaskToggle(cb.dataset.taskId, cb.checked);
   });
 
-  // Study guide controls: font size, print, ToC, search
+  // Study guide controls: font size, print, ToC
   els.fontDecBtn.addEventListener("click", () => applyGuideFontSize(state.guideFontSize - 1));
   els.fontIncBtn.addEventListener("click", () => applyGuideFontSize(state.guideFontSize + 1));
   els.printGuideBtn.addEventListener("click", () => window.print());
@@ -686,16 +556,6 @@ function bindEvents() {
     const target = document.getElementById(btn.dataset.tocTarget);
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-
-  els.guideSearchInput.addEventListener("input", handleGuideSearch);
-  els.guideSearchInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && state.searchMatches.length > 0) {
-      e.preventDefault();
-      jumpToSearchMatch(state.searchIndex + (e.shiftKey ? -1 : 1));
-    }
-  });
-  els.searchPrevBtn.addEventListener("click", () => jumpToSearchMatch(state.searchIndex - 1));
-  els.searchNextBtn.addEventListener("click", () => jumpToSearchMatch(state.searchIndex + 1));
 
   els.backToTopBtn.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -718,9 +578,6 @@ function bindEvents() {
         e.preventDefault();
         scrollToDay(state.selectedDay + 1, "smooth");
       }
-    } else if (state.activeView === "guides" && e.key === "/") {
-      e.preventDefault();
-      els.guideSearchInput.focus();
     }
   });
 }
@@ -740,9 +597,6 @@ function init() {
       } else {
         for (const t of TASKS) syncTaskRowInPlace(t.id);
       }
-    },
-    onStatus: (mode) => {
-      updateSyncBadge(mode);
     }
   });
 

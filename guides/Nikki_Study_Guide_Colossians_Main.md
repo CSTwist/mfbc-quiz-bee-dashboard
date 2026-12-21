@@ -1,11 +1,10 @@
-# Nikki — Colossians Main (Theme Book, KJV)
+# Nikki — Colossians 1–4 (Theme Book, KJV)
 
-**Scope:** Main `Col 1–4` (95v, Theme Book) · Backup `Eph 4–6` (89v) · **Stage:** Board Cleaner & Helper
-**Helper Rule:** Hold backup markers & microfiber eraser; wipe the board 100% spotless right after each score.
+**Know in full:** `Col 1–4` (95v, Theme Book) · **Also review:** `Eph 4–6` (89v, helping KL)
 
 ---
 
-## Main: Colossians 1–4 (Theme Book)
+## Know in Full: Colossians 1–4 (Theme Book)
 
 * **Senders (`1:1`):** **Paul and Timotheus** · **Place (`1:2`):** **`Colosse`** *(not Colossae)* · **Direct OT Quotes:** **0**.
 
@@ -49,7 +48,7 @@
 
 ---
 
-## Backup: Ephesians 4–6 & Col vs. Eph
+## Also Review: Ephesians 4–6 & Col vs. Eph
 
 * **Eph 4:** **7 Ones (`4:4–6`):** body, Spirit, hope, Lord, faith, baptism, God & Father · OT **Ps 68:18** (`4:8`, gave gifts) · **5-Fold Gifts (`4:11`):** apostles, prophets, evangelists, pastors & teachers · `sleight of men` / `cunning craftiness` (`4:14`) · OT **Zech 8:16** (`4:25`) & **Ps 4:4** (`4:26`) · grieve not Spirit (`4:30`).
 * **Eph 5:** Redeeming time (`5:16`); filled w/ Spirit + psalms/hymns (`5:18–19`); marriage = Christ & Church, OT **Gen 2:24** (`5:31`).
