@@ -142,13 +142,6 @@ body {
   transform: translateY(1px);
 }
 
-.btn-icon-light {
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0.3rem 0.55rem;
-  font-size: 1rem;
-}
-
 .btn-primary {
   background: var(--navy);
   color: #ffffff;
@@ -196,8 +189,13 @@ body {
   flex-shrink: 0;
 }
 
-.sync-dot.synced {
+.sync-dot.live {
   background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+}
+
+.sync-dot.reconnecting {
+  background: #f59e0b;
 }
 
 .sync-dot.error {

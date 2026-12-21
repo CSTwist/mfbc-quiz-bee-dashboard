@@ -3,7 +3,8 @@ import { DAYS, TASKS } from "./tasks-data.js";
 import {
   loadLocalProgress,
   fetchRemoteProgress,
-  updateTaskProgress
+  updateTaskProgress,
+  subscribeToProgress
 } from "./sync.js";
 import { renderMarkdown } from "./markdown.js";
 
@@ -30,7 +31,6 @@ const state = {
 
 // DOM Elements
 const els = {
-  refreshSyncBtn: document.getElementById("refresh-sync-btn"),
   syncDot: document.getElementById("sync-dot"),
   syncStatusLabel: document.getElementById("sync-status-label"),
   toastBanner: document.getElementById("toast-banner"),
@@ -103,9 +103,12 @@ function isTaskDone(taskId) {
 
 function updateSyncBadge(mode) {
   els.syncDot.className = "sync-dot";
-  if (mode === "supabase") {
-    els.syncDot.classList.add("synced");
-    els.syncStatusLabel.textContent = "Synced";
+  if (mode === "live") {
+    els.syncDot.classList.add("live");
+    els.syncStatusLabel.textContent = "Live";
+  } else if (mode === "reconnecting") {
+    els.syncDot.classList.add("reconnecting");
+    els.syncStatusLabel.textContent = "Reconnecting…";
   } else {
     els.syncDot.classList.add("error");
     els.syncStatusLabel.textContent = "Offline";
@@ -390,26 +393,23 @@ function selectMember(memberName) {
   }
 }
 
-async function runSyncPull(silent = false) {
+async function syncInitialProgress() {
   const result = await fetchRemoteProgress();
   state.progress = result.state;
-  updateSyncBadge(result.mode);
-  renderAll();
-
-  if (!silent) {
-    showToast(result.ok ? "Progress refreshed" : result.error, result.ok ? "success" : "error");
+  if (!result.ok) {
+    updateSyncBadge("offline");
   }
+  renderAll();
 }
 
 async function handleTaskToggle(taskId, checked) {
   const result = await updateTaskProgress(taskId, checked);
   state.progress = result.state;
-  updateSyncBadge(result.mode);
-  renderAll();
-
   if (!result.ok) {
+    updateSyncBadge("offline");
     showToast(result.error, "error");
   }
+  renderAll();
 }
 
 function bindEvents() {
@@ -460,20 +460,31 @@ function bindEvents() {
 
   els.guideSearchInput.addEventListener("input", handleGuideSearch);
   els.printGuideBtn.addEventListener("click", () => window.print());
-  els.refreshSyncBtn.addEventListener("click", () => runSyncPull(false));
 }
 
 function init() {
   bindEvents();
   renderAll();
-  runSyncPull(true);
+  syncInitialProgress();
 
-  // Gently auto-refresh every 20 seconds while tab is visible
-  setInterval(() => {
-    if (document.visibilityState === "visible") {
-      runSyncPull(true);
+  const unsubscribe = subscribeToProgress({
+    onUpdate: (updatedState) => {
+      state.progress = updatedState;
+      renderAll();
+    },
+    onStatus: (mode) => {
+      updateSyncBadge(mode);
     }
-  }, 20 * 1000);
+  });
+
+  // Catch up silently if a phone wakes from sleep or reconnects to Wi-Fi
+  window.addEventListener("online", () => syncInitialProgress());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      syncInitialProgress();
+    }
+  });
+  window.addEventListener("beforeunload", () => unsubscribe());
 }
 
 init();

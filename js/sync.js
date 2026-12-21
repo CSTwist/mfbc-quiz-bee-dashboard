@@ -1,21 +1,16 @@
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
 import { SUPABASE_CONFIG, PROGRESS_STORAGE_KEY } from "./config.js";
 
-function tableEndpoint(query = "") {
-  const base = `${SUPABASE_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${SUPABASE_CONFIG.table}`;
-  return query ? `${base}?${query}` : base;
-}
-
-function buildHeaders(includeWriteHeaders = false) {
-  const headers = {
-    apikey: SUPABASE_CONFIG.publishableKey,
-    Accept: "application/json"
-  };
-  if (includeWriteHeaders) {
-    headers["Content-Type"] = "application/json";
-    headers.Prefer = "return=representation";
+const supabase = createClient(
+  SUPABASE_CONFIG.url,
+  SUPABASE_CONFIG.publishableKey,
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false
+    }
   }
-  return headers;
-}
+);
 
 export function loadLocalProgress() {
   try {
@@ -43,26 +38,22 @@ export function saveLocalProgress(state) {
 export async function fetchRemoteProgress() {
   const local = loadLocalProgress();
   try {
-    const res = await fetch(tableEndpoint("select=task_id,done,updated_at"), {
-      method: "GET",
-      headers: buildHeaders(false),
-      cache: "no-store"
-    });
+    const { data, error } = await supabase
+      .from(SUPABASE_CONFIG.table)
+      .select("task_id,done,updated_at");
 
-    if (!res.ok) {
+    if (error) {
       return {
         ok: false,
         mode: "offline",
         state: local,
-        error: `Supabase read error (${res.status})`
+        error: `Supabase read error (${error.message})`
       };
     }
 
-    const rows = await res.json();
     const tasks = {};
     let latest = null;
-
-    for (const row of rows) {
+    for (const row of data || []) {
       tasks[row.task_id] = {
         done: Boolean(row.done),
         at: row.updated_at || null
@@ -79,9 +70,8 @@ export async function fetchRemoteProgress() {
 
     return {
       ok: true,
-      mode: "supabase",
-      state: nextState,
-      message: "Synced with Supabase"
+      mode: "live",
+      state: nextState
     };
   } catch (err) {
     return {
@@ -102,33 +92,29 @@ export async function updateTaskProgress(taskId, done) {
   local.updatedAt = now;
   saveLocalProgress(local);
 
-  // 2. Persist to Supabase
+  // 2. Persist to Supabase (triggers Realtime UPDATE to all connected teammates)
   try {
-    const res = await fetch(
-      tableEndpoint(`task_id=eq.${encodeURIComponent(taskId)}`),
-      {
-        method: "PATCH",
-        headers: buildHeaders(true),
-        body: JSON.stringify({
-          done: Boolean(done),
-          updated_at: now
-        })
-      }
-    );
+    const { data, error } = await supabase
+      .from(SUPABASE_CONFIG.table)
+      .update({
+        done: Boolean(done),
+        updated_at: now
+      })
+      .eq("task_id", taskId)
+      .select("task_id,done,updated_at");
 
-    if (!res.ok) {
+    if (error) {
       return {
         ok: false,
         synced: false,
         mode: "offline",
         state: local,
-        error: `Could not save to Supabase (${res.status})`
+        error: `Could not save to Supabase (${error.message})`
       };
     }
 
-    const updatedRows = await res.json();
-    if (Array.isArray(updatedRows) && updatedRows.length > 0) {
-      const row = updatedRows[0];
+    if (Array.isArray(data) && data.length > 0) {
+      const row = data[0];
       local.tasks[row.task_id] = {
         done: Boolean(row.done),
         at: row.updated_at || now
@@ -139,9 +125,8 @@ export async function updateTaskProgress(taskId, done) {
     return {
       ok: true,
       synced: true,
-      mode: "supabase",
-      state: local,
-      message: "Saved"
+      mode: "live",
+      state: local
     };
   } catch (err) {
     return {
@@ -152,4 +137,51 @@ export async function updateTaskProgress(taskId, done) {
       error: `Saved locally — offline (${err.message || "network error"})`
     };
   }
+}
+
+/**
+ * Subscribes to live Postgres UPDATE events on public.task_progress via Supabase Realtime.
+ * Returns a cleanup function that removes the channel.
+ */
+export function subscribeToProgress({ onUpdate, onStatus }) {
+  const channel = supabase
+    .channel("task-progress-realtime")
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: SUPABASE_CONFIG.table
+      },
+      (payload) => {
+        const row = payload && payload.new;
+        if (!row || !row.task_id) return;
+
+        const local = loadLocalProgress();
+        local.tasks[row.task_id] = {
+          done: Boolean(row.done),
+          at: row.updated_at || new Date().toISOString()
+        };
+        local.updatedAt = row.updated_at || new Date().toISOString();
+        const updated = saveLocalProgress(local);
+
+        if (typeof onUpdate === "function") {
+          onUpdate(updated, row);
+        }
+      }
+    )
+    .subscribe((status) => {
+      if (typeof onStatus !== "function") return;
+      if (status === "SUBSCRIBED") {
+        onStatus("live");
+      } else if (status === "TIMED_OUT" || status === "CLOSED") {
+        onStatus("reconnecting");
+      } else if (status === "CHANNEL_ERROR") {
+        onStatus("offline");
+      }
+    });
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
