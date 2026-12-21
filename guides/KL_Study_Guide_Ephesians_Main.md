@@ -1,6 +1,6 @@
 # KL — Ephesians 1–6 (KJV)
 
-**Know in full:** `Eph 1–6` (155v) · **Also review:** `Col 1–2` (52v, helping Nikki)
+**Know in full:** `Eph 1–6` · **Also review:** `Col 1–2`
 
 ---
 

@@ -1,6 +1,6 @@
 # Lanze — Cross-Book Traps & KJV Spelling (KJV)
 
-**Know in full:** Cross-book differences, OT quotes & KJV spelling · **Also review:** `Gal 1–6` (149v, helping Shunjee) & `Phil 3–4` (44v, helping Chak)
+**Know in full:** Cross-book differences, OT quotes & KJV spelling · **Also review:** `Gal 1–6` & `Phil 3–4`
 
 ---
 

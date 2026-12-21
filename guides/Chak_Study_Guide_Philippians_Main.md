@@ -1,6 +1,6 @@
 # Chak — Philippians 1–4 (KJV)
 
-**Know in full:** `Phil 1–4` (104v) · **Also review:** `Eph 1–3` (66v, helping KL) & `Col 3–4` (43v, helping Nikki)
+**Know in full:** `Phil 1–4` · **Also review:** `Eph 1–3` & `Col 3–4`
 
 ---
 

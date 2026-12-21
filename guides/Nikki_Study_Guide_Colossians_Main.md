@@ -1,6 +1,6 @@
 # Nikki — Colossians 1–4 (Theme Book, KJV)
 
-**Know in full:** `Col 1–4` (95v, Theme Book) · **Also review:** `Eph 4–6` (89v, helping KL)
+**Know in full:** `Col 1–4` (Theme Book) · **Also review:** `Eph 4–6`
 
 ---
 

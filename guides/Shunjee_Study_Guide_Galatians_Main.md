@@ -1,6 +1,6 @@
 # Shunjee — Galatians 1–6 (KJV)
 
-**Know in full:** `Gal 1–6` (149v) · **Also review:** `Phil 1–2` (60v, helping Chak)
+**Know in full:** `Gal 1–6` · **Also review:** `Phil 1–2`
 
 ---
 
