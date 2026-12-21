@@ -79,6 +79,7 @@ const els = {
 
 let toastTimer = null;
 let scrollRaf = null;
+let resizeRaf = null;
 
 function showToast(message, type = "info") {
   clearTimeout(toastTimer);
@@ -201,6 +202,15 @@ function updateCarouselControls() {
   els.nextDayBtn.disabled = state.selectedDay >= DAYS.length;
 }
 
+function syncCarouselHeight() {
+  if (state.activeView !== "tracker") return;
+  const activeSlide = els.dayCarouselTrack.querySelector(`[data-day-slide="${state.selectedDay}"]`);
+  const card = activeSlide && activeSlide.querySelector(".day-card");
+  if (!card) return;
+  const scrollbarHeight = Math.max(0, els.dayCarouselTrack.offsetHeight - els.dayCarouselTrack.clientHeight);
+  els.dayCarouselTrack.style.height = `${Math.ceil(card.offsetHeight) + scrollbarHeight + 16}px`;
+}
+
 function scrollToDay(dayNum, behavior = "smooth") {
   const clamped = Math.max(1, Math.min(DAYS.length, Number(dayNum) || 1));
   state.selectedDay = clamped;
@@ -212,6 +222,7 @@ function scrollToDay(dayNum, behavior = "smooth") {
     });
   }
   updateCarouselControls();
+  syncCarouselHeight();
 }
 
 function renderDayCarousel(preserveScrollInstant = true) {
@@ -239,6 +250,9 @@ function renderDayCarousel(preserveScrollInstant = true) {
       }
 
       const stampText = done && entry && entry.at ? `✓ ${formatStampTime(entry.at)}` : "";
+      const categoryHtml = task.category && task.category !== task.timeBlock
+        ? `<span aria-hidden="true">·</span><span>${task.category}</span>`
+        : "";
 
       return `
         <li class="task-item ${done ? "done" : ""}" data-task-row="${task.id}" ${hiddenAttr}>
@@ -265,8 +279,7 @@ function renderDayCarousel(preserveScrollInstant = true) {
                   <span class="meta-scope">${scopeText}</span>
                   <span aria-hidden="true">·</span>
                   <span>${task.timeBlock}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>${task.category}</span>
+                  ${categoryHtml}
                 </span>
                 <span class="task-done-stamp" data-task-stamp="${task.id}">${stampText}</span>
               </div>
@@ -312,6 +325,8 @@ function renderDayCarousel(preserveScrollInstant = true) {
   updateCarouselControls();
   if (preserveScrollInstant) {
     requestAnimationFrame(() => scrollToDay(state.selectedDay, "auto"));
+  } else {
+    requestAnimationFrame(() => syncCarouselHeight());
   }
 }
 
@@ -361,6 +376,7 @@ function refreshDynamicCounters() {
     const hiddenMsg = els.dayCarouselTrack.querySelector(`[data-day-hidden-msg="${dayObj.day}"]`);
     if (hiddenMsg) hiddenMsg.hidden = !(state.hideCompleted && isComplete);
   }
+  syncCarouselHeight();
 }
 
 function applyHideCompletedInPlace() {
@@ -394,6 +410,7 @@ function handleCarouselScroll() {
     if (closestDay !== state.selectedDay) {
       state.selectedDay = closestDay;
       updateCarouselControls();
+      syncCarouselHeight();
     }
   });
 }
@@ -563,6 +580,11 @@ function bindEvents() {
 
   window.addEventListener("scroll", () => {
     els.backToTopBtn.hidden = state.activeView !== "guides" || window.scrollY <= 360;
+  }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => syncCarouselHeight());
   }, { passive: true });
 
   // Global keyboard shortcuts (when not typing in an input)
