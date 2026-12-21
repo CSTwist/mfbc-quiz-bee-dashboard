@@ -20,8 +20,8 @@ export const DAYS = [
   {
     day: 4,
     dateLabel: "Fri, Dec 25",
-    title: "Solo Recall & Self-Testing",
-    subtitle: "Test yourself from memory, log missed items, and drill under a timer (3–4 hrs)"
+    title: "Personal KJV Quiz",
+    subtitle: "Take your tailored 15-question multiple-choice quiz on your assigned chapters"
   },
   {
     day: 5,
@@ -188,46 +188,61 @@ export const TASKS = [
     category: "Review"
   },
 
-  // DAY 4 — Fri, Dec 25
+  // DAY 4 — Fri, Dec 25 (Tailored Personal KJV MCQ Quizzes)
   {
-    id: "d4-t1",
+    id: "d4-chak",
     day: 4,
-    perMember: true,
-    timeBlock: "Morning",
-    title: "Re-read hard details in your chapters",
-    detail: "Go back over tricky KJV verses, numbers, people, places, and OT quotes in your assigned reading.",
-    owners: ["All"],
-    category: "Review"
+    perMember: false,
+    actionView: "quiz",
+    timeBlock: "Quiz",
+    title: "Take Chak's KJV Quiz",
+    detail: "15 multiple-choice questions on Philippians 1–4, Ephesians 1–3, and Colossians 3–4. Click to open Quiz.",
+    owners: ["Chak"],
+    category: "Quiz"
   },
   {
-    id: "d4-t2",
+    id: "d4-kl",
     day: 4,
-    perMember: true,
-    timeBlock: "Afternoon",
-    title: "Closed-Bible recall (Round 1)",
-    detail: "Write chapter events, key names, and verses from memory, then check against your KJV Bible.",
-    owners: ["All"],
-    category: "Self-Test"
+    perMember: false,
+    actionView: "quiz",
+    timeBlock: "Quiz",
+    title: "Take KL's KJV Quiz",
+    detail: "15 multiple-choice questions on Ephesians 1–6 and Colossians 1–2. Click to open Quiz.",
+    owners: ["KL"],
+    category: "Quiz"
   },
   {
-    id: "d4-t3",
+    id: "d4-lanze",
     day: 4,
-    perMember: true,
-    timeBlock: "Afternoon",
-    title: "List your missed items",
-    detail: "Write down every fact, verse, or KJV spelling you missed so you know what to polish tomorrow.",
-    owners: ["All"],
-    category: "Review"
+    perMember: false,
+    actionView: "quiz",
+    timeBlock: "Quiz",
+    title: "Take Lanze's KJV Quiz",
+    detail: "15 multiple-choice questions on cross-book traps, KJV spellings, Galatians 1–6, and Philippians 3–4. Click to open Quiz.",
+    owners: ["Lanze"],
+    category: "Quiz"
   },
   {
-    id: "d4-t4",
+    id: "d4-shunjee",
     day: 4,
-    perMember: true,
-    timeBlock: "Evening",
-    title: "Timed recall drill (Round 2)",
-    detail: "Re-test your missed items and assigned chapters under a 15-second timer per item.",
-    owners: ["All"],
-    category: "Self-Test"
+    perMember: false,
+    actionView: "quiz",
+    timeBlock: "Quiz",
+    title: "Take Shunjee's KJV Quiz",
+    detail: "15 multiple-choice questions on Galatians 1–6 and Philippians 1–2. Click to open Quiz.",
+    owners: ["Shunjee"],
+    category: "Quiz"
+  },
+  {
+    id: "d4-nikki",
+    day: 4,
+    perMember: false,
+    actionView: "quiz",
+    timeBlock: "Quiz",
+    title: "Take Nikki's KJV Quiz",
+    detail: "15 multiple-choice questions on Colossians 1–4 and Ephesians 4–6. Click to open Quiz.",
+    owners: ["Nikki"],
+    category: "Quiz"
   },
 
   // DAY 5 — Sat, Dec 26

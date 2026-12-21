@@ -911,6 +911,31 @@ body {
   background: var(--surface-hover);
 }
 
+.task-label-action {
+  cursor: default;
+}
+
+.task-body-action {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.task-body-action:hover .task-title {
+  color: var(--gold);
+}
+
+.task-open-cue {
+  font-weight: 700;
+  color: var(--gold);
+}
+
 /* CUSTOM SPRING-ANIMATED CHECKBOX */
 .checkbox-wrap {
   position: relative;
@@ -1316,6 +1341,193 @@ body {
 .back-to-top-btn:hover {
   background: var(--navy);
   color: var(--canvas);
+}
+
+/* =========================================================
+   TAILORED MEMBER KJV QUIZ TAB
+   ========================================================= */
+.quiz-header-card {
+  padding: 1rem 1.25rem;
+}
+
+.quiz-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.quiz-stage-card {
+  padding: 1.5rem 1.6rem;
+}
+
+.quiz-q-kicker {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.quiz-question-text {
+  margin: 0.35rem 0 1.1rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.48;
+  color: var(--text-strong);
+  max-width: 66ch;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.quiz-option-btn {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  text-align: left;
+  font: inherit;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.quiz-option-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--gold);
+}
+
+.quiz-option-btn:disabled {
+  cursor: default;
+}
+
+.quiz-option-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--sidebar-bg);
+  color: var(--text-strong);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.quiz-option-btn.correct {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--text-strong);
+}
+
+.quiz-option-btn.correct .quiz-option-letter {
+  background: var(--success);
+  color: #ffffff;
+}
+
+.quiz-option-btn.wrong {
+  background: rgba(180, 35, 24, 0.1);
+  border-color: var(--danger);
+  color: var(--text-strong);
+}
+
+.quiz-option-btn.wrong .quiz-option-letter {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.quiz-option-btn.dimmed {
+  opacity: 0.55;
+}
+
+.quiz-feedback {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.quiz-feedback.correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.quiz-feedback.wrong {
+  border-color: var(--danger);
+  background: rgba(180, 35, 24, 0.08);
+}
+
+.quiz-feedback-ref {
+  font-weight: 800;
+  color: var(--text-strong);
+}
+
+.quiz-nav-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.quiz-summary-score {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  margin: 0.2rem 0 0.35rem;
+}
+
+.quiz-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.quiz-miss-list {
+  list-style: none;
+  margin: 1.15rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.quiz-miss-item {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+  line-height: 1.48;
+}
+
+.quiz-miss-q {
+  font-weight: 700;
+  color: var(--text-strong);
+  margin-bottom: 0.25rem;
+}
+
+.quiz-miss-ans {
+  color: var(--success);
+  font-weight: 700;
 }
 
 /* =========================================================

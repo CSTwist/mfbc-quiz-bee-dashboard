@@ -67,6 +67,17 @@
             >
               Study Guide
             </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-quiz"
+              class="view-tab"
+              aria-selected="false"
+              aria-controls="view-quiz"
+              data-view="quiz"
+            >
+              Quiz
+            </button>
           </div>
 
           <div class="toolbar-right">
@@ -213,6 +224,23 @@
           <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="Back to top" hidden>
             ↑ Top
           </button>
+        </section>
+
+        <!-- VIEW 3: TAILORED MEMBER KJV QUIZ -->
+        <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+          <section class="card quiz-header-card" aria-labelledby="quiz-title-heading">
+            <div class="quiz-header-row">
+              <div>
+                <h2 id="quiz-title-heading" class="section-heading">KJV Quiz</h2>
+                <p id="quiz-progress-meta" class="muted-text">Question 1 of 15</p>
+              </div>
+              <button type="button" id="quiz-restart-btn" class="btn btn-secondary btn-sm">Retake Quiz</button>
+            </div>
+          </section>
+
+          <section id="quiz-stage" class="card quiz-stage-card" aria-live="polite">
+            <!-- Rendered by app.js -->
+          </section>
         </section>
       </div>
     </main>

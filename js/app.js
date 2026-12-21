@@ -1,5 +1,6 @@
 import { TEAM_MEMBERS } from "./config.js";
 import { DAYS, TASKS } from "./tasks-data.js";
+import { QUIZZES } from "./quiz-data.js";
 import {
   loadLocalProgress,
   fetchRemoteProgress,
@@ -41,6 +42,7 @@ const state = {
   theme: getSavedTheme(),
   guideFontSize: getSavedFontSize(),
   guideCache: new Map(),
+  quizSessions: new Map(),
   progress: loadLocalProgress()
 };
 
@@ -57,6 +59,7 @@ const els = {
   memberStrip: document.getElementById("member-strip"),
   viewTracker: document.getElementById("view-tracker"),
   viewGuides: document.getElementById("view-guides"),
+  viewQuiz: document.getElementById("view-quiz"),
 
   sidebarMemberList: document.getElementById("sidebar-member-list"),
 
@@ -79,7 +82,12 @@ const els = {
   printGuideBtn: document.getElementById("print-guide-btn"),
   guideToc: document.getElementById("guide-toc"),
   guideArticle: document.getElementById("guide-article"),
-  backToTopBtn: document.getElementById("back-to-top-btn")
+  backToTopBtn: document.getElementById("back-to-top-btn"),
+
+  quizTitleHeading: document.getElementById("quiz-title-heading"),
+  quizProgressMeta: document.getElementById("quiz-progress-meta"),
+  quizRestartBtn: document.getElementById("quiz-restart-btn"),
+  quizStage: document.getElementById("quiz-stage")
 };
 
 let toastTimer = null;
@@ -260,6 +268,44 @@ function renderDayCarousel() {
       const categoryHtml = task.category && task.category !== task.timeBlock
         ? `<span aria-hidden="true">·</span><span>${task.category}</span>`
         : "";
+
+      if (task.actionView) {
+        return `
+          <li class="task-item ${done ? "done" : ""}" data-task-row="${progressKey}" ${hiddenAttr}>
+            <div class="task-label task-label-action">
+              <label class="checkbox-wrap" aria-label="Mark ${task.title} complete">
+                <input
+                  type="checkbox"
+                  class="task-checkbox"
+                  data-task-id="${progressKey}"
+                  ${done ? "checked" : ""}
+                >
+                <span class="checkbox-box" aria-hidden="true">
+                  <svg class="checkbox-svg" viewBox="0 0 24 24">
+                    <polyline points="4 12 9.5 17.5 20 6.5"></polyline>
+                  </svg>
+                </span>
+              </label>
+              <button type="button" class="task-body task-body-action" data-open-view="${task.actionView}">
+                <div class="task-title">${task.title}</div>
+                <p class="task-detail">${task.detail}</p>
+                <div class="task-meta-line">
+                  <span class="meta-left">
+                    <span class="scope-dot ${scopeClass}" aria-hidden="true"></span>
+                    <span class="meta-scope">${scopeText}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${task.timeBlock}</span>
+                    ${categoryHtml}
+                    <span aria-hidden="true">·</span>
+                    <span class="task-open-cue">Open Quiz →</span>
+                  </span>
+                  <span class="task-done-stamp" data-task-stamp="${progressKey}">${stampText}</span>
+                </div>
+              </button>
+            </div>
+          </li>
+        `;
+      }
 
       return `
         <li class="task-item ${done ? "done" : ""}" data-task-row="${progressKey}" ${hiddenAttr}>
@@ -443,6 +489,160 @@ async function loadSelectedGuide() {
 }
 
 /* =========================================================
+   TAILORED MEMBER KJV QUIZ ENGINE
+   ========================================================= */
+
+function createQuizSession(memberName, customPool = null) {
+  const fullPool = QUIZZES[memberName] || [];
+  const pool = customPool || fullPool;
+  const session = {
+    pool,
+    isFullRun: !customPool,
+    index: 0,
+    answers: {},
+    finished: false
+  };
+  state.quizSessions.set(memberName, session);
+  return session;
+}
+
+function getQuizSession(memberName) {
+  return state.quizSessions.get(memberName) || createQuizSession(memberName);
+}
+
+function renderQuiz() {
+  if (!state.selectedMember) return;
+  const member = getMemberObj(state.selectedMember);
+  const session = getQuizSession(member.name);
+  const total = session.pool.length;
+
+  els.quizTitleHeading.textContent = `${member.name}'s KJV Quiz — ${member.focusLabel}`;
+
+  if (total === 0) {
+    els.quizProgressMeta.textContent = "No questions available.";
+    els.quizStage.innerHTML = `<p class="muted-text">No quiz questions found for ${member.name}.</p>`;
+    return;
+  }
+
+  const answeredCount = Object.keys(session.answers).length;
+  const correctCount = session.pool.filter((q) => session.answers[q.id] === q.answer).length;
+
+  if (session.finished) {
+    const pct = Math.round((correctCount / total) * 100);
+    const missed = session.pool.filter((q) => session.answers[q.id] !== q.answer);
+    els.quizProgressMeta.textContent = `Completed · Score: ${correctCount} / ${total} (${pct}%)`;
+
+    const missedHtml = missed.length > 0
+      ? `
+        <ul class="quiz-miss-list">
+          ${missed.map((q) => `
+            <li class="quiz-miss-item">
+              <div class="quiz-miss-q">${q.q}</div>
+              <div><span class="quiz-miss-ans">Correct: ${q.options[q.answer]}</span> <span class="muted-text">(${q.ref})</span></div>
+              <div class="muted-text">${q.note}</div>
+            </li>
+          `).join("")}
+        </ul>
+      `
+      : `<p class="muted-text" style="margin-top:0.65rem;">Perfect score! Every question answered accurately in KJV.</p>`;
+
+    els.quizStage.innerHTML = `
+      <span class="quiz-q-kicker">${session.isFullRun ? "Quiz Complete" : "Missed Items Review Complete"}</span>
+      <div class="quiz-summary-score">${correctCount} / ${total} (${pct}%)</div>
+      <p class="muted-text">${missed.length === 0 ? "100% locked in for your assigned chapters." : `You missed ${missed.length} question${missed.length === 1 ? "" : "s"}. Review them below or retry only the missed ones.`}</p>
+      <div class="quiz-summary-actions">
+        ${missed.length > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-quiz-retry-missed="1">Retry Missed (${missed.length})</button>` : ""}
+        <button type="button" class="btn btn-secondary btn-sm" data-quiz-retake="1">Retake Full Quiz</button>
+      </div>
+      ${missedHtml}
+    `;
+    return;
+  }
+
+  const currentQ = session.pool[session.index];
+  const chosen = session.answers[currentQ.id];
+  const hasAnswered = typeof chosen === "number";
+  const letters = ["A", "B", "C", "D"];
+
+  els.quizProgressMeta.textContent = `Question ${session.index + 1} of ${total} · Score: ${correctCount} / ${answeredCount}`;
+
+  const optionsHtml = currentQ.options.map((opt, idx) => {
+    let cls = "quiz-option-btn";
+    if (hasAnswered) {
+      if (idx === currentQ.answer) cls += " correct";
+      else if (idx === chosen) cls += " wrong";
+      else cls += " dimmed";
+    }
+    return `
+      <button
+        type="button"
+        class="${cls}"
+        data-quiz-option="${idx}"
+        ${hasAnswered ? "disabled" : ""}
+      >
+        <span class="quiz-option-letter">${letters[idx]}</span>
+        <span>${opt}</span>
+      </button>
+    `;
+  }).join("");
+
+  const isCorrect = hasAnswered && chosen === currentQ.answer;
+  const feedbackHtml = hasAnswered
+    ? `
+      <div class="quiz-feedback ${isCorrect ? "correct" : "wrong"}">
+        <span class="quiz-feedback-ref">${isCorrect ? "✓ Correct" : "✗ Incorrect"} (${currentQ.ref})</span> — ${currentQ.note}
+      </div>
+      <div class="quiz-nav-row">
+        <button type="button" class="btn btn-primary btn-sm" data-quiz-next="1">
+          ${session.index + 1 < total ? "Next Question →" : "Finish Quiz"}
+        </button>
+      </div>
+    `
+    : "";
+
+  els.quizStage.innerHTML = `
+    <span class="quiz-q-kicker">Question ${session.index + 1} of ${total}</span>
+    <h3 class="quiz-question-text">${currentQ.q}</h3>
+    <div class="quiz-options">${optionsHtml}</div>
+    ${feedbackHtml}
+  `;
+}
+
+function handleQuizOption(optionIdx) {
+  if (!state.selectedMember) return;
+  const session = getQuizSession(state.selectedMember);
+  const currentQ = session.pool[session.index];
+  if (!currentQ || typeof session.answers[currentQ.id] === "number") return;
+
+  session.answers[currentQ.id] = optionIdx;
+  renderQuiz();
+}
+
+async function handleQuizNext() {
+  if (!state.selectedMember) return;
+  const memberName = state.selectedMember;
+  const session = getQuizSession(memberName);
+
+  if (session.index + 1 < session.pool.length) {
+    session.index += 1;
+    renderQuiz();
+    return;
+  }
+
+  session.finished = true;
+  renderQuiz();
+
+  // Auto-mark this member's Day 4 Quiz task done when they complete the full 15-question quiz
+  if (session.isFullRun) {
+    const day4TaskId = `d4-${memberName.toLowerCase()}`;
+    if (!isTaskDone(day4TaskId)) {
+      await handleTaskToggle(day4TaskId, true);
+      showToast(`Day 4 Quiz marked complete for ${memberName}!`, "success");
+    }
+  }
+}
+
+/* =========================================================
    NAVIGATION & SUPABASE REALTIME HANDLERS
    ========================================================= */
 
@@ -462,6 +662,7 @@ function switchView(viewName) {
     els.viewHome.hidden = false;
     els.viewTracker.hidden = true;
     els.viewGuides.hidden = true;
+    els.viewQuiz.hidden = true;
     els.backToTopBtn.hidden = true;
     els.viewTabs.forEach((tab) => {
       const active = tab.dataset.view === "home";
@@ -487,17 +688,22 @@ function switchView(viewName) {
   });
   els.viewTracker.hidden = viewName !== "tracker";
   els.viewGuides.hidden = viewName !== "guides";
+  els.viewQuiz.hidden = viewName !== "quiz";
   els.backToTopBtn.hidden = viewName !== "guides" || window.scrollY <= 360;
 
   if (viewName === "guides") {
     loadSelectedGuide();
+  } else if (viewName === "quiz") {
+    renderQuiz();
   }
 }
 
 function selectMember(memberName) {
   state.selectedMember = memberName;
   renderAll();
-  const nextView = state.activeView === "guides" ? "guides" : "tracker";
+  const nextView = state.activeView === "guides" || state.activeView === "quiz"
+    ? state.activeView
+    : "tracker";
   switchView(nextView);
 }
 
@@ -563,11 +769,46 @@ function bindEvents() {
     selectDay(Number(btn.dataset.jumpDay));
   });
 
-  // "Continue to Day X+1" inside celebration banner
+  // "Continue to Day X+1" & clickable Quiz task redirect inside day panels
   els.dayCarouselTrack.addEventListener("click", (e) => {
+    const openBtn = e.target.closest("[data-open-view]");
+    if (openBtn) {
+      switchView(openBtn.dataset.openView);
+      return;
+    }
     const nextBtn = e.target.closest("[data-next-day-jump]");
     if (!nextBtn) return;
     selectDay(Number(nextBtn.dataset.nextDayJump));
+  });
+
+  // Quiz tab interactions
+  els.quizRestartBtn.addEventListener("click", () => {
+    if (!state.selectedMember) return;
+    createQuizSession(state.selectedMember);
+    renderQuiz();
+  });
+
+  els.quizStage.addEventListener("click", (e) => {
+    const optBtn = e.target.closest("[data-quiz-option]");
+    if (optBtn) {
+      handleQuizOption(Number(optBtn.dataset.quizOption));
+      return;
+    }
+    if (e.target.closest("[data-quiz-next]")) {
+      handleQuizNext();
+      return;
+    }
+    if (e.target.closest("[data-quiz-retry-missed]") && state.selectedMember) {
+      const session = getQuizSession(state.selectedMember);
+      const missed = session.pool.filter((q) => session.answers[q.id] !== q.answer);
+      createQuizSession(state.selectedMember, missed);
+      renderQuiz();
+      return;
+    }
+    if (e.target.closest("[data-quiz-retake]") && state.selectedMember) {
+      createQuizSession(state.selectedMember);
+      renderQuiz();
+    }
   });
 
   els.hideCompletedToggle.addEventListener("change", () => {
