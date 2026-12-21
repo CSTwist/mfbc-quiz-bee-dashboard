@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Keswick 26' Quiz Bee — Team Dashboard</title>
+  <title>MFBC Forda Win! — Quiz Bee Dashboard</title>
   <meta name="description" content="Accessible team task tracker and KJV study guides for the 77th VFFBC-AFC Keswick Conference Ultimate Bible Quiz Bee.">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -11,66 +11,7 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <header class="site-header">
-    <div class="header-inner">
-      <div class="brand-block">
-        <div class="brand-badges">
-          <span class="badge badge-gold">77th Keswick Conference</span>
-          <span class="badge badge-navy" id="countdown-badge" aria-live="polite">Loading countdown…</span>
-        </div>
-        <h1 class="site-title">Keswick 26' Bible Quiz Bee</h1>
-        <p class="site-subtitle">LIMITLESS (Colossians 1:17–18) · Dec 26–29, 2026 · Cabatuan, Iloilo · KJV</p>
-      </div>
-
-      <div class="header-controls">
-        <div class="control-group">
-          <label for="active-member-select" class="control-label">Signed in as</label>
-          <select id="active-member-select" class="select-input" aria-label="Select who is checking off tasks">
-            <option value="Chak">Chak</option>
-            <option value="KL">KL</option>
-            <option value="Lanze">Lanze</option>
-            <option value="Shunjee">Shunjee</option>
-            <option value="Nikki">Nikki</option>
-          </select>
-        </div>
-
-        <div class="sync-controls">
-          <button type="button" id="open-sync-btn" class="btn btn-sync" aria-haspopup="dialog">
-            <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
-            <span id="sync-status-label">Local Only</span>
-          </button>
-          <button type="button" id="refresh-sync-btn" class="btn btn-icon" title="Refresh team progress" aria-label="Refresh team progress">
-            ↻
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <nav class="primary-nav" aria-label="Dashboard sections">
-      <div class="nav-inner" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          id="tab-tracker"
-          class="nav-tab active"
-          aria-selected="true"
-          aria-controls="view-tracker"
-          data-view="tracker"
-        >
-          Daily Tasks
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="tab-guides"
-          class="nav-tab"
-          aria-selected="false"
-          aria-controls="view-guides"
-          data-view="guides"
-        >
-          Study Guide
-        </button>
-      </div>
-    </nav>
+    <h1 class="site-title">MFBC Forda Win!</h1>
   </header>
 
   <div class="status-banner" id="toast-banner" role="status" aria-live="polite" hidden></div>
@@ -88,18 +29,43 @@
     <!-- RIGHT WORKSPACE PANEL -->
     <main id="main-content" class="workspace-panel" tabindex="-1">
       <div class="workspace-inner">
-        <!-- COMPACT OVERALL TEAM PROGRESS STRIP -->
-        <section class="team-progress-strip" aria-label="Overall team progress">
-          <div class="team-progress-left">
-            <span class="strip-label">Team Progress</span>
-            <strong id="overall-percent" class="strip-pct">0%</strong>
-            <span id="overall-count" class="muted-text">0 / 28 tasks</span>
+        <!-- WORKSPACE TOOLBAR: VIEW TABS + TEAM SYNC -->
+        <div class="workspace-toolbar">
+          <div class="view-tabs" role="tablist" aria-label="Dashboard sections">
+            <button
+              type="button"
+              role="tab"
+              id="tab-tracker"
+              class="view-tab active"
+              aria-selected="true"
+              aria-controls="view-tracker"
+              data-view="tracker"
+            >
+              Daily Tasks
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-guides"
+              class="view-tab"
+              aria-selected="false"
+              aria-controls="view-guides"
+              data-view="guides"
+            >
+              Study Guide
+            </button>
           </div>
-          <div class="progress-track strip-track" role="progressbar" id="overall-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Overall team progress">
-            <div class="progress-fill" id="overall-progress-fill" style="width: 0%"></div>
+
+          <div class="sync-controls">
+            <button type="button" id="open-sync-btn" class="btn btn-secondary btn-sm" aria-haspopup="dialog">
+              <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+              <span id="sync-status-label">Local Only</span>
+            </button>
+            <button type="button" id="refresh-sync-btn" class="btn btn-secondary btn-icon-light" title="Refresh team progress" aria-label="Refresh team progress">
+              ↻
+            </button>
           </div>
-          <span class="muted-text strip-sync" id="sync-meta-text">Local mode</span>
-        </section>
+        </div>
 
         <!-- SELECTED MEMBER BANNER -->
         <section class="card member-banner" aria-label="Selected team member">
@@ -173,7 +139,10 @@
                 <h2 id="guide-title-heading" class="section-heading">KJV Study Guide</h2>
                 <p class="muted-text">Click any name in the left sidebar to switch guides · Self-test Answer Keys stay hidden until clicked</p>
               </div>
-              <button type="button" id="print-guide-btn" class="btn btn-secondary">Print Guide</button>
+              <div class="guide-actions">
+                <a id="download-pdf-btn" class="btn btn-primary" href="#" download>Download PDF</a>
+                <button type="button" id="print-guide-btn" class="btn btn-secondary">Print</button>
+              </div>
             </div>
 
             <div class="guide-search-row">
@@ -198,8 +167,8 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Keswick 26' Quiz Bee Team Dashboard · Chak, KL, Lanze, Shunjee &amp; Nikki</span>
-      <span>Official Text: KJV · Scope: Galatians, Ephesians, Philippians, Colossians</span>
+      <span>MFBC Forda Win! · Chak, KL, Lanze, Shunjee &amp; Nikki</span>
+      <span>Official Text: KJV · Galatians, Ephesians, Philippians, Colossians</span>
     </div>
   </footer>
 
@@ -208,7 +177,7 @@
     <form method="dialog" class="dialog-inner" id="sync-form">
       <div class="dialog-header">
         <h2 id="sync-dialog-title">Team Sync (GitHub Issue Store)</h2>
-        <button type="button" id="close-sync-btn" class="btn btn-icon" aria-label="Close Team Sync dialog">✕</button>
+        <button type="button" id="close-sync-btn" class="btn btn-secondary btn-icon-light" aria-label="Close Team Sync dialog">✕</button>
       </div>
 
       <p class="muted-text">

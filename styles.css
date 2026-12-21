@@ -67,29 +67,22 @@ body {
   box-shadow: var(--focus);
 }
 
-/* FULL-WIDTH HEADER */
+/* MINIMAL HEADER: TITLE ONLY */
 .site-header {
   background: linear-gradient(135deg, var(--navy) 0%, #152957 100%);
   color: #ffffff;
   border-bottom: 3px solid var(--gold);
+  padding: 1.05rem 1.5rem;
 }
 
-.header-inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.5rem 0.85rem;
+.site-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.8vw, 1.8rem);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
 }
 
-.brand-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.3rem;
-}
-
+/* BADGES */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -98,17 +91,6 @@ body {
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
   letter-spacing: 0.02em;
-}
-
-.badge-gold {
-  background: var(--gold);
-  color: var(--navy);
-}
-
-.badge-navy {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .badge-navy-solid {
@@ -122,38 +104,7 @@ body {
   border: 1px solid var(--gold-border);
 }
 
-.site-title {
-  margin: 0;
-  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
-  line-height: 1.2;
-}
-
-.site-subtitle {
-  margin: 0.18rem 0 0;
-  font-size: 0.86rem;
-  color: #d6dff2;
-}
-
-.header-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.65rem;
-}
-
-.control-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.16rem;
-}
-
-.control-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #d6dff2;
-}
-
-.select-input,
+/* INPUTS & BUTTONS */
 .text-input {
   font: inherit;
   font-size: 0.9rem;
@@ -165,13 +116,6 @@ body {
   min-height: 38px;
 }
 
-.sync-controls {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-}
-
-/* BUTTONS */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -184,8 +128,15 @@ body {
   min-height: 38px;
   border-radius: 8px;
   border: 1px solid transparent;
+  text-decoration: none;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.btn-sm {
+  min-height: 34px;
+  padding: 0.32rem 0.75rem;
+  font-size: 0.83rem;
 }
 
 .btn:disabled {
@@ -197,33 +148,11 @@ body {
   transform: translateY(1px);
 }
 
-.btn-sync {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.28);
-}
-
-.btn-sync:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.btn-icon {
-  min-width: 38px;
-  padding: 0.4rem;
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.28);
-  font-size: 1.02rem;
-}
-
-.btn-icon:hover {
-  background: rgba(255, 255, 255, 0.24);
-}
-
-.dialog-header .btn-icon {
-  background: var(--bg);
-  color: var(--text);
-  border-color: var(--border);
+.btn-icon-light {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0.3rem 0.55rem;
+  font-size: 1rem;
 }
 
 .btn-primary {
@@ -255,6 +184,12 @@ body {
   background: #fef3f2;
 }
 
+.sync-controls {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
 .sync-dot {
   width: 9px;
   height: 9px;
@@ -273,40 +208,6 @@ body {
 
 .sync-dot.error {
   background: #ef4444;
-}
-
-/* PRIMARY NAV TABS */
-.primary-nav {
-  background: rgba(0, 0, 0, 0.18);
-}
-
-.nav-inner {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0 1.5rem;
-}
-
-.nav-tab {
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: #d6dff2;
-  background: transparent;
-  border: none;
-  border-bottom: 3px solid transparent;
-  padding: 0.7rem 1.15rem;
-  cursor: pointer;
-  min-height: 44px;
-}
-
-.nav-tab:hover {
-  color: #ffffff;
-}
-
-.nav-tab.active {
-  color: #ffffff;
-  border-bottom-color: var(--gold);
-  background: rgba(255, 255, 255, 0.08);
 }
 
 /* TOAST */
@@ -330,7 +231,7 @@ body {
 /* FULL-BLEED 2-COLUMN LAYOUT (SIDEBAR HUGS LEFT EDGE) */
 .dashboard-layout {
   width: 100%;
-  min-height: calc(100vh - 165px);
+  min-height: calc(100vh - 118px);
   display: grid;
   grid-template-columns: 196px minmax(0, 1fr);
   align-items: stretch;
@@ -388,7 +289,7 @@ body {
 /* RIGHT WORKSPACE */
 .workspace-panel {
   min-width: 0;
-  padding: 1.25rem 1.5rem 2.5rem;
+  padding: 1.15rem 1.5rem 2.5rem;
 }
 
 .workspace-inner {
@@ -396,59 +297,45 @@ body {
   margin: 0 auto;
 }
 
-/* COMPACT TEAM PROGRESS STRIP */
-.team-progress-strip {
+/* WORKSPACE TOOLBAR (VIEW TABS + SYNC) */
+.workspace-toolbar {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.65rem 1rem;
   margin-bottom: 1rem;
 }
 
-.team-progress-left {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+.view-tabs {
+  display: inline-flex;
+  background: #e9eef8;
+  padding: 0.22rem;
+  border-radius: 10px;
+  gap: 0.2rem;
 }
 
-.strip-label {
-  font-size: 0.76rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.view-tab {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
   color: var(--muted);
+  background: transparent;
+  border: none;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
 }
 
-.strip-pct {
-  font-size: 1rem;
+.view-tab:hover {
   color: var(--navy);
 }
 
-.progress-track {
-  height: 8px;
-  background: #e5eaf4;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.strip-track {
-  flex: 1;
-  min-width: 120px;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--navy) 0%, var(--gold) 100%);
-  border-radius: 999px;
-  transition: width 0.25s ease;
-}
-
-.strip-sync {
-  font-size: 0.78rem;
+.view-tab.active {
+  background: var(--surface);
+  color: var(--navy);
+  box-shadow: 0 1px 4px rgba(13, 27, 62, 0.1);
 }
 
 /* CARDS & BANNERS */
@@ -784,6 +671,12 @@ body {
   margin-bottom: 0.8rem;
 }
 
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .guide-search-row {
   display: flex;
   flex-wrap: wrap;
@@ -1108,10 +1001,8 @@ body {
 }
 
 @media (max-width: 640px) {
-  .header-inner,
-  .nav-inner {
-    padding-left: 1rem;
-    padding-right: 1rem;
+  .site-header {
+    padding: 0.9rem 1rem;
   }
 
   .form-grid {
@@ -1131,7 +1022,7 @@ body {
   .site-header,
   .site-footer,
   .member-sidebar,
-  .team-progress-strip,
+  .workspace-toolbar,
   .member-banner,
   .guides-toolbar-card,
   .status-banner {

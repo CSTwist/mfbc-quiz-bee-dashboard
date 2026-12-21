@@ -1,8 +1,4 @@
-import {
-  EVENT_CONFIG,
-  TEAM_MEMBERS,
-  ACTIVE_MEMBER_KEY
-} from "./config.js";
+import { TEAM_MEMBERS } from "./config.js";
 import { DAYS, TASKS } from "./tasks-data.js";
 import {
   getSyncConfig,
@@ -26,13 +22,10 @@ function detectInitialBlitzDay() {
   return 1;
 }
 
-const initialMember = localStorage.getItem(ACTIVE_MEMBER_KEY) || "Chak";
-
 // App State
 const state = {
   activeView: "tracker",
-  signedInMember: initialMember,
-  selectedMember: initialMember,
+  selectedMember: TEAM_MEMBERS[0].name,
   selectedDay: detectInitialBlitzDay(),
   hideCompleted: false,
   guideCache: new Map(),
@@ -43,23 +36,16 @@ const state = {
 
 // DOM Elements
 const els = {
-  countdownBadge: document.getElementById("countdown-badge"),
-  activeMemberSelect: document.getElementById("active-member-select"),
   openSyncBtn: document.getElementById("open-sync-btn"),
   refreshSyncBtn: document.getElementById("refresh-sync-btn"),
   syncDot: document.getElementById("sync-dot"),
   syncStatusLabel: document.getElementById("sync-status-label"),
-  syncMetaText: document.getElementById("sync-meta-text"),
   toastBanner: document.getElementById("toast-banner"),
 
-  navTabs: document.querySelectorAll(".nav-tab"),
+  viewTabs: document.querySelectorAll(".view-tab"),
   viewTracker: document.getElementById("view-tracker"),
   viewGuides: document.getElementById("view-guides"),
 
-  overallPercent: document.getElementById("overall-percent"),
-  overallCount: document.getElementById("overall-count"),
-  overallProgressbar: document.getElementById("overall-progressbar"),
-  overallProgressFill: document.getElementById("overall-progress-fill"),
   sidebarMemberList: document.getElementById("sidebar-member-list"),
 
   memberBannerName: document.getElementById("member-banner-name"),
@@ -75,6 +61,7 @@ const els = {
   dayCarouselTrack: document.getElementById("day-carousel-track"),
 
   guideTitleHeading: document.getElementById("guide-title-heading"),
+  downloadPdfBtn: document.getElementById("download-pdf-btn"),
   guideSearchInput: document.getElementById("guide-search-input"),
   guideSearchStatus: document.getElementById("guide-search-status"),
   guideArticle: document.getElementById("guide-article"),
@@ -121,18 +108,6 @@ function formatStampTime(iso) {
   }
 }
 
-function updateCountdown() {
-  const target = Date.parse(EVENT_CONFIG.startDateISO);
-  const diffMs = target - Date.now();
-  if (diffMs <= 0) {
-    els.countdownBadge.textContent = "Contest Week — Cabatuan!";
-    return;
-  }
-  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-  els.countdownBadge.textContent = days > 0 ? `${days}d ${hours}h to Dec 26` : `${hours}h to Dec 26`;
-}
-
 function getMemberObj(name) {
   return TEAM_MEMBERS.find((m) => m.name === name) || TEAM_MEMBERS[0];
 }
@@ -152,39 +127,23 @@ function updateSyncBadge(mode, errorText = "") {
   if (errorText) {
     els.syncDot.classList.add("error");
     els.syncStatusLabel.textContent = "Sync Issue";
-    els.syncMetaText.textContent = errorText;
     return;
   }
 
   if (mode === "github-rw") {
     els.syncDot.classList.add("synced");
     els.syncStatusLabel.textContent = "Synced (GitHub)";
-    const stamp = state.lastSyncAt ? ` · ${formatStampTime(state.lastSyncAt)}` : "";
-    els.syncMetaText.textContent = `GitHub Issue #${getSyncConfig().issueNumber}${stamp}`;
   } else if (mode === "github-ro") {
     els.syncDot.classList.add("readonly");
     els.syncStatusLabel.textContent = "Read-Only";
-    els.syncMetaText.textContent = "GitHub read-only · Add Team Key to save";
   } else {
     els.syncStatusLabel.textContent = "Local Only";
-    els.syncMetaText.textContent = "Local only · Click Team Sync to share";
   }
 }
 
 /* =========================================================
-   RENDER: MINIMAL SIDEBAR (NAMES ONLY) & TEAM STRIP
+   RENDER: MINIMAL SIDEBAR (NAMES ONLY) & MEMBER BANNER
    ========================================================= */
-
-function renderOverallProgress() {
-  const total = TASKS.length;
-  const completed = TASKS.filter((t) => isTaskDone(t.id)).length;
-  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-
-  els.overallPercent.textContent = `${pct}%`;
-  els.overallCount.textContent = `${completed} / ${total} tasks`;
-  els.overallProgressbar.setAttribute("aria-valuenow", String(pct));
-  els.overallProgressFill.style.width = `${pct}%`;
-}
 
 function renderSidebar() {
   els.sidebarMemberList.innerHTML = TEAM_MEMBERS.map((m) => {
@@ -280,8 +239,8 @@ function renderDayCarousel(preserveScrollInstant = true) {
         scopeTagHtml = `<span class="tag tag-partner">Partner: ${task.owners.join(" + ")}</span>`;
       }
 
-      const stampHtml = done && entry && entry.by
-        ? `<span class="tag tag-done-stamp">Done by ${entry.by}${entry.at ? " · " + formatStampTime(entry.at) : ""}</span>`
+      const stampHtml = done && entry && entry.at
+        ? `<span class="tag tag-done-stamp">Done · ${formatStampTime(entry.at)}</span>`
         : "";
 
       return `
@@ -367,19 +326,20 @@ function handleCarouselScroll() {
 }
 
 function renderAll() {
-  renderOverallProgress();
   renderSidebar();
   renderMemberBanner();
   renderDayCarousel(true);
 }
 
 /* =========================================================
-   RENDER: STUDY GUIDE VIEW
+   RENDER: STUDY GUIDE VIEW + PDF DOWNLOAD
    ========================================================= */
 
 async function loadSelectedGuide() {
   const member = getMemberObj(state.selectedMember);
   els.guideTitleHeading.textContent = `${member.name}'s KJV Study Guide (${member.role})`;
+  els.downloadPdfBtn.href = member.pdfPath;
+  els.downloadPdfBtn.setAttribute("download", member.pdfPath.split("/").pop());
   els.guideSearchInput.value = "";
   els.guideSearchStatus.textContent = "";
 
@@ -435,7 +395,7 @@ function handleGuideSearch() {
 
 function switchView(viewName) {
   state.activeView = viewName;
-  els.navTabs.forEach((tab) => {
+  els.viewTabs.forEach((tab) => {
     const active = tab.dataset.view === viewName;
     tab.classList.toggle("active", active);
     tab.setAttribute("aria-selected", String(active));
@@ -481,7 +441,7 @@ async function runSyncPull(silent = false) {
 
 async function handleTaskToggle(taskId, checked) {
   const cfg = getSyncConfig();
-  const result = await updateTaskProgress(taskId, checked, state.signedInMember, cfg);
+  const result = await updateTaskProgress(taskId, checked, state.selectedMember, cfg);
   state.progress = result.state;
   renderAll();
 
@@ -489,7 +449,7 @@ async function handleTaskToggle(taskId, checked) {
     if (result.synced) {
       state.lastSyncAt = new Date().toISOString();
       updateSyncBadge("github-rw");
-      showToast(`Saved & synced (${state.signedInMember})`, "success");
+      showToast("Saved & synced to GitHub", "success");
     } else {
       updateSyncBadge(result.mode);
     }
@@ -513,14 +473,6 @@ function openSyncModal() {
 }
 
 function bindEvents() {
-  els.activeMemberSelect.value = state.signedInMember;
-  els.activeMemberSelect.addEventListener("change", () => {
-    state.signedInMember = els.activeMemberSelect.value;
-    localStorage.setItem(ACTIVE_MEMBER_KEY, state.signedInMember);
-    selectMember(state.signedInMember);
-    showToast(`Signed in as ${state.signedInMember}`);
-  });
-
   // Left sidebar name clicks
   els.sidebarMemberList.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-select-member]");
@@ -528,8 +480,8 @@ function bindEvents() {
     selectMember(btn.dataset.selectMember);
   });
 
-  // Top nav tabs & banner quick-switch
-  els.navTabs.forEach((tab) => {
+  // View tabs & banner quick-switch
+  els.viewTabs.forEach((tab) => {
     tab.addEventListener("click", () => switchView(tab.dataset.view));
   });
 
@@ -631,8 +583,6 @@ function bindEvents() {
 }
 
 function init() {
-  updateCountdown();
-  setInterval(updateCountdown, 60 * 1000);
   bindEvents();
   renderAll();
   runSyncPull(true);

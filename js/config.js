@@ -1,10 +1,9 @@
 export const EVENT_CONFIG = {
-  title: "Keswick 26' Quiz Bee",
+  title: "MFBC Forda Win!",
   fullTitle: "77th VFFBC-AFC Keswick Conference — Ultimate Bible Quiz Bee",
   theme: "LIMITLESS (Colossians 1:17–18)",
   dates: "December 26–29, 2026",
   location: "Cabatuan, Iloilo",
-  startDateISO: "2026-12-26T00:00:00+08:00",
   translation: "KJV",
   contactName: "Angel Grace Jimenez",
   contactPhone: "09345522688 (DITO)"
@@ -19,6 +18,7 @@ export const TEAM_MEMBERS = [
     totalVerses: 213,
     stageRole: "Team Captain",
     guidePath: "guides/Chak_Study_Guide_Philippians_Main.md",
+    pdfPath: "guides/pdf/Chak_Study_Guide_Philippians_Main.pdf",
     accent: "#b45309"
   },
   {
@@ -29,6 +29,7 @@ export const TEAM_MEMBERS = [
     totalVerses: 207,
     stageRole: "Board Writer",
     guidePath: "guides/KL_Study_Guide_Ephesians_Main.md",
+    pdfPath: "guides/pdf/KL_Study_Guide_Ephesians_Main.pdf",
     accent: "#0f766e"
   },
   {
@@ -39,6 +40,7 @@ export const TEAM_MEMBERS = [
     totalVerses: 193,
     stageRole: "Spelling & Format Checker",
     guidePath: "guides/Lanze_Study_Guide_Cross_Book_Checker.md",
+    pdfPath: "guides/pdf/Lanze_Study_Guide_Cross_Book_Checker.pdf",
     accent: "#be123c"
   },
   {
@@ -49,6 +51,7 @@ export const TEAM_MEMBERS = [
     totalVerses: 209,
     stageRole: "Trap Spotter",
     guidePath: "guides/Shunjee_Study_Guide_Galatians_Main.md",
+    pdfPath: "guides/pdf/Shunjee_Study_Guide_Galatians_Main.pdf",
     accent: "#1d4ed8"
   },
   {
@@ -59,13 +62,13 @@ export const TEAM_MEMBERS = [
     totalVerses: 184,
     stageRole: "Board Cleaner & Helper",
     guidePath: "guides/Nikki_Study_Guide_Colossians_Main.md",
+    pdfPath: "guides/pdf/Nikki_Study_Guide_Colossians_Main.pdf",
     accent: "#7c3aed"
   }
 ];
 
 export const SYNC_STORAGE_KEY = "keswick26_sync_config";
 export const PROGRESS_STORAGE_KEY = "keswick26_progress_v1";
-export const ACTIVE_MEMBER_KEY = "keswick26_active_member";
 
 /**
  * Auto-detects GitHub owner and repository name when deployed on GitHub Pages
