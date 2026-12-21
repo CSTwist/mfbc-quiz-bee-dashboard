@@ -2,9 +2,6 @@
 
 **Know in full:** Cross-book differences, OT quotes & KJV spelling · **Also review:** `Gal 1–6` (149v, helping Shunjee) & `Phil 3–4` (44v, helping Chak)
 
-> **Theme (`Col 1:17–18`):** And he is before all things, and by him all things consist. And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the preeminence.
-> *Cue:* `17: A H I B A T, A B H A T C. | 18: A H I T H O T B, T C: W I T B, T F F T D; T I A T H M H T P.`
-
 ---
 
 ## Eph vs. Col Trap Table

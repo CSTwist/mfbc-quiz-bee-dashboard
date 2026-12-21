@@ -2,9 +2,6 @@
 
 **Know in full:** `Phil 1–4` (104v) · **Also review:** `Eph 1–3` (66v, helping KL) & `Col 3–4` (43v, helping Nikki)
 
-> **Theme (`Col 1:17–18`):** And he is before all things, and by him all things consist. And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the preeminence.
-> *Cue:* `17: A H I B A T, A B H A T C. | 18: A H I T H O T B, T C: W I T B, T F F T D; T I A T H M H T P.`
-
 ---
 
 ## Know in Full: Philippians 1–4
