@@ -21,7 +21,7 @@ export const DAYS = [
     day: 4,
     dateLabel: "Fri, Dec 25",
     title: "Personal KJV Quiz",
-    subtitle: "Take your tailored 15-question multiple-choice quiz on your assigned chapters"
+    subtitle: "Take your tailored 40-question multiple-choice quiz (Easy, Average & Difficult)"
   },
   {
     day: 5,
@@ -196,7 +196,7 @@ export const TASKS = [
     actionView: "quiz",
     timeBlock: "Quiz",
     title: "Take Chak's KJV Quiz",
-    detail: "15 multiple-choice questions on Philippians 1–4, Ephesians 1–3, and Colossians 3–4. Click to open Quiz.",
+    detail: "40 multiple-choice questions (Easy, Average & Difficult) on Philippians 1–4, Ephesians 1–3, and Colossians 3–4.",
     owners: ["Chak"],
     category: "Quiz"
   },
@@ -207,7 +207,7 @@ export const TASKS = [
     actionView: "quiz",
     timeBlock: "Quiz",
     title: "Take KL's KJV Quiz",
-    detail: "15 multiple-choice questions on Ephesians 1–6 and Colossians 1–2. Click to open Quiz.",
+    detail: "40 multiple-choice questions (Easy, Average & Difficult) on Ephesians 1–6 and Colossians 1–2.",
     owners: ["KL"],
     category: "Quiz"
   },
@@ -218,7 +218,7 @@ export const TASKS = [
     actionView: "quiz",
     timeBlock: "Quiz",
     title: "Take Lanze's KJV Quiz",
-    detail: "15 multiple-choice questions on cross-book traps, KJV spellings, Galatians 1–6, and Philippians 3–4. Click to open Quiz.",
+    detail: "40 multiple-choice questions (Easy, Average & Difficult) on cross-book traps, KJV spellings, Galatians 1–6, and Philippians 3–4.",
     owners: ["Lanze"],
     category: "Quiz"
   },
@@ -229,7 +229,7 @@ export const TASKS = [
     actionView: "quiz",
     timeBlock: "Quiz",
     title: "Take Shunjee's KJV Quiz",
-    detail: "15 multiple-choice questions on Galatians 1–6 and Philippians 1–2. Click to open Quiz.",
+    detail: "40 multiple-choice questions (Easy, Average & Difficult) on Galatians 1–6 and Philippians 1–2.",
     owners: ["Shunjee"],
     category: "Quiz"
   },
@@ -240,7 +240,7 @@ export const TASKS = [
     actionView: "quiz",
     timeBlock: "Quiz",
     title: "Take Nikki's KJV Quiz",
-    detail: "15 multiple-choice questions on Colossians 1–4 and Ephesians 4–6. Click to open Quiz.",
+    detail: "40 multiple-choice questions (Easy, Average & Difficult) on Colossians 1–4 and Ephesians 4–6.",
     owners: ["Nikki"],
     category: "Quiz"
   },

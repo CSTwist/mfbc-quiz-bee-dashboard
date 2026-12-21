@@ -88,6 +88,7 @@ const els = {
   quizTitleHeading: document.getElementById("quiz-title-heading"),
   quizProgressMeta: document.getElementById("quiz-progress-meta"),
   quizRestartBtn: document.getElementById("quiz-restart-btn"),
+  quizFilterRow: document.getElementById("quiz-filter-row"),
   quizStage: document.getElementById("quiz-stage")
 };
 
@@ -493,12 +494,27 @@ async function loadSelectedGuide() {
    TAILORED MEMBER KJV QUIZ ENGINE
    ========================================================= */
 
-function createQuizSession(memberName, customPool = null) {
+function shuffleQuestionOptions(q) {
+  const order = [0, 1, 2, 3];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return {
+    ...q,
+    options: order.map((idx) => q.options[idx]),
+    answer: order.indexOf(q.answer)
+  };
+}
+
+function createQuizSession(memberName, { filter = "All", customPool = null } = {}) {
   const fullPool = QUIZZES[memberName] || [];
-  const pool = customPool || fullPool;
+  const rawPool = customPool || (filter === "All" ? fullPool : fullPool.filter((q) => q.level === filter));
+  const pool = rawPool.map(shuffleQuestionOptions);
   const session = {
     pool,
-    isFullRun: !customPool,
+    filter,
+    isFullRun: !customPool && filter === "All",
     index: 0,
     answers: {},
     finished: false
@@ -511,6 +527,21 @@ function getQuizSession(memberName) {
   return state.quizSessions.get(memberName) || createQuizSession(memberName);
 }
 
+function updateQuizFilterButtons(memberName, activeFilter) {
+  const fullPool = QUIZZES[memberName] || [];
+  const counts = {
+    All: fullPool.length,
+    Easy: fullPool.filter((q) => q.level === "Easy").length,
+    Average: fullPool.filter((q) => q.level === "Average").length,
+    Difficult: fullPool.filter((q) => q.level === "Difficult").length
+  };
+  els.quizFilterRow.querySelectorAll("[data-quiz-filter]").forEach((btn) => {
+    const f = btn.dataset.quizFilter;
+    btn.textContent = `${f} (${counts[f] || 0})`;
+    btn.setAttribute("aria-pressed", String(f === activeFilter));
+  });
+}
+
 function renderQuiz() {
   if (!state.selectedMember) return;
   const member = getMemberObj(state.selectedMember);
@@ -518,6 +549,7 @@ function renderQuiz() {
   const total = session.pool.length;
 
   els.quizTitleHeading.textContent = `${member.name}'s KJV Quiz — ${member.focusLabel}`;
+  updateQuizFilterButtons(member.name, session.filter);
 
   if (total === 0) {
     els.quizProgressMeta.textContent = "No questions available.";
@@ -601,8 +633,12 @@ function renderQuiz() {
     `
     : "";
 
+  const levelClass = (currentQ.level || "Easy").toLowerCase();
   els.quizStage.innerHTML = `
-    <span class="quiz-q-kicker">Question ${session.index + 1} of ${total}</span>
+    <div class="quiz-q-header">
+      <span class="quiz-q-kicker">Question ${session.index + 1} of ${total}</span>
+      <span class="quiz-level-badge ${levelClass}">${currentQ.level || "Easy"}</span>
+    </div>
     <h3 class="quiz-question-text">${currentQ.q}</h3>
     <div class="quiz-options">${optionsHtml}</div>
     ${feedbackHtml}
@@ -783,7 +819,15 @@ function bindEvents() {
   // Quiz tab interactions
   els.quizRestartBtn.addEventListener("click", () => {
     if (!state.selectedMember) return;
-    createQuizSession(state.selectedMember);
+    const current = getQuizSession(state.selectedMember);
+    createQuizSession(state.selectedMember, { filter: current.filter });
+    renderQuiz();
+  });
+
+  els.quizFilterRow.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-quiz-filter]");
+    if (!btn || !state.selectedMember) return;
+    createQuizSession(state.selectedMember, { filter: btn.dataset.quizFilter });
     renderQuiz();
   });
 
@@ -800,12 +844,12 @@ function bindEvents() {
     if (e.target.closest("[data-quiz-retry-missed]") && state.selectedMember) {
       const session = getQuizSession(state.selectedMember);
       const missed = session.pool.filter((q) => session.answers[q.id] !== q.answer);
-      createQuizSession(state.selectedMember, missed);
+      createQuizSession(state.selectedMember, { filter: session.filter, customPool: missed });
       renderQuiz();
       return;
     }
     if (e.target.closest("[data-quiz-retake]") && state.selectedMember) {
-      createQuizSession(state.selectedMember);
+      createQuizSession(state.selectedMember, { filter: "All" });
       renderQuiz();
     }
   });

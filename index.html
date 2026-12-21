@@ -222,9 +222,15 @@
             <div class="quiz-header-row">
               <div>
                 <h2 id="quiz-title-heading" class="section-heading">KJV Quiz</h2>
-                <p id="quiz-progress-meta" class="muted-text">Question 1 of 15</p>
+                <p id="quiz-progress-meta" class="muted-text">Question 1 of 40</p>
               </div>
               <button type="button" id="quiz-restart-btn" class="btn btn-secondary btn-sm">Retake Quiz</button>
+            </div>
+            <div class="quiz-filter-row" id="quiz-filter-row" role="group" aria-label="Filter quiz by difficulty">
+              <button type="button" class="quiz-filter-btn" data-quiz-filter="All" aria-pressed="true">All (40)</button>
+              <button type="button" class="quiz-filter-btn" data-quiz-filter="Easy" aria-pressed="false">Easy (12)</button>
+              <button type="button" class="quiz-filter-btn" data-quiz-filter="Average" aria-pressed="false">Average (14)</button>
+              <button type="button" class="quiz-filter-btn" data-quiz-filter="Difficult" aria-pressed="false">Difficult (14)</button>
             </div>
           </section>
 
