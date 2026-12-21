@@ -11,7 +11,9 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <header class="site-header">
-    <h1 class="site-title">MFBC Forda Win!</h1>
+    <h1 class="site-title">
+      <button type="button" id="home-brand-btn" class="site-title-btn">MFBC Forda Win!</button>
+    </h1>
   </header>
 
   <div class="status-banner" id="toast-banner" role="status" aria-live="polite" hidden></div>
@@ -29,9 +31,20 @@
     <!-- RIGHT WORKSPACE PANEL -->
     <main id="main-content" class="workspace-panel" tabindex="-1">
       <div class="workspace-inner">
-        <!-- WORKSPACE TOOLBAR: VIEW TABS + THEME SWITCHER + LIVE STATUS -->
+        <!-- WORKSPACE TOOLBAR: VIEW TABS + THEME SWITCHER -->
         <div class="workspace-toolbar">
-          <div class="view-tabs" role="tablist" aria-label="Dashboard sections">
+          <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Dashboard sections" hidden>
+            <button
+              type="button"
+              role="tab"
+              id="tab-home"
+              class="view-tab"
+              aria-selected="false"
+              aria-controls="view-home"
+              data-view="home"
+            >
+              Home
+            </button>
             <button
               type="button"
               role="tab"
@@ -65,8 +78,51 @@
           </div>
         </div>
 
+        <!-- VIEW 0: HOMEPAGE BRIEFER (DEFAULT LANDING VIEW) -->
+        <section id="view-home" aria-labelledby="home-heading">
+          <section class="card home-hero-card">
+            <span class="home-kicker">77th VFFBC-AFC Keswick Conference · Dec 26–29, 2026</span>
+            <h2 id="home-heading" class="home-title">Ultimate Bible Quiz Bee Hub</h2>
+            <p class="home-lead">
+              Solo 5-day study dashboard (Dec 22–26) for <strong>Galatians, Ephesians, Philippians, and Colossians</strong> in the <strong>King James Version (KJV)</strong>. Pick your name on the left to check off your daily tasks and read your chapter-by-chapter study guide.
+            </p>
+
+            <div class="home-steps-grid">
+              <div class="home-step">
+                <span class="home-step-num">1</span>
+                <div>
+                  <h3 class="home-step-title">Pick your name</h3>
+                  <p class="home-step-text">Select your name in the left sidebar to open your personal 5-day plan.</p>
+                </div>
+              </div>
+              <div class="home-step">
+                <span class="home-step-num">2</span>
+                <div>
+                  <h3 class="home-step-title">Track solo tasks</h3>
+                  <p class="home-step-text">Check off daily tasks using the chevrons or day tabs; progress saves automatically.</p>
+                </div>
+              </div>
+              <div class="home-step">
+                <span class="home-step-num">3</span>
+                <div>
+                  <h3 class="home-step-title">Read or download</h3>
+                  <p class="home-step-text">Open your KJV narrative study guide inline or download the print-ready PDF.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card home-roster-card" aria-labelledby="home-roster-heading">
+            <h3 id="home-roster-heading" class="section-heading">Assigned Reading</h3>
+            <p class="muted-text">Click your name below or in the left sidebar to jump straight in.</p>
+            <div id="home-roster-list" class="home-roster-list">
+              <!-- Rendered by app.js from TEAM_MEMBERS -->
+            </div>
+          </section>
+        </section>
+
         <!-- COMPACT 1-ROW MEMBER IDENTITY STRIP -->
-        <section class="member-strip" aria-label="Selected team member">
+        <section class="member-strip" id="member-strip" aria-label="Selected team member" hidden>
           <div class="member-strip-main">
             <div class="member-strip-heading">
               <h2 id="member-banner-name" class="member-strip-name">Chak</h2>
@@ -81,8 +137,8 @@
           <span id="member-banner-pct" class="member-strip-pct">0%</span>
         </section>
 
-        <!-- VIEW 1: HORIZONTAL DAY ENTRY CAROUSEL (MAIN PAGE) -->
-        <section id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker">
+        <!-- VIEW 1: DAY ENTRY PANEL -->
+        <section id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker" hidden>
           <div class="carousel-toolbar">
             <div class="day-stepper" id="day-indicators" role="tablist" aria-label="Jump to day">
               <!-- Rendered by app.js -->

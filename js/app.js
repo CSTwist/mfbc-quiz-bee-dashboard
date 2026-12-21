@@ -34,8 +34,8 @@ function getSavedFontSize() {
 
 // App State
 const state = {
-  activeView: "tracker",
-  selectedMember: TEAM_MEMBERS[0].name,
+  activeView: "home",
+  selectedMember: null,
   selectedDay: detectInitialBlitzDay(),
   hideCompleted: false,
   theme: getSavedTheme(),
@@ -46,10 +46,15 @@ const state = {
 
 // DOM Elements
 const els = {
+  homeBrandBtn: document.getElementById("home-brand-btn"),
   toastBanner: document.getElementById("toast-banner"),
 
+  viewTabsWrap: document.getElementById("view-tabs"),
   viewTabs: document.querySelectorAll(".view-tab"),
   themeSwitcher: document.getElementById("theme-switcher"),
+  viewHome: document.getElementById("view-home"),
+  homeRosterList: document.getElementById("home-roster-list"),
+  memberStrip: document.getElementById("member-strip"),
   viewTracker: document.getElementById("view-tracker"),
   viewGuides: document.getElementById("view-guides"),
 
@@ -160,7 +165,22 @@ function renderSidebar() {
   }).join("");
 }
 
+function renderHomeRoster() {
+  els.homeRosterList.innerHTML = TEAM_MEMBERS.map((m) => `
+    <button type="button" class="home-roster-row" data-select-member="${m.name}">
+      <div class="home-roster-main">
+        <div class="home-roster-name">${m.name}</div>
+        <div class="home-roster-meta">
+          <strong>Know in full:</strong> ${m.deepStudy} · <strong>Also review:</strong> ${m.secondaryReview}
+        </div>
+      </div>
+      <span class="home-roster-arrow" aria-hidden="true">→</span>
+    </button>
+  `).join("");
+}
+
 function renderMemberBanner() {
+  if (!state.selectedMember) return;
   const m = getMemberObj(state.selectedMember);
   const memberTasks = TASKS.filter((t) => taskAppliesToMember(t, m.name));
   const doneCount = memberTasks.filter((t) => isTaskDone(getProgressKey(t, m.name))).length;
@@ -317,6 +337,7 @@ function renderDayCarousel() {
  * WITHOUT rebuilding carousel HTML (preserves focus, scroll & spring animations!).
  */
 function syncTaskRowInPlace(taskId) {
+  if (!state.selectedMember) return;
   const entry = state.progress.tasks ? state.progress.tasks[taskId] : null;
   const done = Boolean(entry && entry.done);
 
@@ -336,6 +357,7 @@ function syncTaskRowInPlace(taskId) {
 }
 
 function refreshDynamicCounters() {
+  if (!state.selectedMember) return;
   renderMemberBanner();
   updateCarouselControls();
 
@@ -371,8 +393,11 @@ function applyHideCompletedInPlace() {
 
 function renderAll() {
   renderSidebar();
-  renderMemberBanner();
-  renderDayCarousel();
+  renderHomeRoster();
+  if (state.selectedMember) {
+    renderMemberBanner();
+    renderDayCarousel();
+  }
 }
 
 /* =========================================================
@@ -421,8 +446,40 @@ async function loadSelectedGuide() {
    NAVIGATION & SUPABASE REALTIME HANDLERS
    ========================================================= */
 
+function goHome() {
+  state.selectedMember = null;
+  renderSidebar();
+  switchView("home");
+}
+
 function switchView(viewName) {
+  if (viewName === "home") {
+    state.activeView = "home";
+    state.selectedMember = null;
+    renderSidebar();
+    els.viewTabsWrap.hidden = true;
+    els.memberStrip.hidden = true;
+    els.viewHome.hidden = false;
+    els.viewTracker.hidden = true;
+    els.viewGuides.hidden = true;
+    els.backToTopBtn.hidden = true;
+    els.viewTabs.forEach((tab) => {
+      const active = tab.dataset.view === "home";
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    return;
+  }
+
+  if (!state.selectedMember) {
+    state.selectedMember = TEAM_MEMBERS[0].name;
+    renderAll();
+  }
+
   state.activeView = viewName;
+  els.viewTabsWrap.hidden = false;
+  els.memberStrip.hidden = false;
+  els.viewHome.hidden = true;
   els.viewTabs.forEach((tab) => {
     const active = tab.dataset.view === viewName;
     tab.classList.toggle("active", active);
@@ -440,14 +497,14 @@ function switchView(viewName) {
 function selectMember(memberName) {
   state.selectedMember = memberName;
   renderAll();
-  if (state.activeView === "guides") {
-    loadSelectedGuide();
-  }
+  const nextView = state.activeView === "guides" ? "guides" : "tracker";
+  switchView(nextView);
 }
 
 async function syncInitialProgress() {
   const result = await fetchRemoteProgress();
   state.progress = result.state;
+  if (!state.selectedMember) return;
   // Patch all rendered rows in-place without jarring rebuild
   for (const t of TASKS) {
     if (taskAppliesToMember(t, state.selectedMember)) {
@@ -467,6 +524,16 @@ async function handleTaskToggle(taskId, checked) {
 }
 
 function bindEvents() {
+  // Brand title returns to Homepage
+  els.homeBrandBtn.addEventListener("click", () => goHome());
+
+  // Homepage assigned reading rows open that member
+  els.homeRosterList.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-select-member]");
+    if (!btn) return;
+    selectMember(btn.dataset.selectMember);
+  });
+
   // Theme switcher
   els.themeSwitcher.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-theme-opt]");
@@ -556,11 +623,13 @@ function init() {
   applyGuideFontSize(state.guideFontSize);
   bindEvents();
   renderAll();
+  switchView("home");
   syncInitialProgress();
 
   const unsubscribe = subscribeToProgress({
     onUpdate: (updatedState, row) => {
       state.progress = updatedState;
+      if (!state.selectedMember) return;
       if (row && row.task_id) {
         syncTaskRowInPlace(row.task_id);
       } else {
