@@ -9,6 +9,13 @@ export const EVENT_CONFIG = {
   contactPhone: "09345522688 (DITO)"
 };
 
+// Public Supabase Data API config (RLS + column-level GRANT restrict anon to SELECT & toggling done on the 28 seeded tasks only)
+export const SUPABASE_CONFIG = {
+  url: "https://fahvuwhohcroqhrttonb.supabase.co",
+  publishableKey: "sb_publishable_O9-G4TF4Ico0f2e5r1gMVg_EVXk1Efg",
+  table: "task_progress"
+};
+
 export const TEAM_MEMBERS = [
   {
     name: "Chak",
@@ -67,23 +74,4 @@ export const TEAM_MEMBERS = [
   }
 ];
 
-export const SYNC_STORAGE_KEY = "keswick26_sync_config";
 export const PROGRESS_STORAGE_KEY = "keswick26_progress_v1";
-
-/**
- * Auto-detects GitHub owner and repository name when deployed on GitHub Pages
- * (https://<owner>.github.io/<repo>/...).
- */
-export function detectGitHubRepo() {
-  if (typeof window === "undefined") {
-    return { owner: "", repo: "", issueNumber: 1 };
-  }
-  const host = window.location.hostname || "";
-  if (host.endsWith(".github.io")) {
-    const owner = host.replace(/\.github\.io$/i, "");
-    const pathParts = window.location.pathname.split("/").filter(Boolean);
-    const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
-    return { owner, repo, issueNumber: 1 };
-  }
-  return { owner: "", repo: "", issueNumber: 1 };
-}

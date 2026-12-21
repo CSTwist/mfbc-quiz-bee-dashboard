@@ -1,13 +1,9 @@
 import { TEAM_MEMBERS } from "./config.js";
 import { DAYS, TASKS } from "./tasks-data.js";
 import {
-  getSyncConfig,
-  saveSyncConfig,
-  clearSyncToken,
   loadLocalProgress,
   fetchRemoteProgress,
-  updateTaskProgress,
-  isGitHubConfigured
+  updateTaskProgress
 } from "./sync.js";
 import { renderMarkdown } from "./markdown.js";
 
@@ -29,14 +25,11 @@ const state = {
   selectedDay: detectInitialBlitzDay(),
   hideCompleted: false,
   guideCache: new Map(),
-  progress: loadLocalProgress(),
-  syncMode: "local",
-  lastSyncAt: null
+  progress: loadLocalProgress()
 };
 
 // DOM Elements
 const els = {
-  openSyncBtn: document.getElementById("open-sync-btn"),
   refreshSyncBtn: document.getElementById("refresh-sync-btn"),
   syncDot: document.getElementById("sync-dot"),
   syncStatusLabel: document.getElementById("sync-status-label"),
@@ -65,19 +58,7 @@ const els = {
   guideSearchInput: document.getElementById("guide-search-input"),
   guideSearchStatus: document.getElementById("guide-search-status"),
   guideArticle: document.getElementById("guide-article"),
-  printGuideBtn: document.getElementById("print-guide-btn"),
-
-  syncDialog: document.getElementById("sync-dialog"),
-  syncForm: document.getElementById("sync-form"),
-  syncOwner: document.getElementById("sync-owner"),
-  syncRepo: document.getElementById("sync-repo"),
-  syncIssue: document.getElementById("sync-issue"),
-  syncToken: document.getElementById("sync-token"),
-  toggleTokenBtn: document.getElementById("toggle-token-btn"),
-  clearTokenBtn: document.getElementById("clear-token-btn"),
-  closeSyncBtn: document.getElementById("close-sync-btn"),
-  cancelSyncBtn: document.getElementById("cancel-sync-btn"),
-  syncDialogFeedback: document.getElementById("sync-dialog-feedback")
+  printGuideBtn: document.getElementById("print-guide-btn")
 };
 
 let toastTimer = null;
@@ -90,7 +71,7 @@ function showToast(message, type = "info") {
   els.toastBanner.hidden = false;
   toastTimer = setTimeout(() => {
     els.toastBanner.hidden = true;
-  }, 3600);
+  }, 3200);
 }
 
 function formatStampTime(iso) {
@@ -120,24 +101,14 @@ function isTaskDone(taskId) {
   return Boolean(state.progress.tasks && state.progress.tasks[taskId] && state.progress.tasks[taskId].done);
 }
 
-function updateSyncBadge(mode, errorText = "") {
-  state.syncMode = mode;
+function updateSyncBadge(mode) {
   els.syncDot.className = "sync-dot";
-
-  if (errorText) {
-    els.syncDot.classList.add("error");
-    els.syncStatusLabel.textContent = "Sync Issue";
-    return;
-  }
-
-  if (mode === "github-rw") {
+  if (mode === "supabase") {
     els.syncDot.classList.add("synced");
-    els.syncStatusLabel.textContent = "Synced (GitHub)";
-  } else if (mode === "github-ro") {
-    els.syncDot.classList.add("readonly");
-    els.syncStatusLabel.textContent = "Read-Only";
+    els.syncStatusLabel.textContent = "Synced";
   } else {
-    els.syncStatusLabel.textContent = "Local Only";
+    els.syncDot.classList.add("error");
+    els.syncStatusLabel.textContent = "Offline";
   }
 }
 
@@ -390,7 +361,7 @@ function handleGuideSearch() {
 }
 
 /* =========================================================
-   NAVIGATION & SYNC HANDLERS
+   NAVIGATION & SUPABASE SYNC HANDLERS
    ========================================================= */
 
 function switchView(viewName) {
@@ -420,67 +391,34 @@ function selectMember(memberName) {
 }
 
 async function runSyncPull(silent = false) {
-  const cfg = getSyncConfig();
-  if (!isGitHubConfigured(cfg)) {
-    updateSyncBadge("local");
-    return;
-  }
-
-  const result = await fetchRemoteProgress(cfg);
+  const result = await fetchRemoteProgress();
   state.progress = result.state;
-  if (result.ok) {
-    state.lastSyncAt = new Date().toISOString();
-    updateSyncBadge(result.mode);
-    renderAll();
-    if (!silent) showToast(result.message, "success");
-  } else {
-    updateSyncBadge("local", result.error);
-    if (!silent) showToast(result.error, "error");
+  updateSyncBadge(result.mode);
+  renderAll();
+
+  if (!silent) {
+    showToast(result.ok ? "Progress refreshed" : result.error, result.ok ? "success" : "error");
   }
 }
 
 async function handleTaskToggle(taskId, checked) {
-  const cfg = getSyncConfig();
-  const result = await updateTaskProgress(taskId, checked, state.selectedMember, cfg);
+  const result = await updateTaskProgress(taskId, checked);
   state.progress = result.state;
+  updateSyncBadge(result.mode);
   renderAll();
 
-  if (result.ok) {
-    if (result.synced) {
-      state.lastSyncAt = new Date().toISOString();
-      updateSyncBadge("github-rw");
-      showToast("Saved & synced to GitHub", "success");
-    } else {
-      updateSyncBadge(result.mode);
-    }
-  } else {
-    updateSyncBadge("local", result.error);
+  if (!result.ok) {
     showToast(result.error, "error");
   }
 }
 
-function openSyncModal() {
-  const cfg = getSyncConfig();
-  els.syncOwner.value = cfg.owner;
-  els.syncRepo.value = cfg.repo;
-  els.syncIssue.value = cfg.issueNumber || 1;
-  els.syncToken.value = cfg.token;
-  els.syncToken.type = "password";
-  els.toggleTokenBtn.textContent = "Show";
-  els.syncDialogFeedback.textContent = "";
-  els.syncDialogFeedback.className = "dialog-feedback";
-  els.syncDialog.showModal();
-}
-
 function bindEvents() {
-  // Left sidebar name clicks
   els.sidebarMemberList.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-select-member]");
     if (!btn) return;
     selectMember(btn.dataset.selectMember);
   });
 
-  // View tabs & banner quick-switch
   els.viewTabs.forEach((tab) => {
     tab.addEventListener("click", () => switchView(tab.dataset.view));
   });
@@ -489,7 +427,6 @@ function bindEvents() {
     switchView(state.activeView === "tracker" ? "guides" : "tracker");
   });
 
-  // Horizontal carousel chevrons, indicators, & scroll sync
   els.prevDayBtn.addEventListener("click", () => scrollToDay(state.selectedDay - 1, "smooth"));
   els.nextDayBtn.addEventListener("click", () => scrollToDay(state.selectedDay + 1, "smooth"));
 
@@ -515,71 +452,15 @@ function bindEvents() {
     renderDayCarousel(true);
   });
 
-  // Task checkbox toggle inside any horizontal slide
   els.dayCarouselTrack.addEventListener("change", (e) => {
     const cb = e.target.closest(".task-checkbox");
     if (!cb) return;
     handleTaskToggle(cb.dataset.taskId, cb.checked);
   });
 
-  // Guide search & print
   els.guideSearchInput.addEventListener("input", handleGuideSearch);
   els.printGuideBtn.addEventListener("click", () => window.print());
-
-  // Sync modal controls
-  els.openSyncBtn.addEventListener("click", openSyncModal);
   els.refreshSyncBtn.addEventListener("click", () => runSyncPull(false));
-  els.closeSyncBtn.addEventListener("click", () => els.syncDialog.close());
-  els.cancelSyncBtn.addEventListener("click", () => els.syncDialog.close());
-
-  els.toggleTokenBtn.addEventListener("click", () => {
-    const isHidden = els.syncToken.type === "password";
-    els.syncToken.type = isHidden ? "text" : "password";
-    els.toggleTokenBtn.textContent = isHidden ? "Hide" : "Show";
-  });
-
-  els.clearTokenBtn.addEventListener("click", () => {
-    clearSyncToken();
-    els.syncToken.value = "";
-    els.syncDialogFeedback.textContent = "Team Sync Key cleared from this browser.";
-    els.syncDialogFeedback.className = "dialog-feedback ok";
-    runSyncPull(true);
-  });
-
-  els.syncForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const cfg = saveSyncConfig({
-      owner: els.syncOwner.value,
-      repo: els.syncRepo.value,
-      issueNumber: els.syncIssue.value,
-      token: els.syncToken.value
-    });
-
-    if (!isGitHubConfigured(cfg)) {
-      els.syncDialogFeedback.textContent = "Saved local-only mode. Enter owner & repo to enable GitHub sync.";
-      els.syncDialogFeedback.className = "dialog-feedback ok";
-      updateSyncBadge("local");
-      return;
-    }
-
-    els.syncDialogFeedback.textContent = "Connecting to GitHub Issue…";
-    els.syncDialogFeedback.className = "dialog-feedback";
-    const result = await fetchRemoteProgress(cfg);
-
-    if (result.ok) {
-      state.progress = result.state;
-      state.lastSyncAt = new Date().toISOString();
-      updateSyncBadge(result.mode);
-      renderAll();
-      els.syncDialogFeedback.textContent = result.message;
-      els.syncDialogFeedback.className = "dialog-feedback ok";
-      setTimeout(() => els.syncDialog.close(), 700);
-    } else {
-      els.syncDialogFeedback.textContent = result.error;
-      els.syncDialogFeedback.className = "dialog-feedback err";
-      updateSyncBadge("local", result.error);
-    }
-  });
 }
 
 function init() {
@@ -587,11 +468,12 @@ function init() {
   renderAll();
   runSyncPull(true);
 
+  // Gently auto-refresh every 20 seconds while tab is visible
   setInterval(() => {
-    if (document.visibilityState === "visible" && isGitHubConfigured(getSyncConfig())) {
+    if (document.visibilityState === "visible") {
       runSyncPull(true);
     }
-  }, 45 * 1000);
+  }, 20 * 1000);
 }
 
 init();

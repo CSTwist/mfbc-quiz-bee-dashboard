@@ -29,7 +29,7 @@
     <!-- RIGHT WORKSPACE PANEL -->
     <main id="main-content" class="workspace-panel" tabindex="-1">
       <div class="workspace-inner">
-        <!-- WORKSPACE TOOLBAR: VIEW TABS + TEAM SYNC -->
+        <!-- WORKSPACE TOOLBAR: VIEW TABS + LIVE SYNC STATUS -->
         <div class="workspace-toolbar">
           <div class="view-tabs" role="tablist" aria-label="Dashboard sections">
             <button
@@ -57,10 +57,10 @@
           </div>
 
           <div class="sync-controls">
-            <button type="button" id="open-sync-btn" class="btn btn-secondary btn-sm" aria-haspopup="dialog">
+            <span class="sync-pill" aria-live="polite">
               <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
-              <span id="sync-status-label">Local Only</span>
-            </button>
+              <span id="sync-status-label">Connecting…</span>
+            </span>
             <button type="button" id="refresh-sync-btn" class="btn btn-secondary btn-icon-light" title="Refresh team progress" aria-label="Refresh team progress">
               ↻
             </button>
@@ -171,62 +171,6 @@
       <span>Official Text: KJV · Galatians, Ephesians, Philippians, Colossians</span>
     </div>
   </footer>
-
-  <!-- ACCESSIBLE TEAM SYNC MODAL (OPTION A: GITHUB ISSUE #1) -->
-  <dialog id="sync-dialog" class="sync-dialog" aria-labelledby="sync-dialog-title">
-    <form method="dialog" class="dialog-inner" id="sync-form">
-      <div class="dialog-header">
-        <h2 id="sync-dialog-title">Team Sync (GitHub Issue Store)</h2>
-        <button type="button" id="close-sync-btn" class="btn btn-secondary btn-icon-light" aria-label="Close Team Sync dialog">✕</button>
-      </div>
-
-      <p class="muted-text">
-        Save and share task progress across all 5 teammates using <strong>GitHub Issue #1</strong> on this repository — no database required.
-      </p>
-
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="sync-owner">GitHub Username / Org</label>
-          <input type="text" id="sync-owner" class="text-input" placeholder="e.g. your-username" autocomplete="off">
-        </div>
-        <div class="form-field">
-          <label for="sync-repo">Repository Name</label>
-          <input type="text" id="sync-repo" class="text-input" placeholder="e.g. keswick-26-quiz-bee-dashboard" autocomplete="off">
-        </div>
-        <div class="form-field">
-          <label for="sync-issue">Issue Number</label>
-          <input type="number" id="sync-issue" class="text-input" min="1" value="1">
-        </div>
-        <div class="form-field form-field-full">
-          <label for="sync-token">Team Sync Key (Fine-Grained GitHub PAT — Issues Read &amp; Write only)</label>
-          <div class="password-row">
-            <input type="password" id="sync-token" class="text-input" placeholder="Paste key once (saved only in your browser)" autocomplete="off">
-            <button type="button" id="toggle-token-btn" class="btn btn-secondary">Show</button>
-          </div>
-          <small class="muted-text">Leave blank for read-only viewing. Your key is stored only in this browser's localStorage and is never committed to git.</small>
-        </div>
-      </div>
-
-      <div id="sync-dialog-feedback" class="dialog-feedback" role="status" aria-live="polite"></div>
-
-      <div class="dialog-actions">
-        <button type="button" id="clear-token-btn" class="btn btn-danger-outline">Clear Key</button>
-        <div class="dialog-actions-right">
-          <button type="button" id="cancel-sync-btn" class="btn btn-secondary">Close</button>
-          <button type="submit" id="save-sync-btn" class="btn btn-primary">Save &amp; Sync Now</button>
-        </div>
-      </div>
-
-      <details class="setup-help">
-        <summary>How to set up GitHub Issue Sync (3 Quick Steps)</summary>
-        <ol>
-          <li>In your GitHub repo, open <strong>Issues → New issue</strong>, title it <code>Team Task Progress Store</code>, set body to <code>{}</code>, and submit (Issue #1).</li>
-          <li>Go to GitHub <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>, select <strong>Only this repository</strong>, and grant <strong>Issues: Read and write</strong> only.</li>
-          <li>Share that token privately in your 5-person group chat. Each teammate pastes it above once and clicks <strong>Save &amp; Sync Now</strong>.</li>
-        </ol>
-      </details>
-    </form>
-  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>
