@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,9 +32,9 @@
     <!-- RIGHT WORKSPACE PANEL -->
     <main id="main-content" class="workspace-panel" tabindex="-1">
       <div class="workspace-inner">
-        <!-- WORKSPACE TOOLBAR: VIEW TABS + THEME SWITCHER -->
-        <div class="workspace-toolbar">
-          <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Dashboard sections" hidden>
+        <!-- WORKSPACE TOOLBAR: VIEW TABS -->
+        <div class="workspace-toolbar" id="workspace-toolbar" hidden>
+          <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Dashboard sections">
             <button
               type="button"
               role="tab"
@@ -68,14 +68,6 @@
             >
               Quiz
             </button>
-          </div>
-
-          <div class="toolbar-right">
-            <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Color theme">
-              <button type="button" class="theme-btn" data-theme-opt="light" aria-pressed="true" title="Light theme">Light</button>
-              <button type="button" class="theme-btn" data-theme-opt="sepia" aria-pressed="false" title="Warm paper theme">Sepia</button>
-              <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false" title="Dark study theme">Dark</button>
-            </div>
           </div>
         </div>
 

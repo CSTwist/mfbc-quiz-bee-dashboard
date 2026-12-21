@@ -9,7 +9,6 @@ import {
 } from "./sync.js";
 import { renderMarkdown } from "./markdown.js";
 
-const THEME_KEY = "keswick26_theme";
 const FONT_SIZE_KEY = "keswick26_guide_font_px";
 
 function detectInitialBlitzDay() {
@@ -23,11 +22,6 @@ function detectInitialBlitzDay() {
   return 1;
 }
 
-function getSavedTheme() {
-  const saved = localStorage.getItem(THEME_KEY);
-  return ["light", "sepia", "dark"].includes(saved) ? saved : "light";
-}
-
 function getSavedFontSize() {
   const n = Number(localStorage.getItem(FONT_SIZE_KEY));
   return Number.isFinite(n) && n >= 14.5 && n <= 20 ? n : 16.5;
@@ -39,7 +33,6 @@ const state = {
   selectedMember: null,
   selectedDay: detectInitialBlitzDay(),
   hideCompleted: false,
-  theme: getSavedTheme(),
   guideFontSize: getSavedFontSize(),
   guideCache: new Map(),
   quizSessions: new Map(),
@@ -51,9 +44,8 @@ const els = {
   homeBrandBtn: document.getElementById("home-brand-btn"),
   toastBanner: document.getElementById("toast-banner"),
 
-  viewTabsWrap: document.getElementById("view-tabs"),
+  workspaceToolbar: document.getElementById("workspace-toolbar"),
   viewTabs: document.querySelectorAll(".view-tab"),
-  themeSwitcher: document.getElementById("theme-switcher"),
   viewHome: document.getElementById("view-home"),
   homeRosterList: document.getElementById("home-roster-list"),
   memberStrip: document.getElementById("member-strip"),
@@ -136,17 +128,8 @@ function isTaskDone(progressKey) {
 }
 
 /* =========================================================
-   THEME & READER FONT SIZE
+   READER FONT SIZE
    ========================================================= */
-
-function applyTheme(theme) {
-  state.theme = theme;
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem(THEME_KEY, theme);
-  els.themeSwitcher.querySelectorAll("[data-theme-opt]").forEach((btn) => {
-    btn.setAttribute("aria-pressed", String(btn.dataset.themeOpt === theme));
-  });
-}
 
 function applyGuideFontSize(px) {
   const clamped = Math.max(14.5, Math.min(20, Number(px) || 16.5));
@@ -695,7 +678,7 @@ function switchView(viewName) {
     state.selectedMember = null;
     renderSidebar();
     els.sidebarHomeBtn.setAttribute("aria-current", "true");
-    els.viewTabsWrap.hidden = true;
+    els.workspaceToolbar.hidden = true;
     els.memberStrip.hidden = true;
     els.viewHome.hidden = false;
     els.viewTracker.hidden = true;
@@ -712,7 +695,7 @@ function switchView(viewName) {
 
   state.activeView = viewName;
   els.sidebarHomeBtn.setAttribute("aria-current", "false");
-  els.viewTabsWrap.hidden = false;
+  els.workspaceToolbar.hidden = false;
   els.memberStrip.hidden = false;
   els.viewHome.hidden = true;
   els.viewTabs.forEach((tab) => {
@@ -773,13 +756,6 @@ function bindEvents() {
     const btn = e.target.closest("[data-select-member]");
     if (!btn) return;
     selectMember(btn.dataset.selectMember);
-  });
-
-  // Theme switcher
-  els.themeSwitcher.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-theme-opt]");
-    if (!btn) return;
-    applyTheme(btn.dataset.themeOpt);
   });
 
   // Left sidebar names
@@ -903,7 +879,6 @@ function bindEvents() {
 }
 
 function init() {
-  applyTheme(state.theme);
   applyGuideFontSize(state.guideFontSize);
   bindEvents();
   renderAll();
