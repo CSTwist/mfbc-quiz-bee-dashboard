@@ -78,10 +78,6 @@ const els = {
 };
 
 let toastTimer = null;
-let scrollRaf = null;
-let resizeRaf = null;
-let programmaticTargetDay = null;
-let programmaticScrollTimer = null;
 
 function showToast(message, type = "info") {
   clearTimeout(toastTimer);
@@ -204,56 +200,17 @@ function updateCarouselControls() {
   els.nextDayBtn.disabled = state.selectedDay >= DAYS.length;
 }
 
-function syncCarouselHeight() {
-  if (state.activeView !== "tracker") return;
-  const track = els.dayCarouselTrack;
-  track.style.height = "";
-
-  const slides = [...track.querySelectorAll(".day-slide")];
-  let activeCard = null;
-  for (const slide of slides) {
-    const isActive = Number(slide.dataset.daySlide) === state.selectedDay;
-    slide.classList.toggle("is-active", isActive);
-    if (isActive) {
-      activeCard = slide.querySelector(".day-card");
-    }
-  }
-
-  if (activeCard) {
-    const capHeight = Math.ceil(activeCard.offsetHeight) + 12;
-    track.style.setProperty("--active-slide-h", `${capHeight}px`);
-  }
-}
-
-function scrollToDay(dayNum, behavior = "smooth") {
+function selectDay(dayNum) {
   const clamped = Math.max(1, Math.min(DAYS.length, Number(dayNum) || 1));
   state.selectedDay = clamped;
-  const track = els.dayCarouselTrack;
-  const firstSlide = track.querySelector(".day-slide");
-  const slide = track.querySelector(`[data-day-slide="${clamped}"]`);
-
-  clearTimeout(programmaticScrollTimer);
-  if (behavior === "smooth") {
-    programmaticTargetDay = clamped;
-    programmaticScrollTimer = setTimeout(() => {
-      programmaticTargetDay = null;
-    }, 550);
-  } else {
-    programmaticTargetDay = null;
-  }
-
-  if (slide && firstSlide) {
-    const targetLeft = slide.offsetLeft - firstSlide.offsetLeft;
-    track.scrollTo({
-      left: targetLeft,
-      behavior
-    });
-  }
+  const slides = els.dayCarouselTrack.querySelectorAll("[data-day-slide]");
+  slides.forEach((slide) => {
+    slide.classList.toggle("is-active", Number(slide.dataset.daySlide) === clamped);
+  });
   updateCarouselControls();
-  syncCarouselHeight();
 }
 
-function renderDayCarousel(preserveScrollInstant = true) {
+function renderDayCarousel() {
   els.dayCarouselTrack.innerHTML = DAYS.map((dayObj) => {
     const dayTasks = TASKS.filter(
       (t) => t.day === dayObj.day && taskAppliesToMember(t, state.selectedMember)
@@ -322,7 +279,7 @@ function renderDayCarousel(preserveScrollInstant = true) {
       : `<span class="muted-text">Ready for Cabatuan — Go MFBC!</span>`;
 
     return `
-      <div class="day-slide" data-day-slide="${dayObj.day}">
+      <div class="day-slide ${dayObj.day === state.selectedDay ? "is-active" : ""}" data-day-slide="${dayObj.day}">
         <section class="day-card" aria-labelledby="day-heading-${dayObj.day}">
           <div class="day-header">
             <div>
@@ -351,11 +308,6 @@ function renderDayCarousel(preserveScrollInstant = true) {
   }).join("");
 
   updateCarouselControls();
-  if (preserveScrollInstant) {
-    requestAnimationFrame(() => scrollToDay(state.selectedDay, "auto"));
-  } else {
-    requestAnimationFrame(() => syncCarouselHeight());
-  }
 }
 
 /**
@@ -404,7 +356,6 @@ function refreshDynamicCounters() {
     const hiddenMsg = els.dayCarouselTrack.querySelector(`[data-day-hidden-msg="${dayObj.day}"]`);
     if (hiddenMsg) hiddenMsg.hidden = !(state.hideCompleted && isComplete);
   }
-  syncCarouselHeight();
 }
 
 function applyHideCompletedInPlace() {
@@ -416,45 +367,10 @@ function applyHideCompletedInPlace() {
   refreshDynamicCounters();
 }
 
-function handleCarouselScroll() {
-  if (scrollRaf) cancelAnimationFrame(scrollRaf);
-  scrollRaf = requestAnimationFrame(() => {
-    const track = els.dayCarouselTrack;
-    const slides = [...track.querySelectorAll(".day-slide")];
-    if (slides.length === 0) return;
-
-    const trackLeft = track.getBoundingClientRect().left;
-    let closestDay = state.selectedDay;
-    let minDist = Infinity;
-
-    for (const slide of slides) {
-      const dist = Math.abs(slide.getBoundingClientRect().left - trackLeft);
-      if (dist < minDist) {
-        minDist = dist;
-        closestDay = Number(slide.dataset.daySlide);
-      }
-    }
-
-    if (programmaticTargetDay !== null) {
-      if (closestDay === programmaticTargetDay) {
-        programmaticTargetDay = null;
-        clearTimeout(programmaticScrollTimer);
-      }
-      return;
-    }
-
-    if (closestDay !== state.selectedDay) {
-      state.selectedDay = closestDay;
-      updateCarouselControls();
-      syncCarouselHeight();
-    }
-  });
-}
-
 function renderAll() {
   renderSidebar();
   renderMemberBanner();
-  renderDayCarousel(true);
+  renderDayCarousel();
 }
 
 /* =========================================================
@@ -516,8 +432,6 @@ function switchView(viewName) {
 
   if (viewName === "guides") {
     loadSelectedGuide();
-  } else {
-    requestAnimationFrame(() => scrollToDay(state.selectedDay, "auto"));
   }
 }
 
@@ -568,24 +482,22 @@ function bindEvents() {
     tab.addEventListener("click", () => switchView(tab.dataset.view));
   });
 
-  // Carousel chevrons & day stepper
-  els.prevDayBtn.addEventListener("click", () => scrollToDay(state.selectedDay - 1, "smooth"));
-  els.nextDayBtn.addEventListener("click", () => scrollToDay(state.selectedDay + 1, "smooth"));
+  // Day chevrons & stepper
+  els.prevDayBtn.addEventListener("click", () => selectDay(state.selectedDay - 1));
+  els.nextDayBtn.addEventListener("click", () => selectDay(state.selectedDay + 1));
 
   els.dayIndicators.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-jump-day]");
     if (!btn) return;
-    scrollToDay(Number(btn.dataset.jumpDay), "smooth");
+    selectDay(Number(btn.dataset.jumpDay));
   });
 
   // "Continue to Day X+1" inside celebration banner
   els.dayCarouselTrack.addEventListener("click", (e) => {
     const nextBtn = e.target.closest("[data-next-day-jump]");
     if (!nextBtn) return;
-    scrollToDay(Number(nextBtn.dataset.nextDayJump), "smooth");
+    selectDay(Number(nextBtn.dataset.nextDayJump));
   });
-
-  els.dayCarouselTrack.addEventListener("scroll", handleCarouselScroll, { passive: true });
 
   els.hideCompletedToggle.addEventListener("change", () => {
     state.hideCompleted = els.hideCompletedToggle.checked;
@@ -618,11 +530,6 @@ function bindEvents() {
     els.backToTopBtn.hidden = state.activeView !== "guides" || window.scrollY <= 360;
   }, { passive: true });
 
-  window.addEventListener("resize", () => {
-    if (resizeRaf) cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(() => syncCarouselHeight());
-  }, { passive: true });
-
   // Global keyboard shortcuts (when not typing in an input)
   document.addEventListener("keydown", (e) => {
     const tag = (e.target && e.target.tagName) || "";
@@ -631,10 +538,10 @@ function bindEvents() {
     if (state.activeView === "tracker") {
       if (e.key === "[" || e.key === "ArrowLeft") {
         e.preventDefault();
-        scrollToDay(state.selectedDay - 1, "smooth");
+        selectDay(state.selectedDay - 1);
       } else if (e.key === "]" || e.key === "ArrowRight") {
         e.preventDefault();
-        scrollToDay(state.selectedDay + 1, "smooth");
+        selectDay(state.selectedDay + 1);
       }
     }
   });
