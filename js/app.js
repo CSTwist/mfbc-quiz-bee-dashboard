@@ -80,6 +80,8 @@ const els = {
 let toastTimer = null;
 let scrollRaf = null;
 let resizeRaf = null;
+let programmaticTargetDay = null;
+let programmaticScrollTimer = null;
 
 function showToast(message, type = "info") {
   clearTimeout(toastTimer);
@@ -204,20 +206,46 @@ function updateCarouselControls() {
 
 function syncCarouselHeight() {
   if (state.activeView !== "tracker") return;
-  const activeSlide = els.dayCarouselTrack.querySelector(`[data-day-slide="${state.selectedDay}"]`);
-  const card = activeSlide && activeSlide.querySelector(".day-card");
-  if (!card) return;
-  const scrollbarHeight = Math.max(0, els.dayCarouselTrack.offsetHeight - els.dayCarouselTrack.clientHeight);
-  els.dayCarouselTrack.style.height = `${Math.ceil(card.offsetHeight) + scrollbarHeight + 16}px`;
+  const track = els.dayCarouselTrack;
+  track.style.height = "";
+
+  const slides = [...track.querySelectorAll(".day-slide")];
+  let activeCard = null;
+  for (const slide of slides) {
+    const isActive = Number(slide.dataset.daySlide) === state.selectedDay;
+    slide.classList.toggle("is-active", isActive);
+    if (isActive) {
+      activeCard = slide.querySelector(".day-card");
+    }
+  }
+
+  if (activeCard) {
+    const capHeight = Math.ceil(activeCard.offsetHeight) + 12;
+    track.style.setProperty("--active-slide-h", `${capHeight}px`);
+  }
 }
 
 function scrollToDay(dayNum, behavior = "smooth") {
   const clamped = Math.max(1, Math.min(DAYS.length, Number(dayNum) || 1));
   state.selectedDay = clamped;
-  const slide = els.dayCarouselTrack.querySelector(`[data-day-slide="${clamped}"]`);
-  if (slide) {
-    els.dayCarouselTrack.scrollTo({
-      left: slide.offsetLeft,
+  const track = els.dayCarouselTrack;
+  const firstSlide = track.querySelector(".day-slide");
+  const slide = track.querySelector(`[data-day-slide="${clamped}"]`);
+
+  clearTimeout(programmaticScrollTimer);
+  if (behavior === "smooth") {
+    programmaticTargetDay = clamped;
+    programmaticScrollTimer = setTimeout(() => {
+      programmaticTargetDay = null;
+    }, 550);
+  } else {
+    programmaticTargetDay = null;
+  }
+
+  if (slide && firstSlide) {
+    const targetLeft = slide.offsetLeft - firstSlide.offsetLeft;
+    track.scrollTo({
+      left: targetLeft,
       behavior
     });
   }
@@ -395,16 +423,24 @@ function handleCarouselScroll() {
     const slides = [...track.querySelectorAll(".day-slide")];
     if (slides.length === 0) return;
 
-    const currentScroll = track.scrollLeft;
+    const trackLeft = track.getBoundingClientRect().left;
     let closestDay = state.selectedDay;
     let minDist = Infinity;
 
     for (const slide of slides) {
-      const dist = Math.abs(slide.offsetLeft - currentScroll);
+      const dist = Math.abs(slide.getBoundingClientRect().left - trackLeft);
       if (dist < minDist) {
         minDist = dist;
         closestDay = Number(slide.dataset.daySlide);
       }
+    }
+
+    if (programmaticTargetDay !== null) {
+      if (closestDay === programmaticTargetDay) {
+        programmaticTargetDay = null;
+        clearTimeout(programmaticScrollTimer);
+      }
+      return;
     }
 
     if (closestDay !== state.selectedDay) {

@@ -614,16 +614,15 @@ body {
 }
 
 .day-carousel-track {
+  position: relative;
   grid-area: track;
   display: flex;
   align-items: flex-start;
   overflow-x: auto;
-  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   gap: 1rem;
   padding: 2px 2px 0.75rem;
-  transition: height 0.22s ease;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -679,6 +678,11 @@ body {
   width: 100%;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+
+.day-slide:not(.is-active) {
+  max-height: var(--active-slide-h, none);
+  overflow: hidden;
 }
 
 /* =========================================================
