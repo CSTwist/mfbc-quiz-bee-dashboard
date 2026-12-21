@@ -12,14 +12,14 @@ export const EVENT_CONFIG = {
 
 export const TEAM_MEMBERS = [
   {
-    name: "Shunjee",
-    role: "Galatians Main",
-    mainPart: "Galatians 1–6 (149v)",
-    backupPart: "Philippians 1–2 (60v)",
-    totalVerses: 209,
-    stageRole: "Trap Spotter",
-    guidePath: "guides/Shunjee_Study_Guide_Galatians_Main.md",
-    accent: "#1d4ed8"
+    name: "Chak",
+    role: "Philippians Main",
+    mainPart: "Philippians 1–4 (104v)",
+    backupPart: "Eph 1–3 (66v) + Col 3–4 (43v)",
+    totalVerses: 213,
+    stageRole: "Team Captain",
+    guidePath: "guides/Chak_Study_Guide_Philippians_Main.md",
+    accent: "#b45309"
   },
   {
     name: "KL",
@@ -32,14 +32,24 @@ export const TEAM_MEMBERS = [
     accent: "#0f766e"
   },
   {
-    name: "Chak",
-    role: "Philippians Main",
-    mainPart: "Philippians 1–4 (104v)",
-    backupPart: "Eph 1–3 (66v) + Col 3–4 (43v)",
-    totalVerses: 213,
-    stageRole: "Team Captain",
-    guidePath: "guides/Chak_Study_Guide_Philippians_Main.md",
-    accent: "#b45309"
+    name: "Lanze",
+    role: "Cross-Book Checker",
+    mainPart: "Tricky Facts, Spelling & OT Quotes",
+    backupPart: "Gal 1–6 (149v) + Phil 3–4 (44v)",
+    totalVerses: 193,
+    stageRole: "Spelling & Format Checker",
+    guidePath: "guides/Lanze_Study_Guide_Cross_Book_Checker.md",
+    accent: "#be123c"
+  },
+  {
+    name: "Shunjee",
+    role: "Galatians Main",
+    mainPart: "Galatians 1–6 (149v)",
+    backupPart: "Philippians 1–2 (60v)",
+    totalVerses: 209,
+    stageRole: "Trap Spotter",
+    guidePath: "guides/Shunjee_Study_Guide_Galatians_Main.md",
+    accent: "#1d4ed8"
   },
   {
     name: "Nikki",
@@ -50,16 +60,6 @@ export const TEAM_MEMBERS = [
     stageRole: "Board Cleaner & Helper",
     guidePath: "guides/Nikki_Study_Guide_Colossians_Main.md",
     accent: "#7c3aed"
-  },
-  {
-    name: "Lanze",
-    role: "Cross-Book Checker",
-    mainPart: "Tricky Facts, Spelling & OT Quotes",
-    backupPart: "Gal 1–6 (149v) + Phil 3–4 (44v)",
-    totalVerses: 193,
-    stageRole: "Spelling & Format Checker",
-    guidePath: "guides/Lanze_Study_Guide_Cross_Book_Checker.md",
-    accent: "#be123c"
   }
 ];
 

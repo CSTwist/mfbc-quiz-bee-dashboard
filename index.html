@@ -23,13 +23,13 @@
 
       <div class="header-controls">
         <div class="control-group">
-          <label for="active-member-select" class="control-label">Who are you?</label>
-          <select id="active-member-select" class="select-input" aria-label="Select your name">
-            <option value="Chak">Chak (Philippians Main)</option>
-            <option value="KL">KL (Ephesians Main)</option>
-            <option value="Lanze">Lanze (Cross-Book Checker)</option>
-            <option value="Shunjee">Shunjee (Galatians Main)</option>
-            <option value="Nikki">Nikki (Colossians Main)</option>
+          <label for="active-member-select" class="control-label">Signed in as</label>
+          <select id="active-member-select" class="select-input" aria-label="Select who is checking off tasks">
+            <option value="Chak">Chak</option>
+            <option value="KL">KL</option>
+            <option value="Lanze">Lanze</option>
+            <option value="Shunjee">Shunjee</option>
+            <option value="Nikki">Nikki</option>
           </select>
         </div>
 
@@ -56,7 +56,7 @@
           aria-controls="view-tracker"
           data-view="tracker"
         >
-          Task Tracker
+          Daily Tasks
         </button>
         <button
           type="button"
@@ -67,7 +67,7 @@
           aria-controls="view-guides"
           data-view="guides"
         >
-          Study Guides (5)
+          Study Guide
         </button>
       </div>
     </nav>
@@ -75,84 +75,100 @@
 
   <div class="status-banner" id="toast-banner" role="status" aria-live="polite" hidden></div>
 
-  <main id="main-content" class="container main-content" tabindex="-1">
-    <!-- VIEW 1: TASK TRACKER (MAIN PAGE) -->
-    <section id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker">
-      <section class="card progress-overview" aria-labelledby="overview-heading">
-        <div class="overview-top">
-          <div>
-            <h2 id="overview-heading" class="section-heading">5-Day Championship Blitz Progress</h2>
-            <p class="muted-text" id="sync-meta-text">Pre-loaded team schedule (Dec 21–25, 2026)</p>
-          </div>
-          <div class="overall-stat">
-            <strong id="overall-percent" class="stat-big">0%</strong>
-            <span id="overall-count" class="muted-text">0 / 0 tasks</span>
-          </div>
+  <div class="container dashboard-layout">
+    <!-- LEFT SIDEBAR: TEAM MEMBERS -->
+    <aside class="member-sidebar" aria-label="Team members">
+      <section class="sidebar-team-summary" aria-label="Overall team progress">
+        <div class="sidebar-summary-top">
+          <span class="sidebar-kicker">Team Progress</span>
+          <strong id="overall-percent" class="sidebar-pct">0%</strong>
         </div>
-        <div class="progress-track" role="progressbar" id="overall-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Overall team progress">
+        <div class="progress-track progress-track-sm" role="progressbar" id="overall-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Overall team progress">
           <div class="progress-fill" id="overall-progress-fill" style="width: 0%"></div>
         </div>
-
-        <div class="member-progress-grid" id="member-progress-grid" aria-label="Progress by team member">
-          <!-- Rendered by app.js -->
+        <div class="sidebar-summary-meta">
+          <span id="overall-count">0 / 28 tasks</span>
         </div>
+        <p class="sidebar-sync-note" id="sync-meta-text">Local mode</p>
       </section>
 
-      <section class="card filters-card" aria-label="Filter tasks">
-        <div class="filter-row">
-          <span class="filter-label">Member:</span>
-          <div class="chip-group" id="member-filter-chips" role="group" aria-label="Filter by team member"></div>
-        </div>
-        <div class="filter-row">
-          <span class="filter-label">Day:</span>
-          <div class="chip-group" id="day-filter-chips" role="group" aria-label="Filter by preparation day"></div>
-        </div>
-        <div class="filter-row filter-row-end">
-          <label class="toggle-label">
-            <input type="checkbox" id="hide-completed-toggle">
-            <span>Hide completed tasks</span>
-          </label>
-          <span class="muted-text" id="visible-count-label"></span>
-        </div>
-      </section>
-
-      <div id="days-container" class="days-container" aria-live="polite">
+      <div class="sidebar-section-label">Team Members</div>
+      <nav class="sidebar-member-list" id="sidebar-member-list" aria-label="Select a team member">
         <!-- Rendered by app.js -->
-      </div>
-    </section>
+      </nav>
+    </aside>
 
-    <!-- VIEW 2: STUDY GUIDES -->
-    <section id="view-guides" role="tabpanel" aria-labelledby="tab-guides" hidden>
-      <section class="card guides-selector-card" aria-labelledby="guides-heading">
-        <div class="guides-header-row">
-          <div>
-            <h2 id="guides-heading" class="section-heading">Team KJV Study Guides</h2>
-            <p class="muted-text">Main + Backup Plan · Self-test Answer Keys are hidden until you click to reveal</p>
+    <!-- RIGHT WORKSPACE PANEL -->
+    <main id="main-content" class="workspace-panel" tabindex="-1">
+      <!-- SELECTED MEMBER BANNER -->
+      <section class="card member-banner" aria-label="Selected team member">
+        <div class="member-banner-info">
+          <div class="member-banner-title-row">
+            <h2 id="member-banner-name" class="member-banner-name">Chak</h2>
+            <span id="member-banner-role" class="badge badge-navy-solid">Philippians Main</span>
+            <span id="member-banner-pct" class="badge badge-gold-soft">0% done</span>
           </div>
-          <button type="button" id="print-guide-btn" class="btn btn-secondary">Print Guide</button>
+          <p id="member-banner-parts" class="muted-text"></p>
         </div>
+        <button type="button" id="member-banner-action" class="btn btn-secondary">
+          Open Study Guide →
+        </button>
+      </section>
 
-        <div class="guide-member-tabs" id="guide-member-tabs" role="tablist" aria-label="Choose a member study guide">
-          <!-- Rendered by app.js -->
-        </div>
+      <!-- VIEW 1: FOCUSED DAY ENTRY (MAIN PAGE) -->
+      <section id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker">
+        <section class="card day-switcher-card" aria-label="Choose a day">
+          <div class="day-switcher-top">
+            <div class="day-tabs" id="day-tabs" role="tablist" aria-label="5-Day Blitz days">
+              <!-- Rendered by app.js -->
+            </div>
+            <div class="day-nav-controls">
+              <button type="button" id="prev-day-btn" class="btn btn-secondary btn-sm" aria-label="Previous day">← Prev</button>
+              <button type="button" id="next-day-btn" class="btn btn-secondary btn-sm" aria-label="Next day">Next →</button>
+            </div>
+          </div>
+          <div class="day-switcher-bottom">
+            <label class="toggle-label">
+              <input type="checkbox" id="hide-completed-toggle">
+              <span>Hide completed tasks</span>
+            </label>
+          </div>
+        </section>
 
-        <div class="guide-search-row">
-          <label for="guide-search-input" class="sr-only">Search inside this study guide</label>
-          <input
-            type="search"
-            id="guide-search-input"
-            class="text-input"
-            placeholder="Search inside this guide (e.g. Agar, 430, Tychicus, Armor, Luke)…"
-          >
-          <span id="guide-search-status" class="muted-text" aria-live="polite"></span>
+        <div id="day-entry-container" aria-live="polite">
+          <!-- Single focused Day Entry rendered by app.js -->
         </div>
       </section>
 
-      <article id="guide-article" class="card guide-article" aria-live="polite">
-        <p class="muted-text">Loading study guide…</p>
-      </article>
-    </section>
-  </main>
+      <!-- VIEW 2: SELECTED MEMBER'S STUDY GUIDE -->
+      <section id="view-guides" role="tabpanel" aria-labelledby="tab-guides" hidden>
+        <section class="card guides-toolbar-card" aria-labelledby="guide-title-heading">
+          <div class="guides-header-row">
+            <div>
+              <h2 id="guide-title-heading" class="section-heading">KJV Study Guide</h2>
+              <p class="muted-text">Click any teammate's name on the left to switch guides · Self-test Answer Keys are hidden until clicked</p>
+            </div>
+            <button type="button" id="print-guide-btn" class="btn btn-secondary">Print Guide</button>
+          </div>
+
+          <div class="guide-search-row">
+            <label for="guide-search-input" class="sr-only">Search inside this study guide</label>
+            <input
+              type="search"
+              id="guide-search-input"
+              class="text-input"
+              placeholder="Search inside this guide (e.g. Agar, 430, Tychicus, Armor, Luke)…"
+            >
+            <span id="guide-search-status" class="muted-text" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <article id="guide-article" class="card guide-article" aria-live="polite">
+          <p class="muted-text">Loading study guide…</p>
+        </article>
+      </section>
+    </main>
+  </div>
 
   <footer class="site-footer">
     <div class="container footer-inner">

@@ -15,14 +15,26 @@ import {
 } from "./sync.js";
 import { renderMarkdown } from "./markdown.js";
 
+function detectInitialBlitzDay() {
+  const now = new Date();
+  if (now.getFullYear() === 2026 && now.getMonth() === 11) {
+    const dayOfMonth = now.getDate();
+    if (dayOfMonth >= 21 && dayOfMonth <= 25) {
+      return dayOfMonth - 20; // Dec 21 -> Day 1 ... Dec 25 -> Day 5
+    }
+  }
+  return 1;
+}
+
+const initialMember = localStorage.getItem(ACTIVE_MEMBER_KEY) || "Chak";
+
 // App State
 const state = {
   activeView: "tracker",
-  activeMember: localStorage.getItem(ACTIVE_MEMBER_KEY) || "Chak",
-  filterMember: "All",
-  filterDay: "All",
+  signedInMember: initialMember,
+  selectedMember: initialMember,
+  selectedDay: detectInitialBlitzDay(),
   hideCompleted: false,
-  selectedGuideMember: localStorage.getItem(ACTIVE_MEMBER_KEY) || "Chak",
   guideCache: new Map(),
   progress: loadLocalProgress(),
   syncMode: "local",
@@ -48,15 +60,21 @@ const els = {
   overallCount: document.getElementById("overall-count"),
   overallProgressbar: document.getElementById("overall-progressbar"),
   overallProgressFill: document.getElementById("overall-progress-fill"),
-  memberProgressGrid: document.getElementById("member-progress-grid"),
+  sidebarMemberList: document.getElementById("sidebar-member-list"),
 
-  memberFilterChips: document.getElementById("member-filter-chips"),
-  dayFilterChips: document.getElementById("day-filter-chips"),
+  memberBannerName: document.getElementById("member-banner-name"),
+  memberBannerRole: document.getElementById("member-banner-role"),
+  memberBannerParts: document.getElementById("member-banner-parts"),
+  memberBannerPct: document.getElementById("member-banner-pct"),
+  memberBannerAction: document.getElementById("member-banner-action"),
+
+  dayTabs: document.getElementById("day-tabs"),
+  prevDayBtn: document.getElementById("prev-day-btn"),
+  nextDayBtn: document.getElementById("next-day-btn"),
   hideCompletedToggle: document.getElementById("hide-completed-toggle"),
-  visibleCountLabel: document.getElementById("visible-count-label"),
-  daysContainer: document.getElementById("days-container"),
+  dayEntryContainer: document.getElementById("day-entry-container"),
 
-  guideMemberTabs: document.getElementById("guide-member-tabs"),
+  guideTitleHeading: document.getElementById("guide-title-heading"),
   guideSearchInput: document.getElementById("guide-search-input"),
   guideSearchStatus: document.getElementById("guide-search-status"),
   guideArticle: document.getElementById("guide-article"),
@@ -84,7 +102,7 @@ function showToast(message, type = "info") {
   els.toastBanner.hidden = false;
   toastTimer = setTimeout(() => {
     els.toastBanner.hidden = true;
-  }, 3800);
+  }, 3600);
 }
 
 function formatStampTime(iso) {
@@ -104,22 +122,21 @@ function formatStampTime(iso) {
 
 function updateCountdown() {
   const target = Date.parse(EVENT_CONFIG.startDateISO);
-  const now = Date.now();
-  const diffMs = target - now;
-
+  const diffMs = target - Date.now();
   if (diffMs <= 0) {
     els.countdownBadge.textContent = "Contest Week — Cabatuan!";
     return;
   }
   const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-  els.countdownBadge.textContent = days > 0
-    ? `${days}d ${hours}h to Dec 26`
-    : `${hours}h to Dec 26`;
+  els.countdownBadge.textContent = days > 0 ? `${days}d ${hours}h to Dec 26` : `${hours}h to Dec 26`;
+}
+
+function getMemberObj(name) {
+  return TEAM_MEMBERS.find((m) => m.name === name) || TEAM_MEMBERS[0];
 }
 
 function taskAppliesToMember(task, memberName) {
-  if (memberName === "All") return true;
   return task.owners.includes("All") || task.owners.includes(memberName);
 }
 
@@ -141,186 +158,195 @@ function updateSyncBadge(mode, errorText = "") {
   if (mode === "github-rw") {
     els.syncDot.classList.add("synced");
     els.syncStatusLabel.textContent = "Synced (GitHub)";
-    const stamp = state.lastSyncAt ? ` · Last synced ${formatStampTime(state.lastSyncAt)}` : "";
-    els.syncMetaText.textContent = `Shared via GitHub Issue #${getSyncConfig().issueNumber}${stamp}`;
+    const stamp = state.lastSyncAt ? ` · ${formatStampTime(state.lastSyncAt)}` : "";
+    els.syncMetaText.textContent = `GitHub Issue #${getSyncConfig().issueNumber}${stamp}`;
   } else if (mode === "github-ro") {
     els.syncDot.classList.add("readonly");
-    els.syncStatusLabel.textContent = "Read-Only (GitHub)";
-    els.syncMetaText.textContent = "Reading GitHub progress · Add Team Sync Key to save updates";
+    els.syncStatusLabel.textContent = "Read-Only";
+    els.syncMetaText.textContent = "GitHub read-only · Add Team Key to save";
   } else {
     els.syncStatusLabel.textContent = "Local Only";
-    els.syncMetaText.textContent = "Saving in this browser only · Click Team Sync to connect GitHub Issue #1";
+    els.syncMetaText.textContent = "Local browser only · Click Team Sync to share";
   }
 }
 
 /* =========================================================
-   RENDER: TASK TRACKER (MAIN PAGE)
+   RENDER: LEFT SIDEBAR & MEMBER BANNER
    ========================================================= */
 
-function renderProgressOverview() {
+function renderSidebar() {
   const total = TASKS.length;
   const completed = TASKS.filter((t) => isTaskDone(t.id)).length;
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   els.overallPercent.textContent = `${pct}%`;
-  els.overallCount.textContent = `${completed} / ${total} tasks done`;
+  els.overallCount.textContent = `${completed} / ${total} team tasks done`;
   els.overallProgressbar.setAttribute("aria-valuenow", String(pct));
   els.overallProgressFill.style.width = `${pct}%`;
 
-  els.memberProgressGrid.innerHTML = TEAM_MEMBERS.map((m) => {
+  els.sidebarMemberList.innerHTML = TEAM_MEMBERS.map((m) => {
     const memberTasks = TASKS.filter((t) => taskAppliesToMember(t, m.name));
     const doneCount = memberTasks.filter((t) => isTaskDone(t.id)).length;
     const mPct = memberTasks.length > 0 ? Math.round((doneCount / memberTasks.length) * 100) : 0;
-    const isActive = state.filterMember === m.name;
+    const isSelected = state.selectedMember === m.name;
 
     return `
       <button
         type="button"
-        class="member-card ${isActive ? "active" : ""}"
-        data-member-card="${m.name}"
-        aria-pressed="${isActive}"
+        class="sidebar-member-btn"
+        data-select-member="${m.name}"
+        aria-current="${isSelected ? "true" : "false"}"
       >
-        <div class="member-card-top">
-          <span class="member-name">${m.name}</span>
-          <span class="member-pct">${mPct}%</span>
-        </div>
-        <div class="member-role">${m.role} · ${doneCount}/${memberTasks.length}</div>
-        <div class="mini-track" aria-hidden="true">
-          <div class="mini-fill" style="width:${mPct}%; background:${m.accent}"></div>
+        <span class="member-avatar" style="background:${m.accent}" aria-hidden="true">${m.name.slice(0, 1)}</span>
+        <div class="sidebar-member-info">
+          <div class="sidebar-member-top">
+            <span class="sidebar-member-name">${m.name}</span>
+            <span class="sidebar-member-count">${doneCount}/${memberTasks.length}</span>
+          </div>
+          <div class="sidebar-member-role">${m.role}</div>
+          <div class="mini-track" aria-hidden="true">
+            <div class="mini-fill" style="width:${mPct}%; background:${m.accent}"></div>
+          </div>
         </div>
       </button>
     `;
   }).join("");
 }
 
-function renderFilterChips() {
-  const memberOptions = ["All", ...TEAM_MEMBERS.map((m) => m.name)];
-  els.memberFilterChips.innerHTML = memberOptions.map((m) => {
-    const pressed = state.filterMember === m;
-    const label = m === "All" ? "All Team" : m;
-    return `<button type="button" class="chip" data-filter-member="${m}" aria-pressed="${pressed}">${label}</button>`;
-  }).join("");
+function renderMemberBanner() {
+  const m = getMemberObj(state.selectedMember);
+  const memberTasks = TASKS.filter((t) => taskAppliesToMember(t, m.name));
+  const doneCount = memberTasks.filter((t) => isTaskDone(t.id)).length;
+  const pct = memberTasks.length > 0 ? Math.round((doneCount / memberTasks.length) * 100) : 0;
 
-  const dayOptions = [
-    { val: "All", label: "All 5 Days" },
-    ...DAYS.map((d) => ({ val: String(d.day), label: `Day ${d.day} (${d.dateLabel.split(", ")[1]})` }))
-  ];
-  els.dayFilterChips.innerHTML = dayOptions.map((d) => {
-    const pressed = String(state.filterDay) === d.val;
-    return `<button type="button" class="chip" data-filter-day="${d.val}" aria-pressed="${pressed}">${d.label}</button>`;
-  }).join("");
-}
-
-function renderTaskDays() {
-  let visibleTasksTotal = 0;
-
-  const dayCardsHtml = DAYS.map((dayObj) => {
-    if (state.filterDay !== "All" && String(dayObj.day) !== String(state.filterDay)) {
-      return "";
-    }
-
-    const dayTasksAll = TASKS.filter((t) => t.day === dayObj.day && taskAppliesToMember(t, state.filterMember));
-    const dayTasksVisible = state.hideCompleted
-      ? dayTasksAll.filter((t) => !isTaskDone(t.id))
-      : dayTasksAll;
-
-    if (dayTasksVisible.length === 0) return "";
-    visibleTasksTotal += dayTasksVisible.length;
-
-    const dayDoneCount = dayTasksAll.filter((t) => isTaskDone(t.id)).length;
-    const isDayComplete = dayDoneCount === dayTasksAll.length && dayTasksAll.length > 0;
-
-    const tasksHtml = dayTasksVisible.map((task) => {
-      const entry = state.progress.tasks ? state.progress.tasks[task.id] : null;
-      const done = Boolean(entry && entry.done);
-      const ownerLabel = task.owners.includes("All") ? "All Team" : task.owners.join(" + ");
-      const stampHtml = done && entry && entry.by
-        ? `<span class="tag tag-done-stamp">Done by ${entry.by}${entry.at ? " · " + formatStampTime(entry.at) : ""}</span>`
-        : "";
-
-      return `
-        <li class="task-item ${done ? "done" : ""}">
-          <label class="task-label">
-            <input
-              type="checkbox"
-              class="task-checkbox"
-              data-task-id="${task.id}"
-              ${done ? "checked" : ""}
-            >
-            <div class="task-body">
-              <div class="task-top-line">
-                <span class="task-title">${task.title}</span>
-              </div>
-              <p class="task-detail">${task.detail}</p>
-              <div class="task-meta">
-                <span class="tag tag-time">${task.timeBlock}</span>
-                <span class="tag">${ownerLabel}</span>
-                <span class="tag">${task.category}</span>
-                ${stampHtml}
-              </div>
-            </div>
-          </label>
-        </li>
-      `;
-    }).join("");
-
-    return `
-      <section class="day-card" aria-labelledby="day-heading-${dayObj.day}">
-        <div class="day-header">
-          <div class="day-title-group">
-            <span class="day-kicker">Day ${dayObj.day} · ${dayObj.dateLabel}</span>
-            <h3 id="day-heading-${dayObj.day}" class="day-title">${dayObj.title}</h3>
-            <p class="muted-text">${dayObj.subtitle}</p>
-          </div>
-          <span class="day-pill ${isDayComplete ? "complete" : ""}">
-            ${dayDoneCount} / ${dayTasksAll.length} done
-          </span>
-        </div>
-        <ul class="task-list">${tasksHtml}</ul>
-      </section>
-    `;
-  }).join("");
-
-  els.visibleCountLabel.textContent = `Showing ${visibleTasksTotal} task${visibleTasksTotal === 1 ? "" : "s"}`;
-  els.daysContainer.innerHTML = dayCardsHtml || `
-    <div class="card empty-state">
-      <p><strong>No tasks match your current filters.</strong></p>
-      <p>Try clearing "Hide completed" or switching back to "All Team" / "All 5 Days".</p>
-    </div>
-  `;
-}
-
-function renderTracker() {
-  renderProgressOverview();
-  renderFilterChips();
-  renderTaskDays();
+  els.memberBannerName.textContent = m.name;
+  els.memberBannerRole.textContent = `${m.role} · Stage: ${m.stageRole}`;
+  els.memberBannerPct.textContent = `${pct}% (${doneCount}/${memberTasks.length} tasks)`;
+  els.memberBannerParts.textContent = `Main: ${m.mainPart} · Backup: ${m.backupPart}`;
+  els.memberBannerAction.textContent = state.activeView === "tracker"
+    ? `Open ${m.name}'s Study Guide →`
+    : `← Back to ${m.name}'s Daily Tasks`;
 }
 
 /* =========================================================
-   RENDER: STUDY GUIDES VIEW
+   RENDER: FOCUSED SINGLE-DAY ENTRY VIEW
    ========================================================= */
 
-function renderGuideTabs() {
-  els.guideMemberTabs.innerHTML = TEAM_MEMBERS.map((m) => {
-    const selected = state.selectedGuideMember === m.name;
+function renderDayTabs() {
+  els.dayTabs.innerHTML = DAYS.map((d) => {
+    const selected = state.selectedDay === d.day;
+    const dayTasks = TASKS.filter((t) => t.day === d.day && taskAppliesToMember(t, state.selectedMember));
+    const done = dayTasks.filter((t) => isTaskDone(t.id)).length;
+    const complete = dayTasks.length > 0 && done === dayTasks.length;
+    const shortDate = d.dateLabel.split(", ")[1];
+
     return `
       <button
         type="button"
         role="tab"
-        class="guide-tab-btn"
+        class="day-tab-btn"
         aria-selected="${selected}"
-        data-guide-member="${m.name}"
+        data-select-day="${d.day}"
       >
-        <span class="guide-tab-name">${m.name}</span>
-        <span class="guide-tab-role">${m.role} · ${m.stageRole}</span>
+        <span>Day ${d.day} · ${shortDate}</span>
+        <span class="day-tab-badge ${complete ? "complete" : ""}">${complete ? "✓" : `${done}/${dayTasks.length}`}</span>
       </button>
     `;
   }).join("");
+
+  els.prevDayBtn.disabled = state.selectedDay <= 1;
+  els.nextDayBtn.disabled = state.selectedDay >= DAYS.length;
 }
 
+function renderDayEntry() {
+  const dayObj = DAYS.find((d) => d.day === state.selectedDay) || DAYS[0];
+  const dayTasksAll = TASKS.filter(
+    (t) => t.day === dayObj.day && taskAppliesToMember(t, state.selectedMember)
+  );
+  const dayTasksVisible = state.hideCompleted
+    ? dayTasksAll.filter((t) => !isTaskDone(t.id))
+    : dayTasksAll;
+
+  const doneCount = dayTasksAll.filter((t) => isTaskDone(t.id)).length;
+  const isComplete = dayTasksAll.length > 0 && doneCount === dayTasksAll.length;
+
+  const tasksHtml = dayTasksVisible.map((task) => {
+    const entry = state.progress.tasks ? state.progress.tasks[task.id] : null;
+    const done = Boolean(entry && entry.done);
+
+    let scopeTagHtml = `<span class="tag">All Team</span>`;
+    if (task.owners.length === 1 && task.owners[0] === state.selectedMember) {
+      scopeTagHtml = `<span class="tag tag-personal">${state.selectedMember}'s Task</span>`;
+    } else if (!task.owners.includes("All")) {
+      scopeTagHtml = `<span class="tag tag-partner">Partner: ${task.owners.join(" + ")}</span>`;
+    }
+
+    const stampHtml = done && entry && entry.by
+      ? `<span class="tag tag-done-stamp">Done by ${entry.by}${entry.at ? " · " + formatStampTime(entry.at) : ""}</span>`
+      : "";
+
+    return `
+      <li class="task-item ${done ? "done" : ""}">
+        <label class="task-label">
+          <input
+            type="checkbox"
+            class="task-checkbox"
+            data-task-id="${task.id}"
+            ${done ? "checked" : ""}
+          >
+          <div class="task-body">
+            <div class="task-title">${task.title}</div>
+            <p class="task-detail">${task.detail}</p>
+            <div class="task-meta">
+              <span class="tag tag-time">${task.timeBlock}</span>
+              ${scopeTagHtml}
+              <span class="tag">${task.category}</span>
+              ${stampHtml}
+            </div>
+          </div>
+        </label>
+      </li>
+    `;
+  }).join("");
+
+  const bodyContent = dayTasksVisible.length > 0
+    ? `<ul class="task-list">${tasksHtml}</ul>`
+    : `<div class="empty-state">
+         <p><strong>All tasks for Day ${dayObj.day} are done!</strong></p>
+         <p>Uncheck "Hide completed tasks" to review completed items, or move to Day ${Math.min(dayObj.day + 1, 5)}.</p>
+       </div>`;
+
+  els.dayEntryContainer.innerHTML = `
+    <section class="day-card" aria-labelledby="focused-day-heading">
+      <div class="day-header">
+        <div>
+          <span class="day-kicker">${state.selectedMember} · Day ${dayObj.day} (${dayObj.dateLabel})</span>
+          <h3 id="focused-day-heading" class="day-title">${dayObj.title}</h3>
+          <p class="muted-text">${dayObj.subtitle}</p>
+        </div>
+        <span class="day-pill ${isComplete ? "complete" : ""}">
+          ${doneCount} / ${dayTasksAll.length} done
+        </span>
+      </div>
+      ${bodyContent}
+    </section>
+  `;
+}
+
+function renderAll() {
+  renderSidebar();
+  renderMemberBanner();
+  renderDayTabs();
+  renderDayEntry();
+}
+
+/* =========================================================
+   RENDER: STUDY GUIDE VIEW
+   ========================================================= */
+
 async function loadSelectedGuide() {
-  const member = TEAM_MEMBERS.find((m) => m.name === state.selectedGuideMember) || TEAM_MEMBERS[0];
-  renderGuideTabs();
+  const member = getMemberObj(state.selectedMember);
+  els.guideTitleHeading.textContent = `${member.name}'s KJV Study Guide (${member.role})`;
   els.guideSearchInput.value = "";
   els.guideSearchStatus.textContent = "";
 
@@ -340,7 +366,7 @@ async function loadSelectedGuide() {
   } catch (err) {
     els.guideArticle.innerHTML = `
       <p><strong>Could not load ${member.name}'s study guide.</strong></p>
-      <p class="muted-text">If opening this file directly from disk (<code>file://</code>), please serve the folder with a local server (e.g., <code>npx serve .</code> or <code>python -m http.server 8000</code>) or view on GitHub Pages. (${err.message})</p>
+      <p class="muted-text">If opening directly from disk (<code>file://</code>), serve this folder locally (<code>npx serve .</code> or <code>python -m http.server 8000</code>) or view on GitHub Pages. (${err.message})</p>
     `;
   }
 }
@@ -366,14 +392,12 @@ function handleGuideSearch() {
     els.guideSearchStatus.textContent = "No matches in this guide";
   } else {
     els.guideSearchStatus.textContent = `${hits} match${hits === 1 ? "" : "es"} highlighted`;
-    if (firstHit) {
-      firstHit.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    if (firstHit) firstHit.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 }
 
 /* =========================================================
-   SYNC & NAVIGATION HANDLERS
+   NAVIGATION & SYNC HANDLERS
    ========================================================= */
 
 function switchView(viewName) {
@@ -385,8 +409,17 @@ function switchView(viewName) {
   });
   els.viewTracker.hidden = viewName !== "tracker";
   els.viewGuides.hidden = viewName !== "guides";
+  renderMemberBanner();
 
   if (viewName === "guides") {
+    loadSelectedGuide();
+  }
+}
+
+function selectMember(memberName) {
+  state.selectedMember = memberName;
+  renderAll();
+  if (state.activeView === "guides") {
     loadSelectedGuide();
   }
 }
@@ -403,7 +436,7 @@ async function runSyncPull(silent = false) {
   if (result.ok) {
     state.lastSyncAt = new Date().toISOString();
     updateSyncBadge(result.mode);
-    renderTracker();
+    renderAll();
     if (!silent) showToast(result.message, "success");
   } else {
     updateSyncBadge("local", result.error);
@@ -413,15 +446,15 @@ async function runSyncPull(silent = false) {
 
 async function handleTaskToggle(taskId, checked) {
   const cfg = getSyncConfig();
-  const result = await updateTaskProgress(taskId, checked, state.activeMember, cfg);
+  const result = await updateTaskProgress(taskId, checked, state.signedInMember, cfg);
   state.progress = result.state;
-  renderTracker();
+  renderAll();
 
   if (result.ok) {
     if (result.synced) {
       state.lastSyncAt = new Date().toISOString();
       updateSyncBadge("github-rw");
-      showToast(`Saved & synced (${state.activeMember})`, "success");
+      showToast(`Saved & synced (${state.signedInMember})`, "success");
     } else {
       updateSyncBadge(result.mode);
     }
@@ -445,67 +478,69 @@ function openSyncModal() {
 }
 
 function bindEvents() {
-  // Active member selector
-  els.activeMemberSelect.value = state.activeMember;
+  // Signed-in user dropdown (stamps checkbox updates & jumps to your sidebar entry)
+  els.activeMemberSelect.value = state.signedInMember;
   els.activeMemberSelect.addEventListener("change", () => {
-    state.activeMember = els.activeMemberSelect.value;
-    localStorage.setItem(ACTIVE_MEMBER_KEY, state.activeMember);
-    state.selectedGuideMember = state.activeMember;
-    if (state.activeView === "guides") {
-      loadSelectedGuide();
-    }
-    showToast(`Active member set to ${state.activeMember}`);
+    state.signedInMember = els.activeMemberSelect.value;
+    localStorage.setItem(ACTIVE_MEMBER_KEY, state.signedInMember);
+    selectMember(state.signedInMember);
+    showToast(`Signed in as ${state.signedInMember}`);
   });
 
-  // Main navigation tabs
+  // Left sidebar member clicks
+  els.sidebarMemberList.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-select-member]");
+    if (!btn) return;
+    selectMember(btn.dataset.selectMember);
+  });
+
+  // Top nav tabs & banner quick-switch button
   els.navTabs.forEach((tab) => {
     tab.addEventListener("click", () => switchView(tab.dataset.view));
   });
 
-  // Member progress card clicks -> toggle filter
-  els.memberProgressGrid.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-member-card]");
-    if (!btn) return;
-    const member = btn.dataset.memberCard;
-    state.filterMember = state.filterMember === member ? "All" : member;
-    renderTracker();
+  els.memberBannerAction.addEventListener("click", () => {
+    switchView(state.activeView === "tracker" ? "guides" : "tracker");
   });
 
-  // Filter chips
-  els.memberFilterChips.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-filter-member]");
+  // Day switcher tabs & Prev/Next buttons
+  els.dayTabs.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-select-day]");
     if (!btn) return;
-    state.filterMember = btn.dataset.filterMember;
-    renderTracker();
+    state.selectedDay = Number(btn.dataset.selectDay);
+    renderDayTabs();
+    renderDayEntry();
   });
 
-  els.dayFilterChips.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-filter-day]");
-    if (!btn) return;
-    state.filterDay = btn.dataset.filterDay;
-    renderTracker();
+  els.prevDayBtn.addEventListener("click", () => {
+    if (state.selectedDay > 1) {
+      state.selectedDay--;
+      renderDayTabs();
+      renderDayEntry();
+    }
+  });
+
+  els.nextDayBtn.addEventListener("click", () => {
+    if (state.selectedDay < DAYS.length) {
+      state.selectedDay++;
+      renderDayTabs();
+      renderDayEntry();
+    }
   });
 
   els.hideCompletedToggle.addEventListener("change", () => {
     state.hideCompleted = els.hideCompletedToggle.checked;
-    renderTaskDays();
+    renderDayEntry();
   });
 
   // Task checkbox toggle
-  els.daysContainer.addEventListener("change", (e) => {
+  els.dayEntryContainer.addEventListener("change", (e) => {
     const cb = e.target.closest(".task-checkbox");
     if (!cb) return;
     handleTaskToggle(cb.dataset.taskId, cb.checked);
   });
 
-  // Study guide selector tabs
-  els.guideMemberTabs.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-guide-member]");
-    if (!btn) return;
-    state.selectedGuideMember = btn.dataset.guideMember;
-    loadSelectedGuide();
-  });
-
+  // Guide search & print
   els.guideSearchInput.addEventListener("input", handleGuideSearch);
   els.printGuideBtn.addEventListener("click", () => window.print());
 
@@ -553,7 +588,7 @@ function bindEvents() {
       state.progress = result.state;
       state.lastSyncAt = new Date().toISOString();
       updateSyncBadge(result.mode);
-      renderTracker();
+      renderAll();
       els.syncDialogFeedback.textContent = result.message;
       els.syncDialogFeedback.className = "dialog-feedback ok";
       setTimeout(() => els.syncDialog.close(), 700);
@@ -569,10 +604,9 @@ function init() {
   updateCountdown();
   setInterval(updateCountdown, 60 * 1000);
   bindEvents();
-  renderTracker();
+  renderAll();
   runSyncPull(true);
 
-  // Gentle auto-refresh every 45s when tab is visible and GitHub sync is configured
   setInterval(() => {
     if (document.visibilityState === "visible" && isGitHubConfigured(getSyncConfig())) {
       runSyncPull(true);
