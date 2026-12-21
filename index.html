@@ -20,8 +20,9 @@
 
   <!-- FULL-BLEED 2-COLUMN LAYOUT (SIDEBAR HUGS LEFT EDGE) -->
   <div class="dashboard-layout">
-    <!-- MINIMAL LEFT SIDEBAR: NAMES ONLY -->
-    <aside class="member-sidebar" aria-label="Team members">
+    <!-- MINIMAL LEFT SIDEBAR -->
+    <aside class="member-sidebar" aria-label="Navigation and team members">
+      <button type="button" id="sidebar-home-btn" class="sidebar-home-btn" aria-current="true">Home</button>
       <div class="sidebar-label">Team</div>
       <nav class="sidebar-member-list" id="sidebar-member-list" aria-label="Select a team member">
         <!-- Rendered by app.js (plain names only) -->
@@ -34,17 +35,6 @@
         <!-- WORKSPACE TOOLBAR: VIEW TABS + THEME SWITCHER -->
         <div class="workspace-toolbar">
           <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Dashboard sections" hidden>
-            <button
-              type="button"
-              role="tab"
-              id="tab-home"
-              class="view-tab"
-              aria-selected="false"
-              aria-controls="view-home"
-              data-view="home"
-            >
-              Home
-            </button>
             <button
               type="button"
               role="tab"

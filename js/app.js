@@ -61,6 +61,7 @@ const els = {
   viewGuides: document.getElementById("view-guides"),
   viewQuiz: document.getElementById("view-quiz"),
 
+  sidebarHomeBtn: document.getElementById("sidebar-home-btn"),
   sidebarMemberList: document.getElementById("sidebar-member-list"),
 
   memberBannerName: document.getElementById("member-banner-name"),
@@ -657,6 +658,7 @@ function switchView(viewName) {
     state.activeView = "home";
     state.selectedMember = null;
     renderSidebar();
+    els.sidebarHomeBtn.setAttribute("aria-current", "true");
     els.viewTabsWrap.hidden = true;
     els.memberStrip.hidden = true;
     els.viewHome.hidden = false;
@@ -664,11 +666,6 @@ function switchView(viewName) {
     els.viewGuides.hidden = true;
     els.viewQuiz.hidden = true;
     els.backToTopBtn.hidden = true;
-    els.viewTabs.forEach((tab) => {
-      const active = tab.dataset.view === "home";
-      tab.classList.toggle("active", active);
-      tab.setAttribute("aria-selected", String(active));
-    });
     return;
   }
 
@@ -678,6 +675,7 @@ function switchView(viewName) {
   }
 
   state.activeView = viewName;
+  els.sidebarHomeBtn.setAttribute("aria-current", "false");
   els.viewTabsWrap.hidden = false;
   els.memberStrip.hidden = false;
   els.viewHome.hidden = true;
@@ -730,8 +728,9 @@ async function handleTaskToggle(taskId, checked) {
 }
 
 function bindEvents() {
-  // Brand title returns to Homepage
+  // Brand title & sidebar Home button return to Homepage
   els.homeBrandBtn.addEventListener("click", () => goHome());
+  els.sidebarHomeBtn.addEventListener("click", () => goHome());
 
   // Homepage assigned reading rows open that member
   els.homeRosterList.addEventListener("click", (e) => {
