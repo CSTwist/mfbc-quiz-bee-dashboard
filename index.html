@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keswick 26' Quiz Bee — Team Dashboard</title>
+  <meta name="description" content="Accessible team task tracker and KJV study guides for the 77th VFFBC-AFC Keswick Conference Ultimate Bible Quiz Bee.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-badges">
+          <span class="badge badge-gold">77th Keswick Conference</span>
+          <span class="badge badge-navy" id="countdown-badge" aria-live="polite">Loading countdown…</span>
+        </div>
+        <h1 class="site-title">Keswick 26' Bible Quiz Bee</h1>
+        <p class="site-subtitle">LIMITLESS (Colossians 1:17–18) · Dec 26–29, 2026 · Cabatuan, Iloilo · KJV</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group">
+          <label for="active-member-select" class="control-label">Who are you?</label>
+          <select id="active-member-select" class="select-input" aria-label="Select your name">
+            <option value="Chak">Chak (Philippians Main)</option>
+            <option value="KL">KL (Ephesians Main)</option>
+            <option value="Lanze">Lanze (Cross-Book Checker)</option>
+            <option value="Shunjee">Shunjee (Galatians Main)</option>
+            <option value="Nikki">Nikki (Colossians Main)</option>
+          </select>
+        </div>
+
+        <div class="sync-controls">
+          <button type="button" id="open-sync-btn" class="btn btn-sync" aria-haspopup="dialog">
+            <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+            <span id="sync-status-label">Local Only</span>
+          </button>
+          <button type="button" id="refresh-sync-btn" class="btn btn-icon" title="Refresh team progress" aria-label="Refresh team progress">
+            ↻
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="primary-nav" aria-label="Dashboard sections">
+      <div class="container nav-inner" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          id="tab-tracker"
+          class="nav-tab active"
+          aria-selected="true"
+          aria-controls="view-tracker"
+          data-view="tracker"
+        >
+          Task Tracker
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-guides"
+          class="nav-tab"
+          aria-selected="false"
+          aria-controls="view-guides"
+          data-view="guides"
+        >
+          Study Guides (5)
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="status-banner" id="toast-banner" role="status" aria-live="polite" hidden></div>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <!-- VIEW 1: TASK TRACKER (MAIN PAGE) -->
+    <section id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker">
+      <section class="card progress-overview" aria-labelledby="overview-heading">
+        <div class="overview-top">
+          <div>
+            <h2 id="overview-heading" class="section-heading">5-Day Championship Blitz Progress</h2>
+            <p class="muted-text" id="sync-meta-text">Pre-loaded team schedule (Dec 21–25, 2026)</p>
+          </div>
+          <div class="overall-stat">
+            <strong id="overall-percent" class="stat-big">0%</strong>
+            <span id="overall-count" class="muted-text">0 / 0 tasks</span>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" id="overall-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Overall team progress">
+          <div class="progress-fill" id="overall-progress-fill" style="width: 0%"></div>
+        </div>
+
+        <div class="member-progress-grid" id="member-progress-grid" aria-label="Progress by team member">
+          <!-- Rendered by app.js -->
+        </div>
+      </section>
+
+      <section class="card filters-card" aria-label="Filter tasks">
+        <div class="filter-row">
+          <span class="filter-label">Member:</span>
+          <div class="chip-group" id="member-filter-chips" role="group" aria-label="Filter by team member"></div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Day:</span>
+          <div class="chip-group" id="day-filter-chips" role="group" aria-label="Filter by preparation day"></div>
+        </div>
+        <div class="filter-row filter-row-end">
+          <label class="toggle-label">
+            <input type="checkbox" id="hide-completed-toggle">
+            <span>Hide completed tasks</span>
+          </label>
+          <span class="muted-text" id="visible-count-label"></span>
+        </div>
+      </section>
+
+      <div id="days-container" class="days-container" aria-live="polite">
+        <!-- Rendered by app.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: STUDY GUIDES -->
+    <section id="view-guides" role="tabpanel" aria-labelledby="tab-guides" hidden>
+      <section class="card guides-selector-card" aria-labelledby="guides-heading">
+        <div class="guides-header-row">
+          <div>
+            <h2 id="guides-heading" class="section-heading">Team KJV Study Guides</h2>
+            <p class="muted-text">Main + Backup Plan · Self-test Answer Keys are hidden until you click to reveal</p>
+          </div>
+          <button type="button" id="print-guide-btn" class="btn btn-secondary">Print Guide</button>
+        </div>
+
+        <div class="guide-member-tabs" id="guide-member-tabs" role="tablist" aria-label="Choose a member study guide">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <div class="guide-search-row">
+          <label for="guide-search-input" class="sr-only">Search inside this study guide</label>
+          <input
+            type="search"
+            id="guide-search-input"
+            class="text-input"
+            placeholder="Search inside this guide (e.g. Agar, 430, Tychicus, Armor, Luke)…"
+          >
+          <span id="guide-search-status" class="muted-text" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <article id="guide-article" class="card guide-article" aria-live="polite">
+        <p class="muted-text">Loading study guide…</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Keswick 26' Quiz Bee Team Dashboard · Chak, KL, Lanze, Shunjee &amp; Nikki</span>
+      <span>Official Text: KJV · Scope: Galatians, Ephesians, Philippians, Colossians</span>
+    </div>
+  </footer>
+
+  <!-- ACCESSIBLE TEAM SYNC MODAL (OPTION A: GITHUB ISSUE #1) -->
+  <dialog id="sync-dialog" class="sync-dialog" aria-labelledby="sync-dialog-title">
+    <form method="dialog" class="dialog-inner" id="sync-form">
+      <div class="dialog-header">
+        <h2 id="sync-dialog-title">Team Sync (GitHub Issue Store)</h2>
+        <button type="button" id="close-sync-btn" class="btn btn-icon" aria-label="Close Team Sync dialog">✕</button>
+      </div>
+
+      <p class="muted-text">
+        Save and share task progress across all 5 teammates using <strong>GitHub Issue #1</strong> on this repository — no database required.
+      </p>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="sync-owner">GitHub Username / Org</label>
+          <input type="text" id="sync-owner" class="text-input" placeholder="e.g. your-username" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="sync-repo">Repository Name</label>
+          <input type="text" id="sync-repo" class="text-input" placeholder="e.g. keswick-26-quiz-bee-dashboard" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="sync-issue">Issue Number</label>
+          <input type="number" id="sync-issue" class="text-input" min="1" value="1">
+        </div>
+        <div class="form-field form-field-full">
+          <label for="sync-token">Team Sync Key (Fine-Grained GitHub PAT — Issues Read &amp; Write only)</label>
+          <div class="password-row">
+            <input type="password" id="sync-token" class="text-input" placeholder="Paste key once (saved only in your browser)" autocomplete="off">
+            <button type="button" id="toggle-token-btn" class="btn btn-secondary">Show</button>
+          </div>
+          <small class="muted-text">Leave blank for read-only viewing. Your key is stored only in this browser's localStorage and is never committed to git.</small>
+        </div>
+      </div>
+
+      <div id="sync-dialog-feedback" class="dialog-feedback" role="status" aria-live="polite"></div>
+
+      <div class="dialog-actions">
+        <button type="button" id="clear-token-btn" class="btn btn-danger-outline">Clear Key</button>
+        <div class="dialog-actions-right">
+          <button type="button" id="cancel-sync-btn" class="btn btn-secondary">Close</button>
+          <button type="submit" id="save-sync-btn" class="btn btn-primary">Save &amp; Sync Now</button>
+        </div>
+      </div>
+
+      <details class="setup-help">
+        <summary>How to set up GitHub Issue Sync (3 Quick Steps)</summary>
+        <ol>
+          <li>In your GitHub repo, open <strong>Issues → New issue</strong>, title it <code>Team Task Progress Store</code>, set body to <code>{}</code>, and submit (Issue #1).</li>
+          <li>Go to GitHub <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>, select <strong>Only this repository</strong>, and grant <strong>Issues: Read and write</strong> only.</li>
+          <li>Share that token privately in your 5-person group chat. Each teammate pastes it above once and clicks <strong>Save &amp; Sync Now</strong>.</li>
+        </ol>
+      </details>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
