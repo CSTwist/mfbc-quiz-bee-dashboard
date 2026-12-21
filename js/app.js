@@ -112,8 +112,12 @@ function taskAppliesToMember(task, memberName) {
   return task.owners.includes("All") || task.owners.includes(memberName);
 }
 
-function isTaskDone(taskId) {
-  return Boolean(state.progress.tasks && state.progress.tasks[taskId] && state.progress.tasks[taskId].done);
+function getProgressKey(task, memberName) {
+  return task.perMember ? `${memberName.toLowerCase()}:${task.id}` : task.id;
+}
+
+function isTaskDone(progressKey) {
+  return Boolean(state.progress.tasks && state.progress.tasks[progressKey] && state.progress.tasks[progressKey].done);
 }
 
 /* =========================================================
@@ -159,7 +163,7 @@ function renderSidebar() {
 function renderMemberBanner() {
   const m = getMemberObj(state.selectedMember);
   const memberTasks = TASKS.filter((t) => taskAppliesToMember(t, m.name));
-  const doneCount = memberTasks.filter((t) => isTaskDone(t.id)).length;
+  const doneCount = memberTasks.filter((t) => isTaskDone(getProgressKey(t, m.name))).length;
   const pct = memberTasks.length > 0 ? Math.round((doneCount / memberTasks.length) * 100) : 0;
 
   els.memberBannerName.textContent = m.name;
@@ -170,14 +174,14 @@ function renderMemberBanner() {
 }
 
 /* =========================================================
-   RENDER: 5-DAY STEPPER & HORIZONTAL CAROUSEL (IN-PLACE PATCHING)
+   RENDER: 5-DAY STEPPER & DAY PANELS (IN-PLACE PATCHING)
    ========================================================= */
 
 function updateCarouselControls() {
   els.dayIndicators.innerHTML = DAYS.map((d) => {
     const selected = state.selectedDay === d.day;
     const dayTasks = TASKS.filter((t) => t.day === d.day && taskAppliesToMember(t, state.selectedMember));
-    const done = dayTasks.filter((t) => isTaskDone(t.id)).length;
+    const done = dayTasks.filter((t) => isTaskDone(getProgressKey(t, state.selectedMember))).length;
     const complete = dayTasks.length > 0 && done === dayTasks.length;
     const shortDate = d.dateLabel.split(", ")[1];
 
@@ -215,23 +219,21 @@ function renderDayCarousel() {
     const dayTasks = TASKS.filter(
       (t) => t.day === dayObj.day && taskAppliesToMember(t, state.selectedMember)
     );
-    const doneCount = dayTasks.filter((t) => isTaskDone(t.id)).length;
+    const doneCount = dayTasks.filter((t) => isTaskDone(getProgressKey(t, state.selectedMember))).length;
     const isComplete = dayTasks.length > 0 && doneCount === dayTasks.length;
     const allHiddenByFilter = state.hideCompleted && isComplete;
 
     const tasksHtml = dayTasks.map((task) => {
-      const entry = state.progress.tasks ? state.progress.tasks[task.id] : null;
+      const progressKey = getProgressKey(task, state.selectedMember);
+      const entry = state.progress.tasks ? state.progress.tasks[progressKey] : null;
       const done = Boolean(entry && entry.done);
       const hiddenAttr = state.hideCompleted && done ? "hidden" : "";
 
-      let scopeClass = "team";
-      let scopeText = "All Team";
-      if (task.owners.length === 1 && task.owners[0] === state.selectedMember) {
-        scopeClass = "personal";
-        scopeText = "Personal";
-      } else if (!task.owners.includes("All")) {
+      let scopeClass = "personal";
+      let scopeText = "Solo";
+      if (!task.perMember && task.owners.length > 1) {
         scopeClass = "partner";
-        scopeText = `Partner: ${task.owners.join(" + ")}`;
+        scopeText = task.owners.join(" + ");
       }
 
       const stampText = done && entry && entry.at ? `✓ ${formatStampTime(entry.at)}` : "";
@@ -240,13 +242,13 @@ function renderDayCarousel() {
         : "";
 
       return `
-        <li class="task-item ${done ? "done" : ""}" data-task-row="${task.id}" ${hiddenAttr}>
+        <li class="task-item ${done ? "done" : ""}" data-task-row="${progressKey}" ${hiddenAttr}>
           <label class="task-label">
             <span class="checkbox-wrap">
               <input
                 type="checkbox"
                 class="task-checkbox"
-                data-task-id="${task.id}"
+                data-task-id="${progressKey}"
                 ${done ? "checked" : ""}
               >
               <span class="checkbox-box" aria-hidden="true">
@@ -266,7 +268,7 @@ function renderDayCarousel() {
                   <span>${task.timeBlock}</span>
                   ${categoryHtml}
                 </span>
-                <span class="task-done-stamp" data-task-stamp="${task.id}">${stampText}</span>
+                <span class="task-done-stamp" data-task-stamp="${progressKey}">${stampText}</span>
               </div>
             </div>
           </label>
@@ -341,7 +343,7 @@ function refreshDynamicCounters() {
     const dayTasks = TASKS.filter(
       (t) => t.day === dayObj.day && taskAppliesToMember(t, state.selectedMember)
     );
-    const doneCount = dayTasks.filter((t) => isTaskDone(t.id)).length;
+    const doneCount = dayTasks.filter((t) => isTaskDone(getProgressKey(t, state.selectedMember))).length;
     const isComplete = dayTasks.length > 0 && doneCount === dayTasks.length;
 
     const pill = els.dayCarouselTrack.querySelector(`[data-day-pill="${dayObj.day}"]`);
@@ -448,7 +450,9 @@ async function syncInitialProgress() {
   state.progress = result.state;
   // Patch all rendered rows in-place without jarring rebuild
   for (const t of TASKS) {
-    syncTaskRowInPlace(t.id);
+    if (taskAppliesToMember(t, state.selectedMember)) {
+      syncTaskRowInPlace(getProgressKey(t, state.selectedMember));
+    }
   }
 }
 
@@ -560,7 +564,11 @@ function init() {
       if (row && row.task_id) {
         syncTaskRowInPlace(row.task_id);
       } else {
-        for (const t of TASKS) syncTaskRowInPlace(t.id);
+        for (const t of TASKS) {
+          if (taskAppliesToMember(t, state.selectedMember)) {
+            syncTaskRowInPlace(getProgressKey(t, state.selectedMember));
+          }
+        }
       }
     }
   });
