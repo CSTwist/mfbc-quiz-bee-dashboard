@@ -14,8 +14,8 @@ export const DAYS = [
   {
     day: 3,
     dateLabel: "Thu, Dec 24",
-    title: "Secondary Review & KJV Spelling",
-    subtitle: "Read your extra assigned chapters and practice tricky KJV spellings on your own (3–4 hrs)"
+    title: "Secondary Review & KJV Spellings",
+    subtitle: "Read your extra assigned chapters and review tricky KJV spellings on your own (3–4 hrs)"
   },
   {
     day: 4,
@@ -181,11 +181,11 @@ export const TASKS = [
     id: "d3-t9",
     day: 3,
     perMember: true,
-    timeBlock: "Practice",
-    title: "Practice KJV spelling on your own",
-    detail: "Write tricky KJV names and places from your chapters by hand until spelling is 100%.",
+    timeBlock: "Review",
+    title: "Review KJV spellings",
+    detail: "Review tricky KJV names and places from your chapters until spelling is 100%.",
     owners: ["All"],
-    category: "Practice"
+    category: "Review"
   },
 
   // DAY 4 — Fri, Dec 25
