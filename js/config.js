@@ -1,5 +1,5 @@
 export const EVENT_CONFIG = {
-  title: "MFBC Forda Win!",
+  title: "MFBC YP — Bible Quiz Bee Dashboard",
   fullTitle: "77th VFFBC-AFC Keswick Conference — Ultimate Bible Quiz Bee",
   theme: "LIMITLESS (Colossians 1:17–18)",
   dates: "December 26–29, 2026",

@@ -142,29 +142,44 @@ label {
 
 .site-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.32rem, 2.7vw, 1.95rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: 0.015em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
   min-width: 0;
 }
 
 .site-title-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
   background: none;
   border: none;
   padding: 0;
   color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-shadow: inherit;
   cursor: pointer;
   text-align: left;
   border-radius: 4px;
 }
 
-.site-title-btn:hover {
+.site-org {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  line-height: 1.1;
+  color: var(--gold-bright);
+  text-shadow: none;
+}
+
+.site-title-text {
+  font-family: var(--font-serif);
+  font-size: clamp(1.16rem, 2.5vw, 1.82rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.012em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.site-title-btn:hover .site-title-text {
   color: #fff6e5;
 }
 
