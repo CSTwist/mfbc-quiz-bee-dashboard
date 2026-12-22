@@ -326,6 +326,78 @@
     </main>
   </div>
 
+  <!-- LOWER-RIGHT FLOATING TEAM GROUPCHAT -->
+  <div class="chat-widget" id="chat-widget" hidden>
+    <div class="chat-backdrop" id="chat-backdrop" hidden></div>
+
+    <section class="chat-panel" id="chat-panel" role="dialog" aria-label="Team groupchat" hidden>
+      <header class="chat-panel-head">
+        <div class="chat-head-title-wrap">
+          <h2 class="chat-panel-title">Team Chat</h2>
+          <span class="chat-online-meta" id="chat-online-meta">1 online</span>
+        </div>
+        <div class="chat-head-actions">
+          <button
+            type="button"
+            id="chat-mute-btn"
+            class="chat-icon-btn"
+            aria-pressed="false"
+            aria-label="Mute chat chime"
+            title="Sound on (click to mute)"
+          >
+            <svg class="chat-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="chat-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button type="button" id="chat-close-btn" class="chat-icon-btn" aria-label="Close team chat" title="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-messages" id="chat-messages" role="log" aria-live="polite">
+        <p class="chat-empty">No messages yet. Say hello to the team!</p>
+      </div>
+
+      <form class="chat-form" id="chat-form">
+        <textarea
+          id="chat-input"
+          class="chat-input"
+          rows="1"
+          maxlength="500"
+          placeholder="Message the team…"
+          aria-label="Message the team"
+        ></textarea>
+        <button type="submit" id="chat-send-btn" class="btn btn-primary btn-sm chat-send-btn" disabled>Send</button>
+      </form>
+    </section>
+
+    <button
+      type="button"
+      id="chat-launcher"
+      class="chat-launcher"
+      aria-expanded="false"
+      aria-controls="chat-panel"
+      aria-label="Open team chat"
+    >
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>Chat</span>
+      <span class="chat-unread-badge" id="chat-unread-badge" hidden>0</span>
+    </button>
+  </div>
+
   <!-- SESSION IDENTITY BOOKPLATE MODAL -->
   <div class="identity-modal-backdrop" id="identity-modal" role="dialog" aria-modal="true" aria-labelledby="identity-modal-title" hidden>
     <div class="identity-modal-card">

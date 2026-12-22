@@ -244,3 +244,75 @@ export function subscribeToPresence({ memberName, onSync }) {
     }
   };
 }
+
+/**
+ * Fetches the latest team groupchat messages in chronological order.
+ */
+export async function fetchRecentMessages(limit = 100) {
+  try {
+    const { data, error } = await supabase
+      .from("team_messages")
+      .select("id,sender,body,created_at")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      return { ok: false, messages: [], error: error.message };
+    }
+    return { ok: true, messages: (data || []).reverse() };
+  } catch (err) {
+    return { ok: false, messages: [], error: err.message || "Network error" };
+  }
+}
+
+/**
+ * Posts a new plain-text message to public.team_messages.
+ */
+export async function sendTeamMessage(sender, rawBody) {
+  const body = String(rawBody || "").trim();
+  if (!body) return { ok: false, error: "Message cannot be empty." };
+  if (body.length > 500) return { ok: false, error: "Message is limited to 500 characters." };
+
+  try {
+    const { data, error } = await supabase
+      .from("team_messages")
+      .insert({ sender, body })
+      .select("id,sender,body,created_at")
+      .single();
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true, message: data };
+  } catch (err) {
+    return { ok: false, error: err.message || "Network error" };
+  }
+}
+
+/**
+ * Subscribes to live INSERT events on public.team_messages via Supabase Realtime.
+ */
+export function subscribeToMessages({ onMessage }) {
+  const channel = supabase
+    .channel("team-messages-realtime")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "team_messages"
+      },
+      (payload) => {
+        const row = payload && payload.new;
+        if (row && row.id && typeof onMessage === "function") {
+          onMessage(row);
+        }
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}

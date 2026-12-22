@@ -6,12 +6,28 @@ import {
   fetchRemoteProgress,
   updateTaskProgress,
   subscribeToProgress,
-  subscribeToPresence
+  subscribeToPresence,
+  fetchRecentMessages,
+  sendTeamMessage,
+  subscribeToMessages
 } from "./sync.js";
 import { renderMarkdown, renderInlineMarkdown } from "./markdown.js";
 
 const FONT_SIZE_KEY = "keswick26_guide_font_px";
 const SESSION_MEMBER_KEY = "keswick26_session_member";
+const CHAT_MUTE_KEY = "keswick26_chat_muted";
+
+function getChatLastReadKey(memberName) {
+  return `keswick26_chat_last_read_${String(memberName || "").toLowerCase()}`;
+}
+
+function getSavedChatMuted() {
+  try {
+    return localStorage.getItem(CHAT_MUTE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 function getSavedSessionMember() {
   try {
@@ -51,10 +67,17 @@ const state = {
   scriptureData: null,
   scriptureSessions: new Map(),
   quizSessions: new Map(),
+  chatOpen: false,
+  chatMuted: getSavedChatMuted(),
+  chatMessages: [],
+  chatMessageIds: new Set(),
+  chatUnread: 0,
+  chatSending: false,
   progress: loadLocalProgress()
 };
 
 let presenceClient = null;
+let chatAudioCtx = null;
 
 // DOM Elements
 const els = {
@@ -75,6 +98,19 @@ const els = {
   identitySelect: document.getElementById("identity-select"),
   identityCancelBtn: document.getElementById("identity-cancel-btn"),
   identitySubmitBtn: document.getElementById("identity-submit-btn"),
+
+  chatWidget: document.getElementById("chat-widget"),
+  chatBackdrop: document.getElementById("chat-backdrop"),
+  chatPanel: document.getElementById("chat-panel"),
+  chatOnlineMeta: document.getElementById("chat-online-meta"),
+  chatMuteBtn: document.getElementById("chat-mute-btn"),
+  chatCloseBtn: document.getElementById("chat-close-btn"),
+  chatMessages: document.getElementById("chat-messages"),
+  chatForm: document.getElementById("chat-form"),
+  chatInput: document.getElementById("chat-input"),
+  chatSendBtn: document.getElementById("chat-send-btn"),
+  chatLauncher: document.getElementById("chat-launcher"),
+  chatUnreadBadge: document.getElementById("chat-unread-badge"),
 
   workspaceToolbar: document.getElementById("workspace-toolbar"),
   viewTabs: document.querySelectorAll(".view-tab"),
@@ -251,6 +287,9 @@ function renderPresence() {
   }).join("");
 
   els.presenceCount.textContent = String(orderedOnline.length);
+  if (els.chatOnlineMeta) {
+    els.chatOnlineMeta.textContent = `${orderedOnline.length} online`;
+  }
   els.presenceList.innerHTML = orderedOnline.map((m) => {
     const isMe = m.name === state.sessionMember;
     return `
@@ -290,6 +329,237 @@ function startOrUpdatePresence(memberName) {
       }
     });
   }
+
+  els.chatWidget.hidden = false;
+  recomputeChatUnread();
+  renderChatMessages({ stickToBottom: false });
+}
+
+/* =========================================================
+   TEAM GROUPCHAT (SUPABASE REALTIME + GENTLE AUDIO CHIME)
+   ========================================================= */
+
+function escapeChatHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatChatTime(iso) {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    const now = new Date();
+    const sameDay =
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate();
+    if (sameDay) {
+      return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    }
+    return d.toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    });
+  } catch {
+    return "";
+  }
+}
+
+function playChatChime() {
+  if (state.chatMuted) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!chatAudioCtx) chatAudioCtx = new AudioCtx();
+    if (chatAudioCtx.state === "suspended") {
+      chatAudioCtx.resume().catch(() => {});
+    }
+
+    const now = chatAudioCtx.currentTime;
+    const notes = [659.25, 830.61]; // Warm E5 -> G#5 soft bell interval
+    notes.forEach((freq, idx) => {
+      const osc = chatAudioCtx.createOscillator();
+      const gain = chatAudioCtx.createGain();
+      const start = now + idx * 0.095;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.055, start + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
+      osc.connect(gain);
+      gain.connect(chatAudioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.36);
+    });
+  } catch {
+    // Ignore autoplay or unsupported Web Audio environments gracefully
+  }
+}
+
+function updateChatMuteUi() {
+  els.chatMuteBtn.setAttribute("aria-pressed", String(state.chatMuted));
+  els.chatMuteBtn.setAttribute("aria-label", state.chatMuted ? "Unmute chat chime" : "Mute chat chime");
+  els.chatMuteBtn.title = state.chatMuted ? "Muted (click for sound)" : "Sound on (click to mute)";
+}
+
+function updateChatUnreadUi() {
+  const count = state.chatUnread;
+  els.chatUnreadBadge.hidden = count <= 0;
+  els.chatUnreadBadge.textContent = count > 99 ? "99+" : String(count);
+  els.chatLauncher.setAttribute(
+    "aria-label",
+    count > 0 ? `Open team chat (${count} unread)` : "Open team chat"
+  );
+}
+
+function markChatAsRead() {
+  if (!state.sessionMember) return;
+  const newest = state.chatMessages[state.chatMessages.length - 1];
+  const stamp = newest && newest.created_at ? newest.created_at : new Date().toISOString();
+  try {
+    localStorage.setItem(getChatLastReadKey(state.sessionMember), stamp);
+  } catch {}
+  state.chatUnread = 0;
+  updateChatUnreadUi();
+}
+
+function recomputeChatUnread() {
+  if (!state.sessionMember || state.chatOpen) {
+    state.chatUnread = 0;
+    updateChatUnreadUi();
+    return;
+  }
+  let lastRead = null;
+  try {
+    lastRead = localStorage.getItem(getChatLastReadKey(state.sessionMember));
+  } catch {}
+  const count = state.chatMessages.filter((m) => {
+    if (m.sender === state.sessionMember) return false;
+    return !lastRead || (m.created_at && m.created_at > lastRead);
+  }).length;
+  state.chatUnread = count;
+  updateChatUnreadUi();
+}
+
+function renderChatMessages({ stickToBottom = true } = {}) {
+  if (state.chatMessages.length === 0) {
+    els.chatMessages.innerHTML = `<p class="chat-empty">No messages yet. Say hello to the team!</p>`;
+    return;
+  }
+
+  const wasNearBottom =
+    els.chatMessages.scrollHeight - els.chatMessages.scrollTop - els.chatMessages.clientHeight < 64;
+
+  els.chatMessages.innerHTML = state.chatMessages.map((m) => {
+    const isOwn = state.sessionMember && m.sender === state.sessionMember;
+    const member = getMemberObj(m.sender);
+    const bodyHtml = escapeChatHtml(m.body).replace(/\n/g, "<br>");
+    return `
+      <div class="chat-msg${isOwn ? " is-own" : ""}" data-msg-id="${m.id}">
+        ${isOwn ? "" : `<span class="chat-msg-avatar" style="--badge-bg: ${member.badgeColor}" aria-hidden="true">${member.monogram}</span>`}
+        <div class="chat-msg-col">
+          <div class="chat-msg-meta">
+            <span class="chat-msg-sender">${isOwn ? "You" : escapeChatHtml(m.sender)}</span>
+            <span class="chat-msg-time">${formatChatTime(m.created_at)}</span>
+          </div>
+          <div class="chat-msg-bubble">${bodyHtml}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  if (stickToBottom || wasNearBottom) {
+    els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+  }
+}
+
+function setChatOpen(open) {
+  state.chatOpen = Boolean(open);
+  els.chatPanel.hidden = !state.chatOpen;
+  els.chatBackdrop.hidden = !state.chatOpen;
+  els.chatLauncher.setAttribute("aria-expanded", String(state.chatOpen));
+  document.body.classList.toggle("chat-sheet-open", state.chatOpen);
+
+  if (state.chatOpen) {
+    closePresencePopover();
+    markChatAsRead();
+    renderChatMessages({ stickToBottom: true });
+    requestAnimationFrame(() => els.chatInput.focus());
+  }
+}
+
+function appendIncomingMessage(msg, { isLive = false } = {}) {
+  if (!msg || state.chatMessageIds.has(msg.id)) return;
+  state.chatMessageIds.add(msg.id);
+  state.chatMessages.push(msg);
+  if (state.chatMessages.length > 150) {
+    const dropped = state.chatMessages.shift();
+    if (dropped) state.chatMessageIds.delete(dropped.id);
+  }
+
+  const isFromTeammate = state.sessionMember && msg.sender !== state.sessionMember;
+  if (state.chatOpen) {
+    renderChatMessages({ stickToBottom: true });
+    markChatAsRead();
+  } else {
+    renderChatMessages({ stickToBottom: false });
+    if (isFromTeammate) {
+      state.chatUnread += 1;
+      updateChatUnreadUi();
+    }
+  }
+
+  if (isLive && isFromTeammate) {
+    playChatChime();
+  }
+}
+
+async function syncInitialMessages() {
+  const result = await fetchRecentMessages(100);
+  if (!result.ok) return;
+  state.chatMessages = [];
+  state.chatMessageIds.clear();
+  for (const m of result.messages) {
+    state.chatMessageIds.add(m.id);
+    state.chatMessages.push(m);
+  }
+  recomputeChatUnread();
+  renderChatMessages({ stickToBottom: state.chatOpen });
+}
+
+function autoSizeChatInput() {
+  els.chatInput.style.height = "auto";
+  els.chatInput.style.height = `${Math.min(els.chatInput.scrollHeight, 96)}px`;
+  els.chatSendBtn.disabled = state.chatSending || !els.chatInput.value.trim();
+}
+
+async function handleChatSubmit() {
+  if (!state.sessionMember || state.chatSending) return;
+  const text = els.chatInput.value.trim();
+  if (!text) return;
+
+  state.chatSending = true;
+  els.chatSendBtn.disabled = true;
+  const result = await sendTeamMessage(state.sessionMember, text);
+  state.chatSending = false;
+
+  if (!result.ok) {
+    showToast(`Could not send message (${result.error})`, "error");
+    autoSizeChatInput();
+    return;
+  }
+
+  els.chatInput.value = "";
+  autoSizeChatInput();
+  if (result.message) {
+    appendIncomingMessage(result.message, { isLive: false });
+  }
+  els.chatInput.focus();
 }
 
 /* =========================================================
@@ -1185,6 +1455,41 @@ function bindEvents() {
     }
   });
 
+  // Floating team groupchat interactions
+  els.chatLauncher.addEventListener("click", () => {
+    setChatOpen(!state.chatOpen);
+  });
+
+  els.chatCloseBtn.addEventListener("click", () => {
+    setChatOpen(false);
+  });
+
+  els.chatBackdrop.addEventListener("click", () => {
+    setChatOpen(false);
+  });
+
+  els.chatMuteBtn.addEventListener("click", () => {
+    state.chatMuted = !state.chatMuted;
+    try {
+      localStorage.setItem(CHAT_MUTE_KEY, String(state.chatMuted));
+    } catch {}
+    updateChatMuteUi();
+  });
+
+  els.chatInput.addEventListener("input", () => autoSizeChatInput());
+
+  els.chatInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleChatSubmit();
+    }
+  });
+
+  els.chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleChatSubmit();
+  });
+
   // Homepage assigned reading rows open that member
   els.homeRosterList.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-select-member]");
@@ -1357,6 +1662,10 @@ function bindEvents() {
         closePresencePopover();
         return;
       }
+      if (state.chatOpen) {
+        setChatOpen(false);
+        return;
+      }
       if (!els.identityModal.hidden && state.sessionMember) {
         closeIdentityModal();
         return;
@@ -1382,10 +1691,12 @@ function bindEvents() {
 function init() {
   populateIdentityOptions();
   applyGuideFontSize(state.guideFontSize);
+  updateChatMuteUi();
   bindEvents();
   renderAll();
   switchView("home");
   syncInitialProgress();
+  syncInitialMessages();
 
   if (state.sessionMember) {
     startOrUpdatePresence(state.sessionMember);
@@ -1409,14 +1720,23 @@ function init() {
     }
   });
 
-  window.addEventListener("online", () => syncInitialProgress());
+  const unsubscribeMessages = subscribeToMessages({
+    onMessage: (row) => appendIncomingMessage(row, { isLive: true })
+  });
+
+  window.addEventListener("online", () => {
+    syncInitialProgress();
+    syncInitialMessages();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       syncInitialProgress();
+      syncInitialMessages();
     }
   });
   window.addEventListener("beforeunload", () => {
     unsubscribe();
+    unsubscribeMessages();
     if (presenceClient) presenceClient.unsubscribe();
   });
 }
