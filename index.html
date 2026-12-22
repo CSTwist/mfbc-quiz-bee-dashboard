@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261223-001502">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -48,6 +48,11 @@
   </header>
 
   <div class="status-banner" id="toast-banner" role="status" aria-live="polite" hidden></div>
+
+  <div class="update-banner" id="update-banner" role="status" aria-live="polite" hidden>
+    <span id="update-banner-text">A newer version of the dashboard is live.</span>
+    <button type="button" id="update-reload-btn" class="btn btn-primary btn-sm update-reload-btn">Refresh now</button>
+  </div>
 
   <!-- FULL-BLEED 2-COLUMN LAYOUT (SIDEBAR HUGS LEFT EDGE) -->
   <div class="dashboard-layout">
@@ -460,6 +465,63 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js"></script>
+  <script>
+    (function () {
+      window.__DASHBOARD_BOOTED__ = false;
+      var RECOVER_KEY = "keswick26_boot_recover_at";
+
+      function showManualRecoveryBanner() {
+        var bar = document.getElementById("update-banner");
+        var txt = document.getElementById("update-banner-text");
+        var btn = document.getElementById("update-reload-btn");
+        if (!bar || !txt || !btn) return;
+        txt.textContent = "A cached copy prevented startup. Reload to fetch the latest version.";
+        btn.textContent = "Reload now";
+        btn.onclick = function () {
+          var url = new URL(window.location.href);
+          url.searchParams.set("recover", String(Date.now()));
+          window.location.replace(url.toString());
+        };
+        bar.hidden = false;
+      }
+
+      window.__triggerDashboardRecovery = function () {
+        if (window.__DASHBOARD_BOOTED__) return;
+        try {
+          var last = Number(sessionStorage.getItem(RECOVER_KEY) || 0);
+          var now = Date.now();
+          if (!last || now - last > 60000) {
+            sessionStorage.setItem(RECOVER_KEY, String(now));
+            var url = new URL(window.location.href);
+            url.searchParams.set("recover", String(now));
+            window.location.replace(url.toString());
+            return;
+          }
+        } catch (e) {}
+        showManualRecoveryBanner();
+      };
+
+      window.addEventListener("error", function (ev) {
+        if (window.__DASHBOARD_BOOTED__) return;
+        var src = (ev && ev.target && ev.target.src) || (ev && ev.filename) || "";
+        if (!src || src.indexOf("/js/") !== -1 || src.indexOf("app.js") !== -1) {
+          window.__triggerDashboardRecovery();
+        }
+      }, true);
+
+      window.addEventListener("unhandledrejection", function () {
+        if (!window.__DASHBOARD_BOOTED__) {
+          window.__triggerDashboardRecovery();
+        }
+      });
+
+      setTimeout(function () {
+        if (!window.__DASHBOARD_BOOTED__) {
+          window.__triggerDashboardRecovery();
+        }
+      }, 6500);
+    })();
+  </script>
+  <script type="module" src="js/app.js?v=20261223-001502"></script>
 </body>
 </html>

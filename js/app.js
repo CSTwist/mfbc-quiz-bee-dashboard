@@ -1,6 +1,6 @@
-import { TEAM_MEMBERS } from "./config.js";
-import { DAYS, TASKS } from "./tasks-data.js";
-import { QUIZZES } from "./quiz-data.js";
+import { APP_VERSION, TEAM_MEMBERS, PROGRESS_STORAGE_KEY } from "./config.js?v=20261223-001502";
+import { DAYS, TASKS } from "./tasks-data.js?v=20261223-001502";
+import { QUIZZES } from "./quiz-data.js?v=20261223-001502";
 import {
   loadLocalProgress,
   fetchRemoteProgress,
@@ -12,12 +12,63 @@ import {
   setMessagePinned,
   toggleMessageReaction,
   subscribeToMessages
-} from "./sync.js";
-import { renderMarkdown, renderInlineMarkdown } from "./markdown.js";
+} from "./sync.js?v=20261223-001502";
+import { renderMarkdown, renderInlineMarkdown } from "./markdown.js?v=20261223-001502";
 
+const APP_VERSION_STORAGE_KEY = "keswick26_app_version";
+const AUTO_RELOAD_TARGET_KEY = "keswick26_auto_reload_target";
+const AUTO_RELOAD_AT_KEY = "keswick26_auto_reload_at";
 const FONT_SIZE_KEY = "keswick26_guide_font_px";
 const SESSION_MEMBER_KEY = "keswick26_session_member";
 const CHAT_MUTE_KEY = "keswick26_chat_muted";
+
+/**
+ * Safely validates client storage across version upgrades so stale or
+ * malformed cached data can never break a teammate's browser.
+ */
+function sanitizeClientStorage() {
+  try {
+    const rawProgress = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (rawProgress) {
+      const parsed = JSON.parse(rawProgress);
+      if (!parsed || typeof parsed !== "object" || !parsed.tasks || typeof parsed.tasks !== "object") {
+        localStorage.removeItem(PROGRESS_STORAGE_KEY);
+      }
+    }
+  } catch {
+    try { localStorage.removeItem(PROGRESS_STORAGE_KEY); } catch {}
+  }
+
+  try {
+    const fontRaw = localStorage.getItem(FONT_SIZE_KEY);
+    if (fontRaw !== null) {
+      const n = Number(fontRaw);
+      if (!Number.isFinite(n) || n < 14 || n > 24) {
+        localStorage.removeItem(FONT_SIZE_KEY);
+      }
+    }
+  } catch {}
+
+  try {
+    const mutedRaw = localStorage.getItem(CHAT_MUTE_KEY);
+    if (mutedRaw !== null && mutedRaw !== "true" && mutedRaw !== "false") {
+      localStorage.removeItem(CHAT_MUTE_KEY);
+    }
+  } catch {}
+
+  try {
+    const savedSession = sessionStorage.getItem(SESSION_MEMBER_KEY);
+    if (savedSession && !TEAM_MEMBERS.some((m) => m.name === savedSession)) {
+      sessionStorage.removeItem(SESSION_MEMBER_KEY);
+    }
+  } catch {}
+
+  try {
+    localStorage.setItem(APP_VERSION_STORAGE_KEY, APP_VERSION);
+  } catch {}
+}
+
+sanitizeClientStorage();
 
 const CHAT_REACTIONS = ["👍", "❤️", "🔥", "😂", "🙏", "📖"];
 const CHAT_EMOJI_CATEGORIES = [
@@ -123,6 +174,7 @@ const state = {
   chatReactPickerMsgId: null,
   chatUnread: 0,
   chatSending: false,
+  pendingUpdateVersion: null,
   progress: loadLocalProgress()
 };
 
@@ -133,6 +185,9 @@ let chatAudioCtx = null;
 const els = {
   homeBrandBtn: document.getElementById("home-brand-btn"),
   toastBanner: document.getElementById("toast-banner"),
+  updateBanner: document.getElementById("update-banner"),
+  updateBannerText: document.getElementById("update-banner-text"),
+  updateReloadBtn: document.getElementById("update-reload-btn"),
   workspaceInner: document.querySelector(".workspace-inner"),
 
   presenceBar: document.getElementById("presence-bar"),
@@ -906,10 +961,108 @@ async function syncInitialMessages() {
   renderChatMessages({ stickToBottom: state.chatOpen });
 }
 
+/* =========================================================
+   LIVE VERSION CHECKER & SMART AUTO-RELOAD
+   ========================================================= */
+
+function cleanReloadQueryParams() {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("v") || url.searchParams.has("recover")) {
+      url.searchParams.delete("v");
+      url.searchParams.delete("recover");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  } catch {}
+}
+
+function isUserBusyForReload() {
+  if (els.chatInput && els.chatInput.value.trim().length > 0) {
+    return true;
+  }
+  if (state.activeView === "quiz" && state.selectedMember) {
+    const session = state.quizSessions.get(state.selectedMember);
+    if (session && !session.finished && Object.keys(session.answers).length > 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function showUpdateBanner(message) {
+  if (!els.updateBanner || !els.updateBannerText) return;
+  els.updateBannerText.textContent = message;
+  els.updateBanner.hidden = false;
+}
+
+function performCacheBustedReload(targetVersion) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("v", String(targetVersion || Date.now()));
+  url.searchParams.delete("recover");
+  window.location.replace(url.toString());
+}
+
+function canAutoReloadForVersion(targetVersion) {
+  try {
+    const lastTarget = sessionStorage.getItem(AUTO_RELOAD_TARGET_KEY);
+    const lastAt = Number(sessionStorage.getItem(AUTO_RELOAD_AT_KEY) || 0);
+    if (lastTarget === targetVersion && Date.now() - lastAt < 30000) {
+      return false;
+    }
+    sessionStorage.setItem(AUTO_RELOAD_TARGET_KEY, String(targetVersion));
+    sessionStorage.setItem(AUTO_RELOAD_AT_KEY, String(Date.now()));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function maybeApplyDeferredUpdate() {
+  if (!state.pendingUpdateVersion || isUserBusyForReload()) return;
+  const target = state.pendingUpdateVersion;
+  if (canAutoReloadForVersion(target)) {
+    state.pendingUpdateVersion = null;
+    showToast("Updating dashboard to the latest version…", "info");
+    setTimeout(() => performCacheBustedReload(target), 280);
+  } else {
+    showUpdateBanner("A newer version of the dashboard is live.");
+  }
+}
+
+async function checkForDashboardUpdate() {
+  if (window.location.protocol === "file:") return;
+  try {
+    const res = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const remoteVersion = data && typeof data.version === "string" ? data.version.trim() : "";
+    if (!remoteVersion || remoteVersion === APP_VERSION) return;
+
+    state.pendingUpdateVersion = remoteVersion;
+    if (isUserBusyForReload()) {
+      showUpdateBanner("New dashboard update ready — will refresh when you finish, or refresh now.");
+      return;
+    }
+
+    if (canAutoReloadForVersion(remoteVersion)) {
+      state.pendingUpdateVersion = null;
+      showToast("Updating dashboard to the latest version…", "info");
+      setTimeout(() => performCacheBustedReload(remoteVersion), 320);
+    } else {
+      showUpdateBanner("A newer version of the dashboard is live.");
+    }
+  } catch {
+    // Offline or transient network issue; retry on next focus/interval
+  }
+}
+
 function autoSizeChatInput() {
   els.chatInput.style.height = "auto";
   els.chatInput.style.height = `${Math.min(els.chatInput.scrollHeight, 96)}px`;
   els.chatSendBtn.disabled = state.chatSending || !els.chatInput.value.trim();
+  if (!els.chatInput.value.trim()) {
+    maybeApplyDeferredUpdate();
+  }
 }
 
 async function handleChatSubmit() {
@@ -1268,7 +1421,7 @@ function buildGuideToc() {
 async function loadSelectedGuide() {
   const member = getMemberObj(state.selectedMember);
   els.guideTitleHeading.textContent = `${member.name}'s KJV Study Guide — ${member.focusLabel}`;
-  els.downloadPdfBtn.href = member.pdfPath;
+  els.downloadPdfBtn.href = `${member.pdfPath}?v=${encodeURIComponent(APP_VERSION)}`;
   els.downloadPdfBtn.setAttribute("download", member.pdfPath.split("/").pop());
 
   if (state.guideCache.has(member.name)) {
@@ -1280,7 +1433,9 @@ async function loadSelectedGuide() {
   els.guideToc.innerHTML = "";
   els.guideArticle.innerHTML = `<p class="muted-text">Loading ${member.name}'s KJV study guide…</p>`;
   try {
-    const res = await fetch(member.guidePath);
+    const res = await fetch(`${member.guidePath}?v=${encodeURIComponent(APP_VERSION)}`, {
+      cache: "no-cache"
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const md = await res.text();
     const html = renderMarkdown(md);
@@ -1332,7 +1487,9 @@ async function ensureScriptureLoaded() {
   if (state.scriptureData) return state.scriptureData;
   els.scriptureReader.innerHTML = `<p class="muted-text">Loading KJV &amp; BSB Scripture text…</p>`;
   try {
-    const res = await fetch("data/scripture.json");
+    const res = await fetch(`data/scripture.json?v=${encodeURIComponent(APP_VERSION)}`, {
+      cache: "no-cache"
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.scriptureData = await res.json();
     return state.scriptureData;
@@ -1689,6 +1846,7 @@ async function handleQuizNext() {
       showToast(`Day 4 Quiz marked complete for ${memberName}!`, "success");
     }
   }
+  maybeApplyDeferredUpdate();
 }
 
 /* =========================================================
@@ -1748,6 +1906,7 @@ function switchView(viewName) {
   } else if (viewName === "quiz") {
     renderQuiz();
   }
+  maybeApplyDeferredUpdate();
 }
 
 function selectMember(memberName) {
@@ -1789,6 +1948,12 @@ function bindEvents() {
   // Brand title & sidebar Home button return to Homepage
   els.homeBrandBtn.addEventListener("click", () => goHome());
   els.sidebarHomeBtn.addEventListener("click", () => goHome());
+
+  if (els.updateReloadBtn) {
+    els.updateReloadBtn.addEventListener("click", () => {
+      performCacheBustedReload(state.pendingUpdateVersion || Date.now());
+    });
+  }
 
   // Session identity modal
   els.identitySelect.addEventListener("change", () => {
@@ -2177,6 +2342,8 @@ function init() {
   bindEvents();
   renderAll();
   switchView("home");
+  window.__DASHBOARD_BOOTED__ = true;
+  cleanReloadQueryParams();
   syncInitialProgress();
   syncInitialMessages();
 
@@ -2215,17 +2382,28 @@ function init() {
     }
   });
 
+  // Check for newer deployed version shortly after startup, on tab focus, and every 2 minutes
+  setTimeout(() => checkForDashboardUpdate(), 1500);
+  const versionInterval = setInterval(() => {
+    if (document.visibilityState === "visible") {
+      checkForDashboardUpdate();
+    }
+  }, 120000);
+
   window.addEventListener("online", () => {
     syncInitialProgress();
     syncInitialMessages();
+    checkForDashboardUpdate();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       syncInitialProgress();
       syncInitialMessages();
+      checkForDashboardUpdate();
     }
   });
   window.addEventListener("beforeunload", () => {
+    clearInterval(versionInterval);
     unsubscribe();
     unsubscribeMessages();
     if (presenceClient) presenceClient.unsubscribe();

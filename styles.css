@@ -584,6 +584,31 @@ body.modal-open {
   background: var(--success);
 }
 
+.update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem 0.8rem;
+  padding: 0.5rem 1rem;
+  background: var(--gold-soft);
+  color: var(--text-strong);
+  border-bottom: 1px solid var(--gold-border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.update-banner[hidden] {
+  display: none;
+}
+
+.update-reload-btn {
+  min-height: 30px;
+  padding: 0.2rem 0.68rem;
+  font-size: 0.78rem;
+}
+
 /* =========================================================
    FULL-BLEED 2-COLUMN LAYOUT (SIDEBAR HUGS LEFT EDGE)
    ========================================================= */
@@ -3667,6 +3692,7 @@ body.modal-open {
   .presence-bar,
   .identity-modal-backdrop,
   .chat-widget,
+  .update-banner,
   .status-banner,
   .back-to-top-btn {
     display: none !important;

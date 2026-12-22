@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
-import { SUPABASE_CONFIG, PROGRESS_STORAGE_KEY } from "./config.js";
+import { SUPABASE_CONFIG, PROGRESS_STORAGE_KEY } from "./config.js?v=20261223-001502";
 
 const supabase = createClient(
   SUPABASE_CONFIG.url,

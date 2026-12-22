@@ -1,3 +1,5 @@
+export const APP_VERSION = "20261223-001502";
+
 export const EVENT_CONFIG = {
   title: "MFBC YP — Bible Quiz Bee Dashboard",
   fullTitle: "77th VFFBC-AFC Keswick Conference — Ultimate Bible Quiz Bee",
