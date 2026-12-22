@@ -5,11 +5,22 @@ import {
   loadLocalProgress,
   fetchRemoteProgress,
   updateTaskProgress,
-  subscribeToProgress
+  subscribeToProgress,
+  subscribeToPresence
 } from "./sync.js";
 import { renderMarkdown, renderInlineMarkdown } from "./markdown.js";
 
 const FONT_SIZE_KEY = "keswick26_guide_font_px";
+const SESSION_MEMBER_KEY = "keswick26_session_member";
+
+function getSavedSessionMember() {
+  try {
+    const saved = sessionStorage.getItem(SESSION_MEMBER_KEY);
+    return TEAM_MEMBERS.some((m) => m.name === saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
 function detectInitialBlitzDay() {
   const now = new Date();
@@ -31,6 +42,8 @@ function getSavedFontSize() {
 const state = {
   activeView: "home",
   selectedMember: null,
+  sessionMember: getSavedSessionMember(),
+  onlineMembers: [],
   selectedDay: detectInitialBlitzDay(),
   hideCompleted: false,
   guideFontSize: getSavedFontSize(),
@@ -41,11 +54,27 @@ const state = {
   progress: loadLocalProgress()
 };
 
+let presenceClient = null;
+
 // DOM Elements
 const els = {
   homeBrandBtn: document.getElementById("home-brand-btn"),
   toastBanner: document.getElementById("toast-banner"),
   workspaceInner: document.querySelector(".workspace-inner"),
+
+  presenceBar: document.getElementById("presence-bar"),
+  presenceTrigger: document.getElementById("presence-trigger"),
+  presenceStack: document.getElementById("presence-stack"),
+  presencePopover: document.getElementById("presence-popover"),
+  presenceCount: document.getElementById("presence-count"),
+  presenceList: document.getElementById("presence-list"),
+  switchPersonBtn: document.getElementById("switch-person-btn"),
+
+  identityModal: document.getElementById("identity-modal"),
+  identityForm: document.getElementById("identity-form"),
+  identitySelect: document.getElementById("identity-select"),
+  identityCancelBtn: document.getElementById("identity-cancel-btn"),
+  identitySubmitBtn: document.getElementById("identity-submit-btn"),
 
   workspaceToolbar: document.getElementById("workspace-toolbar"),
   viewTabs: document.querySelectorAll(".view-tab"),
@@ -142,6 +171,125 @@ function getProgressKey(task, memberName) {
 
 function isTaskDone(progressKey) {
   return Boolean(state.progress.tasks && state.progress.tasks[progressKey] && state.progress.tasks[progressKey].done);
+}
+
+function isViewingOwnChecklist() {
+  return Boolean(
+    state.sessionMember &&
+    state.selectedMember &&
+    state.sessionMember === state.selectedMember
+  );
+}
+
+/* =========================================================
+   SESSION IDENTITY GATE & REAL-TIME PRESENCE
+   ========================================================= */
+
+function populateIdentityOptions() {
+  const options = TEAM_MEMBERS.map(
+    (m) => `<option value="${m.name}">${m.name}</option>`
+  ).join("");
+  els.identitySelect.innerHTML = `<option value="" selected disabled>Choose your name…</option>${options}`;
+}
+
+function openIdentityModal({ allowCancel = false } = {}) {
+  closePresencePopover();
+  if (state.sessionMember) {
+    els.identitySelect.value = state.sessionMember;
+    els.identitySubmitBtn.disabled = false;
+  } else {
+    els.identitySelect.value = "";
+    els.identitySubmitBtn.disabled = true;
+  }
+  els.identityCancelBtn.hidden = !allowCancel;
+  els.identitySubmitBtn.textContent = allowCancel ? "Switch Person" : "Enter Dashboard";
+  els.identityModal.hidden = false;
+  document.body.classList.add("modal-open");
+  requestAnimationFrame(() => els.identitySelect.focus());
+}
+
+function closeIdentityModal() {
+  els.identityModal.hidden = true;
+  document.body.classList.remove("modal-open");
+}
+
+function setPresencePopoverOpen(open) {
+  els.presencePopover.hidden = !open;
+  els.presenceTrigger.setAttribute("aria-expanded", String(open));
+}
+
+function closePresencePopover() {
+  setPresencePopoverOpen(false);
+}
+
+function renderPresence() {
+  if (!state.sessionMember) {
+    els.presenceBar.hidden = true;
+    return;
+  }
+
+  const onlineSet = new Set(state.onlineMembers);
+  onlineSet.add(state.sessionMember);
+
+  const orderedOnline = TEAM_MEMBERS.filter((m) => onlineSet.has(m.name));
+  els.presenceBar.hidden = false;
+  els.presenceTrigger.setAttribute(
+    "aria-label",
+    `${orderedOnline.length} online: ${orderedOnline.map((m) => m.name).join(", ")}`
+  );
+
+  els.presenceStack.innerHTML = orderedOnline.map((m) => {
+    const isMe = m.name === state.sessionMember;
+    return `
+      <span
+        class="presence-avatar${isMe ? " is-self" : ""}"
+        style="--badge-bg: ${m.badgeColor}"
+        title="${m.name}${isMe ? " (You)" : ""} · Online"
+        aria-hidden="true"
+      >${m.monogram}</span>
+    `;
+  }).join("");
+
+  els.presenceCount.textContent = String(orderedOnline.length);
+  els.presenceList.innerHTML = orderedOnline.map((m) => {
+    const isMe = m.name === state.sessionMember;
+    return `
+      <li class="presence-list-item">
+        <span class="presence-list-left">
+          <span class="presence-avatar-sm" style="--badge-bg: ${m.badgeColor}" aria-hidden="true">${m.monogram}</span>
+          <span class="presence-list-name">${m.name}${isMe ? ' <span class="presence-you">(You)</span>' : ""}</span>
+        </span>
+        <span class="presence-status-pill">
+          <span class="presence-online-dot" aria-hidden="true"></span>
+          Online
+        </span>
+      </li>
+    `;
+  }).join("");
+}
+
+function startOrUpdatePresence(memberName) {
+  state.sessionMember = memberName;
+  try {
+    sessionStorage.setItem(SESSION_MEMBER_KEY, memberName);
+  } catch {}
+
+  if (!state.onlineMembers.includes(memberName)) {
+    state.onlineMembers = [...state.onlineMembers, memberName];
+  }
+  renderPresence();
+
+  if (presenceClient) {
+    presenceClient.updateMember(memberName);
+  } else {
+    presenceClient = subscribeToPresence({
+      memberName,
+      onSync: (members) => {
+        state.onlineMembers = members;
+        renderPresence();
+      }
+    });
+  }
 }
 
 /* =========================================================
@@ -247,6 +395,12 @@ function selectDay(dayNum) {
 }
 
 function renderDayCarousel() {
+  const isReadOnly = !isViewingOwnChecklist();
+  const disabledAttr = isReadOnly ? "disabled" : "";
+  const readonlyNoticeHtml = isReadOnly && state.sessionMember
+    ? `<div class="readonly-banner">Viewing ${state.selectedMember}'s checklist (read-only) — switch to ${state.sessionMember} to check off your own tasks.</div>`
+    : "";
+
   els.dayCarouselTrack.innerHTML = DAYS.map((dayObj) => {
     const dayTasks = TASKS.filter(
       (t) => t.day === dayObj.day && taskAppliesToMember(t, state.selectedMember)
@@ -260,6 +414,7 @@ function renderDayCarousel() {
       const entry = state.progress.tasks ? state.progress.tasks[progressKey] : null;
       const done = Boolean(entry && entry.done);
       const hiddenAttr = state.hideCompleted && done ? "hidden" : "";
+      const roClass = isReadOnly ? " is-readonly" : "";
 
       let scopeClass = "personal";
       let scopeText = "Solo";
@@ -275,7 +430,7 @@ function renderDayCarousel() {
 
       if (task.actionView) {
         return `
-          <li class="task-item ${done ? "done" : ""}" data-task-row="${progressKey}" ${hiddenAttr}>
+          <li class="task-item ${done ? "done" : ""}${roClass}" data-task-row="${progressKey}" ${hiddenAttr}>
             <div class="task-label task-label-action">
               <label class="checkbox-wrap" aria-label="Mark ${task.title} complete">
                 <input
@@ -283,6 +438,7 @@ function renderDayCarousel() {
                   class="task-checkbox"
                   data-task-id="${progressKey}"
                   ${done ? "checked" : ""}
+                  ${disabledAttr}
                 >
                 <span class="checkbox-box" aria-hidden="true">
                   <svg class="checkbox-svg" viewBox="0 0 24 24">
@@ -312,7 +468,7 @@ function renderDayCarousel() {
       }
 
       return `
-        <li class="task-item ${done ? "done" : ""}" data-task-row="${progressKey}" ${hiddenAttr}>
+        <li class="task-item ${done ? "done" : ""}${roClass}" data-task-row="${progressKey}" ${hiddenAttr}>
           <label class="task-label">
             <span class="checkbox-wrap">
               <input
@@ -320,6 +476,7 @@ function renderDayCarousel() {
                 class="task-checkbox"
                 data-task-id="${progressKey}"
                 ${done ? "checked" : ""}
+                ${disabledAttr}
               >
               <span class="checkbox-box" aria-hidden="true">
                 <svg class="checkbox-svg" viewBox="0 0 24 24">
@@ -363,6 +520,8 @@ function renderDayCarousel() {
               ${doneCount} / ${dayTasks.length} done
             </span>
           </div>
+
+          ${readonlyNoticeHtml}
 
           <ul class="task-list">${tasksHtml}</ul>
 
@@ -878,8 +1037,8 @@ async function handleQuizNext() {
   session.finished = true;
   renderQuiz();
 
-  // Auto-mark this member's Day 4 Quiz task done when they complete the full 15-question quiz
-  if (session.isFullRun) {
+  // Auto-mark this member's Day 4 Quiz task done ONLY when they complete their own full quiz
+  if (session.isFullRun && isViewingOwnChecklist()) {
     const day4TaskId = `d4-${memberName.toLowerCase()}`;
     if (!isTaskDone(day4TaskId)) {
       await handleTaskToggle(day4TaskId, true);
@@ -969,6 +1128,10 @@ async function syncInitialProgress() {
 }
 
 async function handleTaskToggle(taskId, checked) {
+  if (!isViewingOwnChecklist()) {
+    syncTaskRowInPlace(taskId);
+    return;
+  }
   const result = await updateTaskProgress(taskId, checked);
   state.progress = result.state;
   syncTaskRowInPlace(taskId);
@@ -982,6 +1145,45 @@ function bindEvents() {
   // Brand title & sidebar Home button return to Homepage
   els.homeBrandBtn.addEventListener("click", () => goHome());
   els.sidebarHomeBtn.addEventListener("click", () => goHome());
+
+  // Session identity modal
+  els.identitySelect.addEventListener("change", () => {
+    els.identitySubmitBtn.disabled = !els.identitySelect.value;
+  });
+
+  els.identityCancelBtn.addEventListener("click", () => {
+    if (state.sessionMember) closeIdentityModal();
+  });
+
+  els.identityForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const chosen = els.identitySelect.value;
+    if (!TEAM_MEMBERS.some((m) => m.name === chosen)) return;
+    const wasInitialGate = !state.sessionMember;
+    closeIdentityModal();
+    startOrUpdatePresence(chosen);
+    if (wasInitialGate) {
+      switchView("home");
+    } else if (state.selectedMember) {
+      renderDayCarousel();
+    }
+  });
+
+  // Presence popover interactions
+  els.presenceTrigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setPresencePopoverOpen(els.presencePopover.hidden);
+  });
+
+  els.switchPersonBtn.addEventListener("click", () => {
+    openIdentityModal({ allowCancel: true });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!els.presencePopover.hidden && !els.presenceBar.contains(e.target)) {
+      closePresencePopover();
+    }
+  });
 
   // Homepage assigned reading rows open that member
   els.homeRosterList.addEventListener("click", (e) => {
@@ -1150,6 +1352,18 @@ function bindEvents() {
 
   // Global keyboard shortcuts (when not typing in an input)
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!els.presencePopover.hidden) {
+        closePresencePopover();
+        return;
+      }
+      if (!els.identityModal.hidden && state.sessionMember) {
+        closeIdentityModal();
+        return;
+      }
+    }
+
+    if (!els.identityModal.hidden) return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
@@ -1166,11 +1380,18 @@ function bindEvents() {
 }
 
 function init() {
+  populateIdentityOptions();
   applyGuideFontSize(state.guideFontSize);
   bindEvents();
   renderAll();
   switchView("home");
   syncInitialProgress();
+
+  if (state.sessionMember) {
+    startOrUpdatePresence(state.sessionMember);
+  } else {
+    openIdentityModal({ allowCancel: false });
+  }
 
   const unsubscribe = subscribeToProgress({
     onUpdate: (updatedState, row) => {
@@ -1194,7 +1415,10 @@ function init() {
       syncInitialProgress();
     }
   });
-  window.addEventListener("beforeunload", () => unsubscribe());
+  window.addEventListener("beforeunload", () => {
+    unsubscribe();
+    if (presenceClient) presenceClient.unsubscribe();
+  });
 }
 
 init();

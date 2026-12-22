@@ -17,6 +17,31 @@
     <h1 class="site-title">
       <button type="button" id="home-brand-btn" class="site-title-btn">MFBC Forda Win!</button>
     </h1>
+
+    <div class="presence-bar" id="presence-bar" hidden>
+      <button
+        type="button"
+        id="presence-trigger"
+        class="presence-trigger"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls="presence-popover"
+        aria-label="Online team members"
+      >
+        <span class="presence-stack" id="presence-stack"></span>
+      </button>
+
+      <div class="presence-popover" id="presence-popover" role="dialog" aria-label="Online now" hidden>
+        <div class="presence-popover-head">
+          <span class="presence-popover-title">Online Now</span>
+          <span class="presence-popover-count" id="presence-count">0</span>
+        </div>
+        <ul class="presence-list" id="presence-list"></ul>
+        <div class="presence-popover-foot">
+          <button type="button" id="switch-person-btn" class="presence-switch-btn">Switch person</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <div class="status-banner" id="toast-banner" role="status" aria-live="polite" hidden></div>
@@ -299,6 +324,27 @@
         </button>
       </div>
     </main>
+  </div>
+
+  <!-- SESSION IDENTITY BOOKPLATE MODAL -->
+  <div class="identity-modal-backdrop" id="identity-modal" role="dialog" aria-modal="true" aria-labelledby="identity-modal-title" hidden>
+    <div class="identity-modal-card">
+      <span class="identity-kicker">MFBC Forda Win!</span>
+      <h2 id="identity-modal-title" class="identity-title">Who’s studying today?</h2>
+      <p class="identity-lead">
+        Choose your name for this session so teammates can see who is online and your checklist stays protected.
+      </p>
+      <form id="identity-form" class="identity-form">
+        <label for="identity-select" class="identity-label">Team member</label>
+        <select id="identity-select" class="identity-select" required>
+          <option value="" selected disabled>Choose your name…</option>
+        </select>
+        <div class="identity-actions">
+          <button type="button" id="identity-cancel-btn" class="btn btn-secondary" hidden>Cancel</button>
+          <button type="submit" id="identity-submit-btn" class="btn btn-primary identity-submit-btn" disabled>Enter Dashboard</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script type="module" src="js/app.js"></script>

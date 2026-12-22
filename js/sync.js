@@ -185,3 +185,62 @@ export function subscribeToProgress({ onUpdate, onStatus }) {
     supabase.removeChannel(channel);
   };
 }
+
+/**
+ * Joins a Supabase Realtime Presence channel to broadcast who is currently
+ * online in the dashboard (deduplicated per member across tabs).
+ */
+export function subscribeToPresence({ memberName, onSync }) {
+  const tabKey = typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `tab-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
+  let currentMember = memberName;
+  let subscribed = false;
+
+  const emitOnline = (channel) => {
+    if (typeof onSync !== "function") return;
+    const state = channel.presenceState();
+    const names = new Set();
+    for (const entries of Object.values(state)) {
+      for (const entry of entries || []) {
+        if (entry && entry.member) {
+          names.add(entry.member);
+        }
+      }
+    }
+    if (currentMember) names.add(currentMember);
+    onSync([...names]);
+  };
+
+  const channel = supabase.channel("dashboard-presence", {
+    config: { presence: { key: tabKey } }
+  });
+
+  channel
+    .on("presence", { event: "sync" }, () => emitOnline(channel))
+    .subscribe(async (status) => {
+      if (status === "SUBSCRIBED") {
+        subscribed = true;
+        if (currentMember) {
+          await channel.track({ member: currentMember });
+        }
+        emitOnline(channel);
+      }
+    });
+
+  return {
+    async updateMember(nextMember) {
+      currentMember = nextMember;
+      if (subscribed && currentMember) {
+        await channel.track({ member: currentMember });
+      }
+      emitOnline(channel);
+    },
+    unsubscribe() {
+      subscribed = false;
+      channel.untrack().catch(() => {});
+      supabase.removeChannel(channel);
+    }
+  };
+}

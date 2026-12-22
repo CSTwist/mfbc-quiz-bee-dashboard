@@ -19,6 +19,8 @@ export const SUPABASE_CONFIG = {
 export const TEAM_MEMBERS = [
   {
     name: "Chak",
+    monogram: "Ch",
+    badgeColor: "#9a6318",
     focusLabel: "Philippians 1–4",
     deepStudy: "Philippians 1–4",
     secondaryReview: "Ephesians 1–3 & Colossians 3–4",
@@ -34,6 +36,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: "KL",
+    monogram: "KL",
+    badgeColor: "#2e5e4e",
     focusLabel: "Ephesians 1–6",
     deepStudy: "Ephesians 1–6",
     secondaryReview: "Colossians 1–2",
@@ -48,6 +52,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: "Lanze",
+    monogram: "La",
+    badgeColor: "#8f241e",
     focusLabel: "Cross-Book Traps & KJV Spelling",
     deepStudy: "Cross-book differences, OT quotes & KJV spelling",
     secondaryReview: "Galatians 1–6 & Philippians 3–4",
@@ -62,6 +68,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: "Shunjee",
+    monogram: "Sh",
+    badgeColor: "#36506b",
     focusLabel: "Galatians 1–6",
     deepStudy: "Galatians 1–6",
     secondaryReview: "Philippians 1–2",
@@ -76,6 +84,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: "Nikki",
+    monogram: "Ni",
+    badgeColor: "#6e4667",
     focusLabel: "Colossians 1–4 (Theme Book)",
     deepStudy: "Colossians 1–4 — Theme Book",
     secondaryReview: "Ephesians 4–6",
