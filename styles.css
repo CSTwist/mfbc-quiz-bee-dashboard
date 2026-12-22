@@ -383,6 +383,11 @@ label {
 .workspace-inner {
   max-width: 900px;
   margin: 0 auto;
+  transition: max-width 0.18s ease;
+}
+
+.workspace-inner.is-guide-view {
+  max-width: 1100px;
 }
 
 /* WORKSPACE TOOLBAR & ARCHIVAL INDEX TABS */
@@ -1197,17 +1202,106 @@ label {
   color: var(--text);
 }
 
-.guide-article > h1,
-.guide-article > h2,
-.guide-article > h3,
-.guide-article > h4,
 .guide-article > p,
 .guide-article > ul,
 .guide-article > ol,
 .guide-article > blockquote,
-.guide-article > hr,
 .guide-article > .answer-key {
-  max-width: 66ch;
+  max-width: 68ch;
+}
+
+/* 2-COLUMN CLASSIC STUDY-BIBLE CHAPTER SPREAD */
+.chapter-spread {
+  margin-top: 1.45rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.guide-article h2 + .chapter-spread {
+  border-top: none;
+  margin-top: 0.65rem;
+  padding-top: 0.2rem;
+}
+
+.chapter-spread-title {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-serif);
+  font-size: 1.2em;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-strong);
+}
+
+.chapter-spread-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(260px, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.chapter-narrative {
+  min-width: 0;
+}
+
+.chapter-narrative > p:first-child {
+  margin-top: 0;
+}
+
+.chapter-narrative > p:last-child {
+  margin-bottom: 0;
+}
+
+.chapter-facts {
+  min-width: 0;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1.05rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--text);
+}
+
+.chapter-facts-heading {
+  margin: 0 0 0.55rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--rule-gold);
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--rubric);
+}
+
+.chapter-facts ul {
+  margin: 0;
+  padding-left: 1.05rem;
+}
+
+.chapter-facts li {
+  margin-bottom: 0.44rem;
+}
+
+.chapter-facts li:last-child {
+  margin-bottom: 0;
+}
+
+.chapter-facts li::marker {
+  color: var(--gold);
+}
+
+.chapter-facts strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.chapter-facts code {
+  font-size: 0.86em;
+  background: var(--surface);
 }
 
 .guide-article h1 {
@@ -1842,6 +1936,16 @@ label {
     padding: 1.35rem 1.15rem 2.1rem;
   }
 
+  .chapter-spread-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .chapter-facts {
+    border-left: 3px solid var(--gold);
+    padding: 0.82rem 0.95rem;
+  }
+
   .quiz-option-btn {
     min-height: 48px;
   }
@@ -1973,5 +2077,14 @@ label {
     border: none;
     box-shadow: none;
     padding: 0;
+  }
+
+  .chapter-spread {
+    break-inside: avoid;
+  }
+
+  .chapter-spread-grid {
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1.1rem;
   }
 }

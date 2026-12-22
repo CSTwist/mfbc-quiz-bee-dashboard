@@ -71,6 +71,44 @@ function renderBlocks(lines) {
       continue;
     }
 
+    // Chapter / section spread: ### Title + Narrative + #### Facts to Know
+    const h3Match = line.match(/^###\s+(.+)$/);
+    if (h3Match) {
+      let endIdx = i + 1;
+      let factsIdx = -1;
+      while (endIdx < lines.length) {
+        const probe = lines[endIdx];
+        if (/^\s*---+\s*$/.test(probe) || /^#{1,3}\s+/.test(probe)) {
+          break;
+        }
+        if (factsIdx === -1 && /^####\s+Facts to Know\s*$/i.test(probe.trim())) {
+          factsIdx = endIdx;
+        }
+        endIdx++;
+      }
+
+      if (factsIdx !== -1) {
+        const title = h3Match[1].trim();
+        const id = slugify(title);
+        const narrativeHtml = renderBlocks(lines.slice(i + 1, factsIdx));
+        const factsHtml = renderBlocks(lines.slice(factsIdx + 1, endIdx));
+        out.push(
+          `<section class="chapter-spread" aria-labelledby="${id}">` +
+            `<h3 id="${id}" class="chapter-spread-title">${renderInline(title)}</h3>` +
+            `<div class="chapter-spread-grid">` +
+              `<div class="chapter-narrative">${narrativeHtml}</div>` +
+              `<aside class="chapter-facts" aria-label="Facts to know for ${escapeHtml(title)}">` +
+                `<h4 class="chapter-facts-heading">Facts to Know</h4>` +
+                `${factsHtml}` +
+              `</aside>` +
+            `</div>` +
+          `</section>`
+        );
+        i = endIdx;
+        continue;
+      }
+    }
+
     // Headings
     const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
     if (headingMatch) {

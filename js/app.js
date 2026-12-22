@@ -43,6 +43,7 @@ const state = {
 const els = {
   homeBrandBtn: document.getElementById("home-brand-btn"),
   toastBanner: document.getElementById("toast-banner"),
+  workspaceInner: document.querySelector(".workspace-inner"),
 
   workspaceToolbar: document.getElementById("workspace-toolbar"),
   viewTabs: document.querySelectorAll(".view-tab"),
@@ -678,6 +679,7 @@ function switchView(viewName) {
     state.selectedMember = null;
     renderSidebar();
     els.sidebarHomeBtn.setAttribute("aria-current", "true");
+    els.workspaceInner.classList.remove("is-guide-view");
     els.workspaceToolbar.hidden = true;
     els.memberStrip.hidden = true;
     els.viewHome.hidden = false;
@@ -695,6 +697,7 @@ function switchView(viewName) {
 
   state.activeView = viewName;
   els.sidebarHomeBtn.setAttribute("aria-current", "false");
+  els.workspaceInner.classList.toggle("is-guide-view", viewName === "guides");
   els.workspaceToolbar.hidden = false;
   els.memberStrip.hidden = false;
   els.viewHome.hidden = true;
