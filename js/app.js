@@ -24,7 +24,7 @@ function detectInitialBlitzDay() {
 
 function getSavedFontSize() {
   const n = Number(localStorage.getItem(FONT_SIZE_KEY));
-  return Number.isFinite(n) && n >= 14.5 && n <= 20 ? n : 16.5;
+  return Number.isFinite(n) && n >= 15 && n <= 21 ? n : 17;
 }
 
 // App State
@@ -132,12 +132,12 @@ function isTaskDone(progressKey) {
    ========================================================= */
 
 function applyGuideFontSize(px) {
-  const clamped = Math.max(14.5, Math.min(20, Number(px) || 16.5));
+  const clamped = Math.max(15, Math.min(21, Number(px) || 17));
   state.guideFontSize = clamped;
   document.documentElement.style.setProperty("--guide-font-size", `${clamped}px`);
   localStorage.setItem(FONT_SIZE_KEY, String(clamped));
-  els.fontDecBtn.disabled = clamped <= 14.5;
-  els.fontIncBtn.disabled = clamped >= 20;
+  els.fontDecBtn.disabled = clamped <= 15;
+  els.fontIncBtn.disabled = clamped >= 21;
 }
 
 /* =========================================================
