@@ -9,6 +9,8 @@ import {
   subscribeToPresence,
   fetchRecentMessages,
   sendTeamMessage,
+  setMessagePinned,
+  toggleMessageReaction,
   subscribeToMessages
 } from "./sync.js";
 import { renderMarkdown, renderInlineMarkdown } from "./markdown.js";
@@ -16,6 +18,47 @@ import { renderMarkdown, renderInlineMarkdown } from "./markdown.js";
 const FONT_SIZE_KEY = "keswick26_guide_font_px";
 const SESSION_MEMBER_KEY = "keswick26_session_member";
 const CHAT_MUTE_KEY = "keswick26_chat_muted";
+
+const CHAT_REACTIONS = ["👍", "❤️", "🔥", "😂", "🙏", "📖"];
+const CHAT_EMOJI_CATEGORIES = [
+  {
+    name: "Smileys",
+    icon: "😀",
+    emojis: [
+      "😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣",
+      "😊", "😇", "🙂", "😉", "😌", "😍", "🥰", "😘",
+      "😋", "😎", "🤓", "🧐", "🤔", "😮", "😲", "😳",
+      "🥺", "😢", "😭", "😤"
+    ]
+  },
+  {
+    name: "Gestures",
+    icon: "👍",
+    emojis: [
+      "👍", "👎", "👏", "🙌", "🫶", "🤝", "🙏", "💪",
+      "✌️", "🤞", "🤟", "👌", "🫡", "✊", "👋", "🫵",
+      "👀", "💡", "🧠", "✍️"
+    ]
+  },
+  {
+    name: "Hearts",
+    icon: "❤️",
+    emojis: [
+      "❤️", "🧡", "💛", "💚", "💙", "💜", "🤎", "🤍",
+      "🖤", "💖", "💝", "💘", "💓", "💗", "💞", "✨",
+      "⭐", "🌟"
+    ]
+  },
+  {
+    name: "Study & Joy",
+    icon: "📖",
+    emojis: [
+      "📖", "📚", "📝", "📌", "✅", "❌", "🎯", "🏆",
+      "🥇", "🔥", "⚡", "🎉", "🎊", "🥳", "📣", "🔔",
+      "⏰", "📅", "☕", "🎵", "🕊️", "✝️", "👑", "💯"
+    ]
+  }
+];
 
 function getChatLastReadKey(memberName) {
   return `keswick26_chat_last_read_${String(memberName || "").toLowerCase()}`;
@@ -71,6 +114,13 @@ const state = {
   chatMuted: getSavedChatMuted(),
   chatMessages: [],
   chatMessageIds: new Set(),
+  chatPinnedMessages: [],
+  chatReactions: new Map(),
+  chatPinnedOpen: false,
+  chatEmojiOpen: false,
+  chatEmojiCategory: CHAT_EMOJI_CATEGORIES[0].name,
+  chatActiveMsgId: null,
+  chatReactPickerMsgId: null,
   chatUnread: 0,
   chatSending: false,
   progress: loadLocalProgress()
@@ -105,7 +155,17 @@ const els = {
   chatOnlineMeta: document.getElementById("chat-online-meta"),
   chatMuteBtn: document.getElementById("chat-mute-btn"),
   chatCloseBtn: document.getElementById("chat-close-btn"),
+  chatPinnedBar: document.getElementById("chat-pinned-bar"),
+  chatPinnedPreview: document.getElementById("chat-pinned-preview"),
+  chatPinnedPreviewText: document.getElementById("chat-pinned-preview-text"),
+  chatPinnedToggle: document.getElementById("chat-pinned-toggle"),
+  chatPinnedDrawer: document.getElementById("chat-pinned-drawer"),
+  chatPinnedList: document.getElementById("chat-pinned-list"),
   chatMessages: document.getElementById("chat-messages"),
+  chatEmojiPicker: document.getElementById("chat-emoji-picker"),
+  chatEmojiTabs: document.getElementById("chat-emoji-tabs"),
+  chatEmojiGrid: document.getElementById("chat-emoji-grid"),
+  chatEmojiBtn: document.getElementById("chat-emoji-btn"),
   chatForm: document.getElementById("chat-form"),
   chatInput: document.getElementById("chat-input"),
   chatSendBtn: document.getElementById("chat-send-btn"),
@@ -446,7 +506,154 @@ function recomputeChatUnread() {
   updateChatUnreadUi();
 }
 
+function getMessageReactionMap(messageId) {
+  const key = Number(messageId);
+  if (!state.chatReactions.has(key)) {
+    state.chatReactions.set(key, new Map());
+  }
+  return state.chatReactions.get(key);
+}
+
+function addReactionToState(messageId, member, emoji) {
+  if (!messageId || !member || !emoji) return;
+  const emojiMap = getMessageReactionMap(messageId);
+  if (!emojiMap.has(emoji)) emojiMap.set(emoji, new Set());
+  emojiMap.get(emoji).add(member);
+}
+
+function removeReactionFromState(messageId, member, emoji) {
+  const key = Number(messageId);
+  const emojiMap = state.chatReactions.get(key);
+  if (!emojiMap) return;
+  const members = emojiMap.get(emoji);
+  if (!members) return;
+  members.delete(member);
+  if (members.size === 0) emojiMap.delete(emoji);
+  if (emojiMap.size === 0) state.chatReactions.delete(key);
+}
+
+function upsertPinnedMessageState(msg) {
+  if (!msg || !msg.id) return;
+  const id = Number(msg.id);
+  const idx = state.chatPinnedMessages.findIndex((p) => Number(p.id) === id);
+  if (msg.pinned) {
+    if (idx === -1) state.chatPinnedMessages.push(msg);
+    else state.chatPinnedMessages[idx] = { ...state.chatPinnedMessages[idx], ...msg };
+    state.chatPinnedMessages.sort((a, b) => {
+      const ta = a.pinned_at || a.created_at || "";
+      const tb = b.pinned_at || b.created_at || "";
+      return tb.localeCompare(ta) || Number(b.id) - Number(a.id);
+    });
+  } else if (idx !== -1) {
+    state.chatPinnedMessages.splice(idx, 1);
+  }
+}
+
+function renderPinnedBar() {
+  const pins = state.chatPinnedMessages;
+  if (pins.length === 0) {
+    state.chatPinnedOpen = false;
+    els.chatPinnedBar.hidden = true;
+    els.chatPinnedDrawer.hidden = true;
+    els.chatPinnedToggle.setAttribute("aria-expanded", "false");
+    return;
+  }
+
+  els.chatPinnedBar.hidden = false;
+  const latest = pins[0];
+  const singleLine = String(latest.body || "").replace(/\s+/g, " ").trim();
+  els.chatPinnedPreview.dataset.jumpMsgId = String(latest.id);
+  els.chatPinnedPreviewText.textContent = `${latest.sender}: ${singleLine}`;
+  els.chatPinnedToggle.textContent = `Pinned (${pins.length})`;
+  els.chatPinnedToggle.setAttribute("aria-expanded", String(state.chatPinnedOpen));
+  els.chatPinnedDrawer.hidden = !state.chatPinnedOpen;
+
+  if (state.chatPinnedOpen) {
+    els.chatPinnedList.innerHTML = pins.map((m) => {
+      const bodyHtml = escapeChatHtml(m.body).replace(/\n/g, "<br>");
+      const pinnedMeta = m.pinned_by ? `Pinned by ${escapeChatHtml(m.pinned_by)}` : "Pinned";
+      return `
+        <li class="chat-pinned-item">
+          <div class="chat-pinned-item-top">
+            <span class="chat-pinned-item-sender">${escapeChatHtml(m.sender)}</span>
+            <span class="chat-pinned-item-meta">${pinnedMeta}</span>
+          </div>
+          <div class="chat-pinned-item-body">${bodyHtml}</div>
+          <div class="chat-pinned-item-actions">
+            <button type="button" class="chat-mini-link" data-jump-msg-id="${m.id}">Jump</button>
+            <button type="button" class="chat-mini-link danger" data-unpin-msg-id="${m.id}">Unpin</button>
+          </div>
+        </li>
+      `;
+    }).join("");
+  }
+}
+
+function jumpToChatMessage(messageId) {
+  state.chatPinnedOpen = false;
+  renderPinnedBar();
+  const el = els.chatMessages.querySelector(`[data-msg-id="${Number(messageId)}"]`);
+  if (!el) {
+    showToast("That pinned message is older than the last 100 messages.", "info");
+    return;
+  }
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.remove("is-highlighted");
+  void el.offsetWidth;
+  el.classList.add("is-highlighted");
+  setTimeout(() => el.classList.remove("is-highlighted"), 1700);
+}
+
+function renderEmojiPicker() {
+  els.chatEmojiTabs.innerHTML = CHAT_EMOJI_CATEGORIES.map((cat) => {
+    const active = cat.name === state.chatEmojiCategory;
+    return `
+      <button
+        type="button"
+        role="tab"
+        class="chat-emoji-tab"
+        aria-selected="${active}"
+        data-emoji-cat="${cat.name}"
+        title="${cat.name}"
+      ><span aria-hidden="true">${cat.icon}</span> ${cat.name}</button>
+    `;
+  }).join("");
+
+  const currentCat =
+    CHAT_EMOJI_CATEGORIES.find((c) => c.name === state.chatEmojiCategory) || CHAT_EMOJI_CATEGORIES[0];
+  els.chatEmojiGrid.innerHTML = currentCat.emojis.map(
+    (emoji) => `<button type="button" class="chat-emoji-cell" data-insert-emoji="${emoji}" aria-label="Insert ${emoji}">${emoji}</button>`
+  ).join("");
+}
+
+function setEmojiPickerOpen(open) {
+  state.chatEmojiOpen = Boolean(open);
+  els.chatEmojiPicker.hidden = !state.chatEmojiOpen;
+  els.chatEmojiBtn.setAttribute("aria-expanded", String(state.chatEmojiOpen));
+  if (state.chatEmojiOpen) {
+    state.chatReactPickerMsgId = null;
+    renderEmojiPicker();
+  }
+}
+
+function insertEmojiIntoChatInput(emoji) {
+  const input = els.chatInput;
+  const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+  const end = typeof input.selectionEnd === "number" ? input.selectionEnd : input.value.length;
+  const nextVal = input.value.slice(0, start) + emoji + input.value.slice(end);
+  if (nextVal.length > 500) return;
+  input.value = nextVal;
+  const cursor = start + emoji.length;
+  input.focus();
+  try {
+    input.setSelectionRange(cursor, cursor);
+  } catch {}
+  autoSizeChatInput();
+}
+
 function renderChatMessages({ stickToBottom = true } = {}) {
+  renderPinnedBar();
+
   if (state.chatMessages.length === 0) {
     els.chatMessages.innerHTML = `<p class="chat-empty">No messages yet. Say hello to the team!</p>`;
     return;
@@ -456,18 +663,95 @@ function renderChatMessages({ stickToBottom = true } = {}) {
     els.chatMessages.scrollHeight - els.chatMessages.scrollTop - els.chatMessages.clientHeight < 64;
 
   els.chatMessages.innerHTML = state.chatMessages.map((m) => {
+    const id = Number(m.id);
     const isOwn = state.sessionMember && m.sender === state.sessionMember;
     const member = getMemberObj(m.sender);
     const bodyHtml = escapeChatHtml(m.body).replace(/\n/g, "<br>");
+    const isActionsOpen = state.chatActiveMsgId === id || state.chatReactPickerMsgId === id;
+    const isReactOpen = state.chatReactPickerMsgId === id;
+
+    const emojiMap = state.chatReactions.get(id);
+    const pillsHtml = emojiMap && emojiMap.size > 0
+      ? `
+        <div class="chat-reactions-row">
+          ${CHAT_REACTIONS.filter((e) => emojiMap.has(e)).map((emoji) => {
+            const members = [...emojiMap.get(emoji)];
+            const reactedByMe = Boolean(state.sessionMember && emojiMap.get(emoji).has(state.sessionMember));
+            const title = `${emoji} ${members.join(", ")}`;
+            return `
+              <button
+                type="button"
+                class="chat-reaction-pill${reactedByMe ? " is-active" : ""}"
+                data-react-msg-id="${id}"
+                data-react-emoji="${emoji}"
+                aria-pressed="${reactedByMe}"
+                title="${escapeChatHtml(title)}"
+              >
+                <span aria-hidden="true">${emoji}</span>
+                <span>${members.length}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `
+      : "";
+
+    const reactTrayHtml = isReactOpen
+      ? `
+        <div class="chat-react-tray" role="group" aria-label="Add reaction">
+          ${CHAT_REACTIONS.map((emoji) => {
+            const reactedByMe = Boolean(
+              state.sessionMember && emojiMap && emojiMap.has(emoji) && emojiMap.get(emoji).has(state.sessionMember)
+            );
+            return `
+              <button
+                type="button"
+                class="chat-react-opt${reactedByMe ? " is-active" : ""}"
+                data-react-msg-id="${id}"
+                data-react-emoji="${emoji}"
+                aria-pressed="${reactedByMe}"
+                aria-label="React with ${emoji}"
+              >${emoji}</button>
+            `;
+          }).join("")}
+        </div>
+      `
+      : "";
+
+    const pinnedTag = m.pinned
+      ? `<span class="chat-msg-pinned-tag" title="Pinned${m.pinned_by ? ` by ${escapeChatHtml(m.pinned_by)}` : ""}">📌 Pinned</span>`
+      : "";
+
     return `
-      <div class="chat-msg${isOwn ? " is-own" : ""}" data-msg-id="${m.id}">
+      <div class="chat-msg${isOwn ? " is-own" : ""}${m.pinned ? " is-pinned" : ""}${isActionsOpen ? " is-actions-open" : ""}" data-msg-id="${id}">
         ${isOwn ? "" : `<span class="chat-msg-avatar" style="--badge-bg: ${member.badgeColor}" aria-hidden="true">${member.monogram}</span>`}
         <div class="chat-msg-col">
           <div class="chat-msg-meta">
             <span class="chat-msg-sender">${isOwn ? "You" : escapeChatHtml(m.sender)}</span>
             <span class="chat-msg-time">${formatChatTime(m.created_at)}</span>
+            ${pinnedTag}
           </div>
-          <div class="chat-msg-bubble">${bodyHtml}</div>
+          <div class="chat-msg-bubble-row">
+            <div class="chat-msg-bubble" data-msg-tap="${id}">${bodyHtml}</div>
+            <div class="chat-msg-actions" role="group" aria-label="Message actions">
+              <button
+                type="button"
+                class="chat-action-btn"
+                data-open-react="${id}"
+                aria-label="React to message"
+                title="React"
+              >☺+</button>
+              <button
+                type="button"
+                class="chat-action-btn${m.pinned ? " is-pinned-btn" : ""}"
+                data-toggle-pin="${id}"
+                aria-label="${m.pinned ? "Unpin message" : "Pin message"}"
+                title="${m.pinned ? "Unpin" : "Pin message"}"
+              >📌</button>
+            </div>
+          </div>
+          ${reactTrayHtml}
+          ${pillsHtml}
         </div>
       </div>
     `;
@@ -490,19 +774,26 @@ function setChatOpen(open) {
     markChatAsRead();
     renderChatMessages({ stickToBottom: true });
     requestAnimationFrame(() => els.chatInput.focus());
+  } else {
+    setEmojiPickerOpen(false);
+    state.chatPinnedOpen = false;
+    state.chatActiveMsgId = null;
+    state.chatReactPickerMsgId = null;
   }
 }
 
 function appendIncomingMessage(msg, { isLive = false } = {}) {
-  if (!msg || state.chatMessageIds.has(msg.id)) return;
-  state.chatMessageIds.add(msg.id);
-  state.chatMessages.push(msg);
+  if (!msg || state.chatMessageIds.has(Number(msg.id))) return;
+  const normalized = { ...msg, id: Number(msg.id) };
+  state.chatMessageIds.add(normalized.id);
+  state.chatMessages.push(normalized);
+  if (normalized.pinned) upsertPinnedMessageState(normalized);
   if (state.chatMessages.length > 150) {
     const dropped = state.chatMessages.shift();
-    if (dropped) state.chatMessageIds.delete(dropped.id);
+    if (dropped) state.chatMessageIds.delete(Number(dropped.id));
   }
 
-  const isFromTeammate = state.sessionMember && msg.sender !== state.sessionMember;
+  const isFromTeammate = state.sessionMember && normalized.sender !== state.sessionMember;
   if (state.chatOpen) {
     renderChatMessages({ stickToBottom: true });
     markChatAsRead();
@@ -519,14 +810,97 @@ function appendIncomingMessage(msg, { isLive = false } = {}) {
   }
 }
 
+function applyMessageUpdate(updatedRow) {
+  if (!updatedRow || !updatedRow.id) return;
+  const id = Number(updatedRow.id);
+  const existing = state.chatMessages.find((m) => Number(m.id) === id);
+  if (existing) {
+    existing.pinned = Boolean(updatedRow.pinned);
+    existing.pinned_by = updatedRow.pinned_by || null;
+    existing.pinned_at = updatedRow.pinned_at || null;
+  }
+  upsertPinnedMessageState({ ...(existing || {}), ...updatedRow, id });
+  renderChatMessages({ stickToBottom: false });
+}
+
+async function handleToggleReaction(messageId, emoji) {
+  if (!state.sessionMember) return;
+  const id = Number(messageId);
+  const emojiMap = state.chatReactions.get(id);
+  const currentlyActive = Boolean(emojiMap && emojiMap.has(emoji) && emojiMap.get(emoji).has(state.sessionMember));
+
+  state.chatReactPickerMsgId = null;
+  state.chatActiveMsgId = null;
+
+  if (currentlyActive) {
+    removeReactionFromState(id, state.sessionMember, emoji);
+  } else {
+    addReactionToState(id, state.sessionMember, emoji);
+  }
+  renderChatMessages({ stickToBottom: false });
+
+  const result = await toggleMessageReaction({
+    messageId: id,
+    member: state.sessionMember,
+    emoji,
+    active: currentlyActive
+  });
+
+  if (!result.ok) {
+    // Revert optimistic toggle
+    if (currentlyActive) addReactionToState(id, state.sessionMember, emoji);
+    else removeReactionFromState(id, state.sessionMember, emoji);
+    renderChatMessages({ stickToBottom: false });
+    showToast(`Could not update reaction (${result.error})`, "error");
+  }
+}
+
+async function handleTogglePin(messageId, explicitNextPinned = null) {
+  if (!state.sessionMember) return;
+  const id = Number(messageId);
+  const msg =
+    state.chatMessages.find((m) => Number(m.id) === id) ||
+    state.chatPinnedMessages.find((m) => Number(m.id) === id);
+  if (!msg) return;
+
+  const nextPinned = explicitNextPinned !== null ? Boolean(explicitNextPinned) : !msg.pinned;
+  const prevState = { pinned: msg.pinned, pinned_by: msg.pinned_by, pinned_at: msg.pinned_at };
+
+  state.chatActiveMsgId = null;
+  state.chatReactPickerMsgId = null;
+
+  applyMessageUpdate({
+    ...msg,
+    pinned: nextPinned,
+    pinned_by: nextPinned ? state.sessionMember : null,
+    pinned_at: nextPinned ? new Date().toISOString() : null
+  });
+
+  const result = await setMessagePinned(id, nextPinned, state.sessionMember);
+  if (!result.ok) {
+    applyMessageUpdate({ ...msg, ...prevState });
+    showToast(`Could not update pin (${result.error})`, "error");
+    return;
+  }
+  if (result.message) {
+    applyMessageUpdate(result.message);
+  }
+}
+
 async function syncInitialMessages() {
   const result = await fetchRecentMessages(100);
   if (!result.ok) return;
   state.chatMessages = [];
   state.chatMessageIds.clear();
   for (const m of result.messages) {
-    state.chatMessageIds.add(m.id);
-    state.chatMessages.push(m);
+    const normalized = { ...m, id: Number(m.id) };
+    state.chatMessageIds.add(normalized.id);
+    state.chatMessages.push(normalized);
+  }
+  state.chatPinnedMessages = (result.pinnedMessages || []).map((m) => ({ ...m, id: Number(m.id) }));
+  state.chatReactions.clear();
+  for (const r of result.reactions || []) {
+    addReactionToState(r.message_id, r.member, r.emoji);
   }
   recomputeChatUnread();
   renderChatMessages({ stickToBottom: state.chatOpen });
@@ -1487,7 +1861,100 @@ function bindEvents() {
 
   els.chatForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    setEmojiPickerOpen(false);
     handleChatSubmit();
+  });
+
+  // Pinned messages bar & drawer
+  els.chatPinnedPreview.addEventListener("click", () => {
+    const id = els.chatPinnedPreview.dataset.jumpMsgId;
+    if (id) jumpToChatMessage(Number(id));
+  });
+
+  els.chatPinnedToggle.addEventListener("click", () => {
+    state.chatPinnedOpen = !state.chatPinnedOpen;
+    renderPinnedBar();
+  });
+
+  els.chatPinnedList.addEventListener("click", (e) => {
+    const jumpBtn = e.target.closest("[data-jump-msg-id]");
+    if (jumpBtn) {
+      jumpToChatMessage(Number(jumpBtn.dataset.jumpMsgId));
+      return;
+    }
+    const unpinBtn = e.target.closest("[data-unpin-msg-id]");
+    if (unpinBtn) {
+      handleTogglePin(Number(unpinBtn.dataset.unpinMsgId), false);
+    }
+  });
+
+  // Composer emoji picker
+  els.chatEmojiPicker.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+
+  els.chatEmojiBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setEmojiPickerOpen(!state.chatEmojiOpen);
+  });
+
+  els.chatEmojiTabs.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-emoji-cat]");
+    if (!tab) return;
+    state.chatEmojiCategory = tab.dataset.emojiCat;
+    renderEmojiPicker();
+  });
+
+  els.chatEmojiGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-insert-emoji]");
+    if (!btn) return;
+    insertEmojiIntoChatInput(btn.dataset.insertEmoji);
+  });
+
+  // Message reactions, pin button & mobile tap-to-reveal
+  els.chatMessages.addEventListener("click", (e) => {
+    const reactChoice = e.target.closest("[data-react-msg-id][data-react-emoji]");
+    if (reactChoice) {
+      handleToggleReaction(Number(reactChoice.dataset.reactMsgId), reactChoice.dataset.reactEmoji);
+      return;
+    }
+    const openReact = e.target.closest("[data-open-react]");
+    if (openReact) {
+      e.stopPropagation();
+      const id = Number(openReact.dataset.openReact);
+      setEmojiPickerOpen(false);
+      state.chatReactPickerMsgId = state.chatReactPickerMsgId === id ? null : id;
+      state.chatActiveMsgId = state.chatReactPickerMsgId;
+      renderChatMessages({ stickToBottom: false });
+      return;
+    }
+    const pinBtn = e.target.closest("[data-toggle-pin]");
+    if (pinBtn) {
+      handleTogglePin(Number(pinBtn.dataset.togglePin));
+      return;
+    }
+    const bubble = e.target.closest("[data-msg-tap]");
+    if (bubble) {
+      const id = Number(bubble.dataset.msgTap);
+      state.chatReactPickerMsgId = null;
+      state.chatActiveMsgId = state.chatActiveMsgId === id ? null : id;
+      renderChatMessages({ stickToBottom: false });
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      state.chatEmojiOpen &&
+      !els.chatEmojiPicker.contains(e.target) &&
+      !els.chatEmojiBtn.contains(e.target)
+    ) {
+      setEmojiPickerOpen(false);
+    }
+    if (state.chatReactPickerMsgId !== null && !e.target.closest(".chat-msg")) {
+      state.chatReactPickerMsgId = null;
+      state.chatActiveMsgId = null;
+      renderChatMessages({ stickToBottom: false });
+    }
   });
 
   // Homepage assigned reading rows open that member
@@ -1662,6 +2129,21 @@ function bindEvents() {
         closePresencePopover();
         return;
       }
+      if (state.chatEmojiOpen) {
+        setEmojiPickerOpen(false);
+        return;
+      }
+      if (state.chatReactPickerMsgId !== null) {
+        state.chatReactPickerMsgId = null;
+        state.chatActiveMsgId = null;
+        renderChatMessages({ stickToBottom: false });
+        return;
+      }
+      if (state.chatPinnedOpen) {
+        state.chatPinnedOpen = false;
+        renderPinnedBar();
+        return;
+      }
       if (state.chatOpen) {
         setChatOpen(false);
         return;
@@ -1721,7 +2203,16 @@ function init() {
   });
 
   const unsubscribeMessages = subscribeToMessages({
-    onMessage: (row) => appendIncomingMessage(row, { isLive: true })
+    onMessage: (row) => appendIncomingMessage(row, { isLive: true }),
+    onUpdate: (row) => applyMessageUpdate(row),
+    onReactionAdd: (row) => {
+      addReactionToState(row.message_id, row.member, row.emoji);
+      renderChatMessages({ stickToBottom: false });
+    },
+    onReactionRemove: (row) => {
+      removeReactionFromState(row.message_id, row.member, row.emoji);
+      renderChatMessages({ stickToBottom: false });
+    }
   });
 
   window.addEventListener("online", () => {

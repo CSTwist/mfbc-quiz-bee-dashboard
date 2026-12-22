@@ -246,23 +246,47 @@ export function subscribeToPresence({ memberName, onSync }) {
 }
 
 /**
- * Fetches the latest team groupchat messages in chronological order.
+ * Fetches the latest team groupchat messages, all pinned messages, and their reactions.
  */
 export async function fetchRecentMessages(limit = 100) {
   try {
-    const { data, error } = await supabase
-      .from("team_messages")
-      .select("id,sender,body,created_at")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(limit);
+    const [recentRes, pinnedRes] = await Promise.all([
+      supabase
+        .from("team_messages")
+        .select("id,sender,body,created_at,pinned,pinned_by,pinned_at")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(limit),
+      supabase
+        .from("team_messages")
+        .select("id,sender,body,created_at,pinned,pinned_by,pinned_at")
+        .eq("pinned", true)
+        .order("pinned_at", { ascending: false })
+        .order("id", { ascending: false })
+    ]);
 
-    if (error) {
-      return { ok: false, messages: [], error: error.message };
+    if (recentRes.error) {
+      return { ok: false, messages: [], pinnedMessages: [], reactions: [], error: recentRes.error.message };
     }
-    return { ok: true, messages: (data || []).reverse() };
+
+    const messages = (recentRes.data || []).reverse();
+    const pinnedMessages = pinnedRes.error ? messages.filter((m) => m.pinned) : (pinnedRes.data || []);
+
+    const ids = [...new Set(messages.map((m) => m.id))];
+    let reactions = [];
+    if (ids.length > 0) {
+      const reactRes = await supabase
+        .from("team_message_reactions")
+        .select("message_id,member,emoji")
+        .in("message_id", ids);
+      if (!reactRes.error && Array.isArray(reactRes.data)) {
+        reactions = reactRes.data;
+      }
+    }
+
+    return { ok: true, messages, pinnedMessages, reactions };
   } catch (err) {
-    return { ok: false, messages: [], error: err.message || "Network error" };
+    return { ok: false, messages: [], pinnedMessages: [], reactions: [], error: err.message || "Network error" };
   }
 }
 
@@ -278,7 +302,7 @@ export async function sendTeamMessage(sender, rawBody) {
     const { data, error } = await supabase
       .from("team_messages")
       .insert({ sender, body })
-      .select("id,sender,body,created_at")
+      .select("id,sender,body,created_at,pinned,pinned_by,pinned_at")
       .single();
 
     if (error) {
@@ -291,9 +315,62 @@ export async function sendTeamMessage(sender, rawBody) {
 }
 
 /**
- * Subscribes to live INSERT events on public.team_messages via Supabase Realtime.
+ * Pins or unpins a message in public.team_messages.
  */
-export function subscribeToMessages({ onMessage }) {
+export async function setMessagePinned(messageId, pinned, memberName) {
+  const payload = pinned
+    ? { pinned: true, pinned_by: memberName, pinned_at: new Date().toISOString() }
+    : { pinned: false, pinned_by: null, pinned_at: null };
+
+  try {
+    const { data, error } = await supabase
+      .from("team_messages")
+      .update(payload)
+      .eq("id", messageId)
+      .select("id,sender,body,created_at,pinned,pinned_by,pinned_at")
+      .single();
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true, message: data };
+  } catch (err) {
+    return { ok: false, error: err.message || "Network error" };
+  }
+}
+
+/**
+ * Adds or removes a curated emoji reaction in public.team_message_reactions.
+ */
+export async function toggleMessageReaction({ messageId, member, emoji, active }) {
+  try {
+    if (active) {
+      const { error } = await supabase
+        .from("team_message_reactions")
+        .delete()
+        .eq("message_id", messageId)
+        .eq("member", member)
+        .eq("emoji", emoji);
+      if (error) return { ok: false, error: error.message };
+      return { ok: true };
+    }
+
+    const { error } = await supabase
+      .from("team_message_reactions")
+      .insert({ message_id: messageId, member, emoji });
+    if (error && error.code !== "23505") {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message || "Network error" };
+  }
+}
+
+/**
+ * Subscribes to live message inserts, pin updates, and reaction inserts/deletes.
+ */
+export function subscribeToMessages({ onMessage, onUpdate, onReactionAdd, onReactionRemove }) {
   const channel = supabase
     .channel("team-messages-realtime")
     .on(
@@ -307,6 +384,48 @@ export function subscribeToMessages({ onMessage }) {
         const row = payload && payload.new;
         if (row && row.id && typeof onMessage === "function") {
           onMessage(row);
+        }
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "team_messages"
+      },
+      (payload) => {
+        const row = payload && payload.new;
+        if (row && row.id && typeof onUpdate === "function") {
+          onUpdate(row);
+        }
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "team_message_reactions"
+      },
+      (payload) => {
+        const row = payload && payload.new;
+        if (row && row.message_id && typeof onReactionAdd === "function") {
+          onReactionAdd(row);
+        }
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "DELETE",
+        schema: "public",
+        table: "team_message_reactions"
+      },
+      (payload) => {
+        const row = payload && payload.old;
+        if (row && row.message_id && typeof onReactionRemove === "function") {
+          onReactionRemove(row);
         }
       }
     )
