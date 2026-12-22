@@ -7,7 +7,7 @@ import {
   updateTaskProgress,
   subscribeToProgress
 } from "./sync.js";
-import { renderMarkdown } from "./markdown.js";
+import { renderMarkdown, renderInlineMarkdown } from "./markdown.js";
 
 const FONT_SIZE_KEY = "keswick26_guide_font_px";
 
@@ -35,6 +35,8 @@ const state = {
   hideCompleted: false,
   guideFontSize: getSavedFontSize(),
   guideCache: new Map(),
+  scriptureData: null,
+  scriptureSessions: new Map(),
   quizSessions: new Map(),
   progress: loadLocalProgress()
 };
@@ -52,6 +54,7 @@ const els = {
   memberStrip: document.getElementById("member-strip"),
   viewTracker: document.getElementById("view-tracker"),
   viewGuides: document.getElementById("view-guides"),
+  viewScripture: document.getElementById("view-scripture"),
   viewQuiz: document.getElementById("view-quiz"),
 
   sidebarHomeBtn: document.getElementById("sidebar-home-btn"),
@@ -77,6 +80,20 @@ const els = {
   guideToc: document.getElementById("guide-toc"),
   guideArticle: document.getElementById("guide-article"),
   backToTopBtn: document.getElementById("back-to-top-btn"),
+
+  scriptureTitleHeading: document.getElementById("scripture-title-heading"),
+  scriptureSubtitle: document.getElementById("scripture-subtitle"),
+  scriptureFontDecBtn: document.getElementById("scripture-font-dec-btn"),
+  scriptureFontIncBtn: document.getElementById("scripture-font-inc-btn"),
+  scriptureNivLink: document.getElementById("scripture-niv-link"),
+  scriptureScopeGroup: document.getElementById("scripture-scope-group"),
+  scriptureModeGroup: document.getElementById("scripture-mode-group"),
+  scriptureNav: document.getElementById("scripture-nav"),
+  scriptureRefCard: document.getElementById("scripture-ref-card"),
+  scriptureRefHeading: document.getElementById("scripture-ref-heading"),
+  scriptureRefToggle: document.getElementById("scripture-ref-toggle"),
+  scriptureRefBody: document.getElementById("scripture-ref-body"),
+  scriptureReader: document.getElementById("scripture-reader"),
 
   quizTitleHeading: document.getElementById("quiz-title-heading"),
   quizProgressMeta: document.getElementById("quiz-progress-meta"),
@@ -139,6 +156,8 @@ function applyGuideFontSize(px) {
   localStorage.setItem(FONT_SIZE_KEY, String(clamped));
   els.fontDecBtn.disabled = clamped <= 15;
   els.fontIncBtn.disabled = clamped >= 21;
+  if (els.scriptureFontDecBtn) els.scriptureFontDecBtn.disabled = clamped <= 15;
+  if (els.scriptureFontIncBtn) els.scriptureFontIncBtn.disabled = clamped >= 21;
 }
 
 /* =========================================================
@@ -475,6 +494,215 @@ async function loadSelectedGuide() {
 }
 
 /* =========================================================
+   PARALLEL SCRIPTURE READER (KJV | BSB + REFERENCE)
+   ========================================================= */
+
+function getMemberAssignedKeys(member) {
+  return (member.assignedGroups || []).flatMap((g) => g.chapters);
+}
+
+function getAllScriptureKeys() {
+  if (!state.scriptureData) return [];
+  const keys = [];
+  for (const book of state.scriptureData.books) {
+    for (let ch = 1; ch <= book.chapters; ch++) {
+      keys.push(`${book.code}:${ch}`);
+    }
+  }
+  return keys;
+}
+
+function getScriptureSession(memberName) {
+  const member = getMemberObj(memberName);
+  const assigned = getMemberAssignedKeys(member);
+  if (!state.scriptureSessions.has(memberName)) {
+    state.scriptureSessions.set(memberName, {
+      scope: "assigned",
+      chapterKey: assigned[0] || "GAL:1",
+      mode: "parallel",
+      refOpen: true
+    });
+  }
+  return state.scriptureSessions.get(memberName);
+}
+
+async function ensureScriptureLoaded() {
+  if (state.scriptureData) return state.scriptureData;
+  els.scriptureReader.innerHTML = `<p class="muted-text">Loading KJV &amp; BSB Scripture text…</p>`;
+  try {
+    const res = await fetch("data/scripture.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.scriptureData = await res.json();
+    return state.scriptureData;
+  } catch (err) {
+    els.scriptureReader.innerHTML = `
+      <p><strong>Could not load Scripture text.</strong></p>
+      <p class="muted-text">Serve this folder over HTTP or view on GitHub Pages. (${err.message})</p>
+    `;
+    return null;
+  }
+}
+
+async function renderScripture() {
+  if (!state.selectedMember) return;
+  const data = await ensureScriptureLoaded();
+  if (!data) return;
+
+  const member = getMemberObj(state.selectedMember);
+  const session = getScriptureSession(member.name);
+  const assignedKeys = getMemberAssignedKeys(member);
+  const assignedSet = new Set(assignedKeys);
+  const visibleKeys = session.scope === "assigned" && assignedKeys.length > 0
+    ? assignedKeys
+    : getAllScriptureKeys();
+
+  if (!data.chapters[session.chapterKey]) {
+    session.chapterKey = visibleKeys[0] || "GAL:1";
+  }
+
+  const ch = data.chapters[session.chapterKey];
+  const chapterLabel = `${ch.bookName} ${ch.chapter}`;
+
+  els.scriptureTitleHeading.textContent = `${chapterLabel} — KJV & BSB Parallel`;
+  els.scriptureSubtitle.textContent = "Official KJV side by side with BSB (modern plain English)";
+  els.scriptureNivLink.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(chapterLabel)}&version=KJV;NIV`;
+  els.scriptureNivLink.title = `Compare ${chapterLabel} in KJV and NIV on BibleGateway`;
+
+  els.scriptureScopeGroup.querySelectorAll("[data-scripture-scope]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.scriptureScope === session.scope));
+  });
+  els.scriptureModeGroup.querySelectorAll("[data-scripture-mode]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.scriptureMode === session.mode));
+  });
+
+  // Render chapter navigation rows
+  if (session.scope === "assigned") {
+    els.scriptureNav.innerHTML = (member.assignedGroups || []).map((group) => `
+      <div class="scripture-nav-group">
+        <span class="scripture-nav-label">${group.label}</span>
+        <div class="scripture-ch-list">
+          ${group.chapters.map((k) => {
+            const c = data.chapters[k];
+            const active = k === session.chapterKey;
+            return `<button type="button" class="scripture-ch-btn" data-scripture-ch="${k}" aria-pressed="${active}">Ch. ${c.chapter}</button>`;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+  } else {
+    els.scriptureNav.innerHTML = data.books.map((book) => {
+      const btns = [];
+      for (let num = 1; num <= book.chapters; num++) {
+        const k = `${book.code}:${num}`;
+        const active = k === session.chapterKey;
+        const isAssigned = assignedSet.has(k);
+        btns.push(
+          `<button type="button" class="scripture-ch-btn${isAssigned ? " is-assigned" : ""}" data-scripture-ch="${k}" aria-pressed="${active}" title="${isAssigned ? `${book.name} ${num} (Assigned to ${member.name})` : `${book.name} ${num}`}">${num}</button>`
+        );
+      }
+      return `
+        <div class="scripture-nav-group">
+          <span class="scripture-nav-label">${book.name}</span>
+          <div class="scripture-ch-list">${btns.join("")}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Render collapsible Narrative & Facts reference card
+  els.scriptureRefHeading.textContent = `${ch.bookName} Chapter ${ch.chapter} — Narrative & Facts`;
+  els.scriptureRefToggle.setAttribute("aria-expanded", String(session.refOpen));
+  els.scriptureRefToggle.textContent = session.refOpen ? "Hide Reference" : "Show Narrative & Facts";
+  els.scriptureRefBody.hidden = !session.refOpen;
+  els.scriptureRefBody.innerHTML = `
+    <div class="chapter-spread-grid scripture-ref-grid">
+      <div class="chapter-narrative">
+        <p>${renderInlineMarkdown(ch.narrative)}</p>
+      </div>
+      <aside class="chapter-facts" aria-label="Facts to know for ${chapterLabel}">
+        <h4 class="chapter-facts-heading">Facts to Know</h4>
+        <ul>
+          ${ch.facts.map((f) => `<li>${renderInlineMarkdown(f)}</li>`).join("")}
+        </ul>
+      </aside>
+    </div>
+  `;
+
+  // Render parallel verse rows
+  const idx = visibleKeys.indexOf(session.chapterKey);
+  const prevKey = idx > 0 ? visibleKeys[idx - 1] : null;
+  const nextKey = idx >= 0 && idx + 1 < visibleKeys.length ? visibleKeys[idx + 1] : null;
+  const prevLabel = prevKey ? `${data.chapters[prevKey].bookName} ${data.chapters[prevKey].chapter}` : "";
+  const nextLabel = nextKey ? `${data.chapters[nextKey].bookName} ${data.chapters[nextKey].chapter}` : "";
+
+  const colHeadsHtml = session.mode === "parallel"
+    ? `
+      <div class="scripture-col-heads" aria-hidden="true">
+        <span class="scripture-col-head kjv">KJV · Official Text</span>
+        <span class="scripture-col-head bsb">BSB · Modern Plain English</span>
+      </div>
+    `
+    : `
+      <div class="scripture-col-heads single" aria-hidden="true">
+        <span class="scripture-col-head ${session.mode}">${session.mode === "kjv" ? "KJV · Official Text" : "BSB · Modern Plain English"}</span>
+      </div>
+    `;
+
+  const versesHtml = ch.verses.map((v) => {
+    const isTheme = ch.bookCode === "COL" && ch.chapter === 1 && (v.n === 17 || v.n === 18);
+    const themeBadge = isTheme ? `<span class="theme-verse-tag">Conference Theme</span>` : "";
+    return `
+      <div class="verse-row${isTheme ? " is-theme-verse" : ""}" id="verse-${v.n}">
+        <div class="verse-cell verse-cell-kjv">
+          <span class="verse-num">${v.n}</span>
+          <span class="verse-text-wrap">
+            ${themeBadge}
+            <span class="verse-text">${v.kjv}</span>
+          </span>
+        </div>
+        <div class="verse-cell verse-cell-bsb">
+          <span class="verse-label-mobile">BSB</span>
+          <span class="verse-num verse-num-bsb">${v.n}</span>
+          <span class="verse-text">${v.bsb}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  els.scriptureReader.innerHTML = `
+    <div class="scripture-chapter-banner">
+      <h3 class="scripture-chapter-title">${ch.bookName} Chapter ${ch.chapter}</h3>
+      <span class="scripture-chapter-meta">${ch.verses.length} verses</span>
+    </div>
+    ${colHeadsHtml}
+    <div class="scripture-verses" data-mode="${session.mode}">
+      ${versesHtml}
+    </div>
+    <div class="scripture-footer-nav">
+      <button type="button" class="btn btn-secondary btn-sm" data-scripture-ch="${prevKey || ""}" ${prevKey ? "" : "disabled"}>
+        ${prevKey ? `← ${prevLabel}` : "← Start"}
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" data-scripture-ch="${nextKey || ""}" ${nextKey ? "" : "disabled"}>
+        ${nextKey ? `${nextLabel} →` : "End →"}
+      </button>
+    </div>
+  `;
+}
+
+function openScriptureChapter(chapterKey) {
+  if (!state.selectedMember || !chapterKey) return;
+  const member = getMemberObj(state.selectedMember);
+  const session = getScriptureSession(member.name);
+  const assigned = getMemberAssignedKeys(member);
+  session.chapterKey = chapterKey;
+  if (!assigned.includes(chapterKey)) {
+    session.scope = "all";
+  }
+  switchView("scripture");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =========================================================
    TAILORED MEMBER KJV QUIZ ENGINE
    ========================================================= */
 
@@ -685,6 +913,7 @@ function switchView(viewName) {
     els.viewHome.hidden = false;
     els.viewTracker.hidden = true;
     els.viewGuides.hidden = true;
+    els.viewScripture.hidden = true;
     els.viewQuiz.hidden = true;
     els.backToTopBtn.hidden = true;
     return;
@@ -697,7 +926,7 @@ function switchView(viewName) {
 
   state.activeView = viewName;
   els.sidebarHomeBtn.setAttribute("aria-current", "false");
-  els.workspaceInner.classList.toggle("is-guide-view", viewName === "guides");
+  els.workspaceInner.classList.toggle("is-guide-view", viewName === "guides" || viewName === "scripture");
   els.workspaceToolbar.hidden = false;
   els.memberStrip.hidden = false;
   els.viewHome.hidden = true;
@@ -708,11 +937,14 @@ function switchView(viewName) {
   });
   els.viewTracker.hidden = viewName !== "tracker";
   els.viewGuides.hidden = viewName !== "guides";
+  els.viewScripture.hidden = viewName !== "scripture";
   els.viewQuiz.hidden = viewName !== "quiz";
-  els.backToTopBtn.hidden = viewName !== "guides" || window.scrollY <= 360;
+  els.backToTopBtn.hidden = (viewName !== "guides" && viewName !== "scripture") || window.scrollY <= 360;
 
   if (viewName === "guides") {
     loadSelectedGuide();
+  } else if (viewName === "scripture") {
+    renderScripture();
   } else if (viewName === "quiz") {
     renderQuiz();
   }
@@ -721,7 +953,7 @@ function switchView(viewName) {
 function selectMember(memberName) {
   state.selectedMember = memberName;
   renderAll();
-  const nextView = state.activeView === "guides" || state.activeView === "quiz"
+  const nextView = ["guides", "scripture", "quiz"].includes(state.activeView)
     ? state.activeView
     : "tracker";
   switchView(nextView);
@@ -844,9 +1076,11 @@ function bindEvents() {
     handleTaskToggle(cb.dataset.taskId, cb.checked);
   });
 
-  // Study guide controls: font size, print, ToC
+  // Study guide controls: font size, print, ToC, jump to Scripture
   els.fontDecBtn.addEventListener("click", () => applyGuideFontSize(state.guideFontSize - 1));
   els.fontIncBtn.addEventListener("click", () => applyGuideFontSize(state.guideFontSize + 1));
+  els.scriptureFontDecBtn.addEventListener("click", () => applyGuideFontSize(state.guideFontSize - 1));
+  els.scriptureFontIncBtn.addEventListener("click", () => applyGuideFontSize(state.guideFontSize + 1));
   els.printGuideBtn.addEventListener("click", () => window.print());
 
   els.guideToc.addEventListener("click", (e) => {
@@ -856,12 +1090,65 @@ function bindEvents() {
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
+  els.guideArticle.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-open-scripture]");
+    if (!btn) return;
+    openScriptureChapter(btn.dataset.openScripture);
+  });
+
+  // Scripture reader controls
+  els.scriptureScopeGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-scripture-scope]");
+    if (!btn || !state.selectedMember) return;
+    const session = getScriptureSession(state.selectedMember);
+    session.scope = btn.dataset.scriptureScope;
+    if (session.scope === "assigned") {
+      const assigned = getMemberAssignedKeys(getMemberObj(state.selectedMember));
+      if (assigned.length > 0 && !assigned.includes(session.chapterKey)) {
+        session.chapterKey = assigned[0];
+      }
+    }
+    renderScripture();
+  });
+
+  els.scriptureModeGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-scripture-mode]");
+    if (!btn || !state.selectedMember) return;
+    const session = getScriptureSession(state.selectedMember);
+    session.mode = btn.dataset.scriptureMode;
+    renderScripture();
+  });
+
+  els.scriptureNav.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-scripture-ch]");
+    if (!btn || !state.selectedMember || !btn.dataset.scriptureCh) return;
+    const session = getScriptureSession(state.selectedMember);
+    session.chapterKey = btn.dataset.scriptureCh;
+    renderScripture();
+  });
+
+  els.scriptureRefToggle.addEventListener("click", () => {
+    if (!state.selectedMember) return;
+    const session = getScriptureSession(state.selectedMember);
+    session.refOpen = !session.refOpen;
+    renderScripture();
+  });
+
+  els.scriptureReader.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-scripture-ch]");
+    if (!btn || !state.selectedMember || !btn.dataset.scriptureCh) return;
+    const session = getScriptureSession(state.selectedMember);
+    session.chapterKey = btn.dataset.scriptureCh;
+    renderScripture();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
   els.backToTopBtn.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   window.addEventListener("scroll", () => {
-    els.backToTopBtn.hidden = state.activeView !== "guides" || window.scrollY <= 360;
+    els.backToTopBtn.hidden = (state.activeView !== "guides" && state.activeView !== "scripture") || window.scrollY <= 360;
   }, { passive: true });
 
   // Global keyboard shortcuts (when not typing in an input)

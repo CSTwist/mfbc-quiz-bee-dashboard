@@ -40,6 +40,23 @@ function renderInline(raw) {
   return text;
 }
 
+function getScriptureChapterKey(title) {
+  const bookCodes = {
+    Galatians: "GAL",
+    Ephesians: "EPH",
+    Philippians: "PHP",
+    Colossians: "COL"
+  };
+  const m = title.match(/^(Galatians|Ephesians|Philippians|Colossians)\s+Chapters?\s+(\d+)/i);
+  if (!m) return null;
+  const bookKey = Object.keys(bookCodes).find((k) => k.toLowerCase() === m[1].toLowerCase());
+  return bookKey ? `${bookCodes[bookKey]}:${Number(m[2])}` : null;
+}
+
+export function renderInlineMarkdown(raw) {
+  return renderInline(raw);
+}
+
 function isTableSeparator(line) {
   return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
 }
@@ -90,11 +107,18 @@ function renderBlocks(lines) {
       if (factsIdx !== -1) {
         const title = h3Match[1].trim();
         const id = slugify(title);
+        const chapterKey = getScriptureChapterKey(title);
+        const readBtnHtml = chapterKey
+          ? `<button type="button" class="chapter-read-btn" data-open-scripture="${chapterKey}">Read Chapter →</button>`
+          : "";
         const narrativeHtml = renderBlocks(lines.slice(i + 1, factsIdx));
         const factsHtml = renderBlocks(lines.slice(factsIdx + 1, endIdx));
         out.push(
           `<section class="chapter-spread" aria-labelledby="${id}">` +
-            `<h3 id="${id}" class="chapter-spread-title">${renderInline(title)}</h3>` +
+            `<div class="chapter-spread-head">` +
+              `<h3 id="${id}" class="chapter-spread-title">${renderInline(title)}</h3>` +
+              `${readBtnHtml}` +
+            `</div>` +
             `<div class="chapter-spread-grid">` +
               `<div class="chapter-narrative">${narrativeHtml}</div>` +
               `<aside class="chapter-facts" aria-label="Facts to know for ${escapeHtml(title)}">` +

@@ -25,6 +25,11 @@ export const TEAM_MEMBERS = [
     totalVerses: 213,
     guidePath: "guides/Chak_Study_Guide_Philippians_Main.md",
     pdfPath: "guides/pdf/Chak_Study_Guide_Philippians_Main.pdf",
+    assignedGroups: [
+      { label: "Know in Full · Philippians", chapters: ["PHP:1", "PHP:2", "PHP:3", "PHP:4"] },
+      { label: "Also Review · Ephesians", chapters: ["EPH:1", "EPH:2", "EPH:3"] },
+      { label: "Also Review · Colossians", chapters: ["COL:3", "COL:4"] }
+    ],
     accent: "#b45309"
   },
   {
@@ -35,6 +40,10 @@ export const TEAM_MEMBERS = [
     totalVerses: 207,
     guidePath: "guides/KL_Study_Guide_Ephesians_Main.md",
     pdfPath: "guides/pdf/KL_Study_Guide_Ephesians_Main.pdf",
+    assignedGroups: [
+      { label: "Know in Full · Ephesians", chapters: ["EPH:1", "EPH:2", "EPH:3", "EPH:4", "EPH:5", "EPH:6"] },
+      { label: "Also Review · Colossians", chapters: ["COL:1", "COL:2"] }
+    ],
     accent: "#0f766e"
   },
   {
@@ -45,6 +54,10 @@ export const TEAM_MEMBERS = [
     totalVerses: 193,
     guidePath: "guides/Lanze_Study_Guide_Cross_Book_Checker.md",
     pdfPath: "guides/pdf/Lanze_Study_Guide_Cross_Book_Checker.pdf",
+    assignedGroups: [
+      { label: "Also Review · Galatians", chapters: ["GAL:1", "GAL:2", "GAL:3", "GAL:4", "GAL:5", "GAL:6"] },
+      { label: "Also Review · Philippians", chapters: ["PHP:3", "PHP:4"] }
+    ],
     accent: "#be123c"
   },
   {
@@ -55,6 +68,10 @@ export const TEAM_MEMBERS = [
     totalVerses: 209,
     guidePath: "guides/Shunjee_Study_Guide_Galatians_Main.md",
     pdfPath: "guides/pdf/Shunjee_Study_Guide_Galatians_Main.pdf",
+    assignedGroups: [
+      { label: "Know in Full · Galatians", chapters: ["GAL:1", "GAL:2", "GAL:3", "GAL:4", "GAL:5", "GAL:6"] },
+      { label: "Also Review · Philippians", chapters: ["PHP:1", "PHP:2"] }
+    ],
     accent: "#1d4ed8"
   },
   {
@@ -65,6 +82,10 @@ export const TEAM_MEMBERS = [
     totalVerses: 184,
     guidePath: "guides/Nikki_Study_Guide_Colossians_Main.md",
     pdfPath: "guides/pdf/Nikki_Study_Guide_Colossians_Main.pdf",
+    assignedGroups: [
+      { label: "Know in Full · Colossians", chapters: ["COL:1", "COL:2", "COL:3", "COL:4"] },
+      { label: "Also Review · Ephesians", chapters: ["EPH:4", "EPH:5", "EPH:6"] }
+    ],
     accent: "#7c3aed"
   }
 ];

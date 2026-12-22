@@ -63,6 +63,17 @@
             <button
               type="button"
               role="tab"
+              id="tab-scripture"
+              class="view-tab"
+              aria-selected="false"
+              aria-controls="view-scripture"
+              data-view="scripture"
+            >
+              Scripture
+            </button>
+            <button
+              type="button"
+              role="tab"
               id="tab-quiz"
               class="view-tab"
               aria-selected="false"
@@ -204,13 +215,70 @@
           <article id="guide-article" class="card guide-article" aria-live="polite">
             <p class="muted-text">Loading study guide…</p>
           </article>
-
-          <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="Back to top" hidden>
-            ↑ Top
-          </button>
         </section>
 
-        <!-- VIEW 3: TAILORED MEMBER KJV QUIZ -->
+        <!-- VIEW 3: PARALLEL SCRIPTURE READER (KJV | BSB + REFERENCE) -->
+        <section id="view-scripture" role="tabpanel" aria-labelledby="tab-scripture" hidden>
+          <section class="card scripture-toolbar-card" aria-labelledby="scripture-title-heading">
+            <div class="scripture-header-row">
+              <div>
+                <h2 id="scripture-title-heading" class="section-heading">Parallel Scripture Reader</h2>
+                <p id="scripture-subtitle" class="muted-text">Official KJV side by side with BSB (modern plain English)</p>
+              </div>
+              <div class="scripture-actions">
+                <div class="font-size-group" role="group" aria-label="Scripture text size">
+                  <button type="button" id="scripture-font-dec-btn" class="btn btn-secondary btn-sm" aria-label="Decrease text size" title="Smaller text">A−</button>
+                  <button type="button" id="scripture-font-inc-btn" class="btn btn-secondary btn-sm" aria-label="Increase text size" title="Larger text">A+</button>
+                </div>
+                <a
+                  id="scripture-niv-link"
+                  class="btn btn-secondary btn-sm"
+                  href="https://www.biblegateway.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Compare NIV ↗</a>
+              </div>
+            </div>
+
+            <div class="scripture-controls-row">
+              <div class="scripture-segmented" id="scripture-scope-group" role="group" aria-label="Chapter scope">
+                <button type="button" class="scripture-seg-btn" data-scripture-scope="assigned" aria-pressed="true">My Assigned</button>
+                <button type="button" class="scripture-seg-btn" data-scripture-scope="all" aria-pressed="false">All 4 Books</button>
+              </div>
+
+              <div class="scripture-segmented" id="scripture-mode-group" role="group" aria-label="Translation display">
+                <button type="button" class="scripture-seg-btn" data-scripture-mode="kjv" aria-pressed="false">KJV Only</button>
+                <button type="button" class="scripture-seg-btn" data-scripture-mode="parallel" aria-pressed="true">Parallel</button>
+                <button type="button" class="scripture-seg-btn" data-scripture-mode="bsb" aria-pressed="false">BSB Only</button>
+              </div>
+            </div>
+
+            <nav id="scripture-nav" class="scripture-nav" aria-label="Select book and chapter">
+              <!-- Rendered by app.js -->
+            </nav>
+          </section>
+
+          <section id="scripture-ref-card" class="card scripture-ref-card" aria-labelledby="scripture-ref-heading">
+            <div class="scripture-ref-header">
+              <div>
+                <span class="scripture-ref-kicker">Chapter Reference</span>
+                <h3 id="scripture-ref-heading" class="scripture-ref-title">Narrative &amp; Facts to Know</h3>
+              </div>
+              <button type="button" id="scripture-ref-toggle" class="btn btn-secondary btn-sm" aria-expanded="true" aria-controls="scripture-ref-body">
+                Hide Reference
+              </button>
+            </div>
+            <div id="scripture-ref-body" class="scripture-ref-body">
+              <!-- Rendered by app.js -->
+            </div>
+          </section>
+
+          <section id="scripture-reader" class="card scripture-reader-card" aria-live="polite">
+            <p class="muted-text">Loading Scripture text…</p>
+          </section>
+        </section>
+
+        <!-- VIEW 4: TAILORED MEMBER KJV QUIZ -->
         <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
           <section class="card quiz-header-card" aria-labelledby="quiz-title-heading">
             <div class="quiz-header-row">
@@ -232,6 +300,10 @@
             <!-- Rendered by app.js -->
           </section>
         </section>
+
+        <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="Back to top" hidden>
+          ↑ Top
+        </button>
       </div>
     </main>
   </div>

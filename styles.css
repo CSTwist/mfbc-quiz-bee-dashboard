@@ -1223,13 +1223,42 @@ label {
   padding-top: 0.2rem;
 }
 
+.chapter-spread-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
 .chapter-spread-title {
-  margin: 0 0 0.85rem;
+  margin: 0;
   font-family: var(--font-serif);
   font-size: 1.2em;
   font-style: italic;
   font-weight: 700;
   line-height: 1.25;
+  color: var(--text-strong);
+}
+
+.chapter-read-btn {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--rubric);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.2rem 0.58rem;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.chapter-read-btn:hover {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
   color: var(--text-strong);
 }
 
@@ -1484,6 +1513,392 @@ label {
   background: var(--navy);
   color: var(--surface);
   border-color: var(--navy);
+}
+
+/* =========================================================
+   PARALLEL SCRIPTURE READER (KJV | BSB + REFERENCE)
+   ========================================================= */
+.scripture-toolbar-card {
+  padding: 1.05rem 1.35rem;
+}
+
+.scripture-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.scripture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.scripture-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.scripture-segmented {
+  display: inline-flex;
+  background: var(--sidebar-bg);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  gap: 2px;
+}
+
+.scripture-seg-btn {
+  font-family: var(--font-ui);
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0.3rem 0.72rem;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.scripture-seg-btn:hover {
+  color: var(--text-strong);
+}
+
+.scripture-seg-btn[aria-pressed="true"] {
+  background: var(--navy);
+  color: var(--surface);
+  box-shadow: inset 0 -2px 0 var(--gold-bright);
+}
+
+.scripture-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.scripture-nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+}
+
+.scripture-nav-label {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+  min-width: 175px;
+}
+
+.scripture-ch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.scripture-ch-btn {
+  position: relative;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0.22rem 0.62rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.scripture-ch-btn:hover {
+  background: var(--surface-subtle);
+  border-color: var(--gold);
+}
+
+.scripture-ch-btn.is-assigned::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.scripture-ch-btn[aria-pressed="true"] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--surface);
+  box-shadow: inset 0 -2px 0 var(--gold-bright);
+}
+
+.scripture-ch-btn[aria-pressed="true"].is-assigned::after {
+  background: var(--gold-bright);
+}
+
+/* COLLAPSIBLE NARRATIVE & FACTS REFERENCE CARD */
+.scripture-ref-card {
+  padding: 1.05rem 1.35rem;
+  border-top: 3px double var(--gold);
+}
+
+.scripture-ref-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.scripture-ref-kicker {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--rubric);
+}
+
+.scripture-ref-title {
+  margin: 0.08rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.scripture-ref-body {
+  margin-top: 0.95rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-serif);
+  font-size: calc(var(--guide-font-size) - 0.5px);
+  line-height: 1.7;
+}
+
+.scripture-ref-body[hidden] {
+  display: none;
+}
+
+.scripture-ref-body code {
+  font-family: var(--font-ui);
+  font-size: 0.78em;
+  font-weight: 600;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+  padding: 0.05rem 0.34rem;
+  border-radius: 3px;
+}
+
+/* PARALLEL VERSE FOLIO CARD */
+.scripture-reader-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.scripture-chapter-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 1.1rem 1.5rem;
+  background: var(--surface-subtle);
+  border-bottom: 3px double var(--border-strong);
+}
+
+.scripture-chapter-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.scripture-chapter-title::before {
+  content: "✦ ";
+  color: var(--gold);
+  font-size: 0.72em;
+  vertical-align: 0.1em;
+}
+
+.scripture-chapter-meta {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.scripture-col-heads {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.scripture-col-heads.single {
+  grid-template-columns: 1fr;
+}
+
+.scripture-col-head {
+  padding: 0.52rem 1.45rem;
+  font-family: var(--font-ui);
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.scripture-col-head.kjv {
+  color: var(--rubric);
+  background: var(--surface);
+}
+
+.scripture-col-head.bsb {
+  color: var(--muted);
+  background: var(--surface-subtle);
+  border-left: 1px solid var(--border);
+}
+
+.scripture-col-heads.single .scripture-col-head.bsb {
+  border-left: none;
+}
+
+.verse-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.verse-row:last-child {
+  border-bottom: none;
+}
+
+.scripture-verses[data-mode="kjv"] .verse-row,
+.scripture-verses[data-mode="bsb"] .verse-row {
+  grid-template-columns: 1fr;
+}
+
+.scripture-verses[data-mode="kjv"] .verse-cell-bsb,
+.scripture-verses[data-mode="bsb"] .verse-cell-kjv {
+  display: none;
+}
+
+.verse-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding: 0.82rem 1.45rem;
+  min-width: 0;
+}
+
+.verse-cell-kjv {
+  background: var(--surface);
+  font-family: var(--font-serif);
+  font-size: var(--guide-font-size);
+  line-height: 1.7;
+  color: var(--text-strong);
+}
+
+.verse-cell-bsb {
+  background: var(--surface-subtle);
+  border-left: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: calc(var(--guide-font-size) - 2px);
+  line-height: 1.62;
+  color: var(--text);
+}
+
+.scripture-verses[data-mode="bsb"] .verse-cell-bsb {
+  border-left: none;
+  background: var(--surface);
+}
+
+.verse-num {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--rubric);
+  min-width: 1.55rem;
+  text-align: right;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.verse-num-bsb {
+  color: var(--subtle);
+}
+
+.verse-label-mobile {
+  display: none;
+  font-family: var(--font-ui);
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--subtle);
+  flex-shrink: 0;
+}
+
+.verse-text-wrap {
+  min-width: 0;
+}
+
+.verse-row.is-theme-verse .verse-cell-kjv {
+  background: var(--gold-soft);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.verse-row.is-theme-verse .verse-cell-bsb {
+  background: #f1e5c8;
+}
+
+.theme-verse-tag {
+  display: inline-block;
+  margin-right: 0.45rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 3px;
+  border: 1px solid var(--gold-border);
+  background: var(--surface);
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  vertical-align: 0.12em;
+}
+
+.scripture-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.45rem;
+  background: var(--surface-subtle);
+  border-top: 3px double var(--border-strong);
 }
 
 /* =========================================================
@@ -1859,14 +2274,14 @@ label {
   .view-tabs {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .view-tab {
     min-height: 40px;
-    padding: 0.45rem 0.4rem;
+    padding: 0.45rem 0.3rem;
     text-align: center;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
   }
 
   .member-strip {
@@ -1946,6 +2361,45 @@ label {
     padding: 0.82rem 0.95rem;
   }
 
+  /* Parallel Scripture Reader stacks verse-by-verse on mobile */
+  .scripture-nav-label {
+    min-width: 100%;
+  }
+
+  .scripture-col-heads {
+    display: none;
+  }
+
+  .verse-row {
+    grid-template-columns: 1fr;
+  }
+
+  .verse-cell {
+    padding: 0.72rem 1rem;
+  }
+
+  .verse-cell-bsb {
+    border-left: none;
+    border-top: 1px dashed var(--border);
+    padding-top: 0.58rem;
+    padding-bottom: 0.74rem;
+  }
+
+  .scripture-verses[data-mode="parallel"] .verse-num-bsb {
+    display: none;
+  }
+
+  .scripture-verses[data-mode="parallel"] .verse-label-mobile {
+    display: inline-block;
+    min-width: 1.55rem;
+    text-align: right;
+  }
+
+  .scripture-verses[data-mode="bsb"] .verse-cell-bsb {
+    border-top: none;
+    padding-top: 0.72rem;
+  }
+
   .quiz-option-btn {
     min-height: 48px;
   }
@@ -1969,6 +2423,10 @@ label {
 
   .workspace-panel {
     padding: 0.75rem 0.7rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .view-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .card {
@@ -2006,6 +2464,37 @@ label {
 
   .guide-article {
     padding: 1.15rem 0.98rem 1.85rem;
+  }
+
+  .scripture-toolbar-card,
+  .scripture-ref-card {
+    padding: 0.92rem 1rem;
+  }
+
+  .scripture-actions,
+  .scripture-segmented {
+    width: 100%;
+  }
+
+  .scripture-actions a.btn {
+    flex: 1;
+  }
+
+  .scripture-segmented {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+
+  .scripture-seg-btn {
+    min-height: 36px;
+    padding: 0.3rem 0.4rem;
+    text-align: center;
+  }
+
+  .scripture-chapter-banner,
+  .scripture-footer-nav {
+    padding: 0.9rem 1rem;
   }
 
   .quiz-header-card {
@@ -2055,6 +2544,9 @@ label {
   .workspace-toolbar,
   .member-strip,
   .guides-toolbar-card,
+  .scripture-toolbar-card,
+  .scripture-footer-nav,
+  .chapter-read-btn,
   .status-banner,
   .back-to-top-btn {
     display: none !important;
