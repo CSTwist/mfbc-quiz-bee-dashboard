@@ -2471,16 +2471,8 @@ label {
     padding: 0.92rem 1rem;
   }
 
-  .scripture-actions,
   .scripture-segmented {
     width: 100%;
-  }
-
-  .scripture-actions a.btn {
-    flex: 1;
-  }
-
-  .scripture-segmented {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;

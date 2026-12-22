@@ -85,7 +85,6 @@ const els = {
   scriptureSubtitle: document.getElementById("scripture-subtitle"),
   scriptureFontDecBtn: document.getElementById("scripture-font-dec-btn"),
   scriptureFontIncBtn: document.getElementById("scripture-font-inc-btn"),
-  scriptureNivLink: document.getElementById("scripture-niv-link"),
   scriptureScopeGroup: document.getElementById("scripture-scope-group"),
   scriptureModeGroup: document.getElementById("scripture-mode-group"),
   scriptureNav: document.getElementById("scripture-nav"),
@@ -565,8 +564,6 @@ async function renderScripture() {
 
   els.scriptureTitleHeading.textContent = `${chapterLabel} — KJV & BSB Parallel`;
   els.scriptureSubtitle.textContent = "Official KJV side by side with BSB (modern plain English)";
-  els.scriptureNivLink.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(chapterLabel)}&version=KJV;NIV`;
-  els.scriptureNivLink.title = `Compare ${chapterLabel} in KJV and NIV on BibleGateway`;
 
   els.scriptureScopeGroup.querySelectorAll("[data-scripture-scope]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.scriptureScope === session.scope));
