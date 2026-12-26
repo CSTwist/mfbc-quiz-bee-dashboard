@@ -65,4 +65,21 @@ for (const file of jsFiles) {
   execFileSync(process.execPath, ["--check", full], { stdio: "pipe" });
 }
 
-console.log(`BUMPED_VERSION=${version} files=${["version.json", "index.html", "js/config.js", ...touchedJs].join(",")}`);
+// 5. Update SW_VERSION in sw.js and syntax-check it
+const swPath = path.join(DASHBOARD_DIR, "sw.js");
+const extraTouched = [];
+if (fs.existsSync(swPath)) {
+  const swOriginal = fs.readFileSync(swPath, "utf8");
+  if (!/const SW_VERSION = "[^"]+";/.test(swOriginal)) {
+    throw new Error("Could not find SW_VERSION constant in sw.js");
+  }
+  const swStamped = swOriginal.replace(
+    /const SW_VERSION = "[^"]+";/,
+    `const SW_VERSION = "${version}";`
+  );
+  fs.writeFileSync(swPath, swStamped, "utf8");
+  execFileSync(process.execPath, ["--check", swPath], { stdio: "pipe" });
+  extraTouched.push("sw.js");
+}
+
+console.log(`BUMPED_VERSION=${version} files=${["version.json", "index.html", "js/config.js", ...touchedJs, ...extraTouched].join(",")}`);

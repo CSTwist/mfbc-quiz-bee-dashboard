@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b2017"/>
+      <stop offset="55%" stop-color="#211913"/>
+      <stop offset="100%" stop-color="#17110d"/>
+    </linearGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="472" y2="472">
+      <stop offset="0%" stop-color="#ebd089"/>
+      <stop offset="50%" stop-color="#c89a38"/>
+      <stop offset="100%" stop-color="#9f7119"/>
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f3e7ce"/>
+      <stop offset="82%" stop-color="#fcf8ef"/>
+      <stop offset="100%" stop-color="#e3d3b1"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e0cfa9"/>
+      <stop offset="18%" stop-color="#fcf8ef"/>
+      <stop offset="100%" stop-color="#f2e5c9"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a82c25"/>
+      <stop offset="100%" stop-color="#7c1d18"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed leather background for Android adaptive mask -->
+  <rect width="512" height="512" fill="url(#leather)"/>
+
+  <!-- Artwork scaled safely inside the central 76% maskable safe zone -->
+  <g transform="translate(61.44, 61.44) scale(0.76)">
+    <circle cx="256" cy="256" r="236" fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.65"/>
+    <circle cx="256" cy="212" r="118" fill="#c89a38" opacity="0.09"/>
+
+    <g>
+      <path d="M104 166 C158 148, 214 152, 256 176 C298 152, 354 148, 408 166 L418 320 C360 302, 302 306, 256 328 C210 306, 152 302, 94 320 Z" fill="#4e3722" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M114 156 C164 139, 215 144, 256 168 L256 312 C214 290, 162 287, 106 304 Z" fill="url(#pageL)" stroke="#c89a38" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M398 156 C348 139, 297 144, 256 168 L256 312 C298 290, 350 287, 406 304 Z" fill="url(#pageR)" stroke="#c89a38" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="256" y1="168" x2="256" y2="314" stroke="#8b6b3e" stroke-width="3" opacity="0.65"/>
+      <g stroke="#7d6447" stroke-width="4.5" stroke-linecap="round" opacity="0.48">
+        <line x1="138" y1="184" x2="228" y2="192"/>
+        <line x1="135" y1="208" x2="228" y2="215"/>
+        <line x1="132" y1="232" x2="226" y2="238"/>
+        <line x1="130" y1="256" x2="216" y2="260"/>
+      </g>
+      <g stroke="#7d6447" stroke-width="4.5" stroke-linecap="round" opacity="0.48">
+        <line x1="284" y1="192" x2="374" y2="184"/>
+        <line x1="284" y1="215" x2="377" y2="208"/>
+        <line x1="286" y1="238" x2="380" y2="232"/>
+        <line x1="296" y1="260" x2="382" y2="256"/>
+      </g>
+      <path d="M244 306 L268 306 L268 356 L256 344 L244 356 Z" fill="url(#ribbon)" stroke="#e5c16c" stroke-width="1.5"/>
+    </g>
+
+    <g stroke="url(#gold)" stroke-width="7" stroke-linecap="round">
+      <line x1="256" y1="84" x2="256" y2="128"/>
+      <line x1="240" y1="100" x2="272" y2="100"/>
+    </g>
+
+    <line x1="126" y1="378" x2="226" y2="378" stroke="url(#gold)" stroke-width="2.5" opacity="0.7"/>
+    <polygon points="256,371 263,378 256,385 249,378" fill="url(#gold)"/>
+    <line x1="286" y1="378" x2="386" y2="378" stroke="url(#gold)" stroke-width="2.5" opacity="0.7"/>
+
+    <text x="256" y="434" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" letter-spacing="8" fill="url(#gold)">MFBC</text>
+  </g>
+</svg>

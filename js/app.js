@@ -1,19 +1,22 @@
-import { APP_VERSION, TEAM_MEMBERS, PROGRESS_STORAGE_KEY } from "./config.js?v=20261223-001502";
-import { DAYS, TASKS } from "./tasks-data.js?v=20261223-001502";
-import { QUIZZES } from "./quiz-data.js?v=20261223-001502";
+import { APP_VERSION, TEAM_MEMBERS, PROGRESS_STORAGE_KEY } from "./config.js?v=20261226-100136";
+import { DAYS, TASKS } from "./tasks-data.js?v=20261226-100136";
+import { QUIZZES } from "./quiz-data.js?v=20261226-100136";
 import {
   loadLocalProgress,
+  getPendingTaskSyncCount,
   fetchRemoteProgress,
   updateTaskProgress,
   subscribeToProgress,
   subscribeToPresence,
+  loadCachedMessages,
+  saveCachedMessages,
   fetchRecentMessages,
   sendTeamMessage,
   setMessagePinned,
   toggleMessageReaction,
   subscribeToMessages
-} from "./sync.js?v=20261223-001502";
-import { renderMarkdown, renderInlineMarkdown } from "./markdown.js?v=20261223-001502";
+} from "./sync.js?v=20261226-100136";
+import { renderMarkdown, renderInlineMarkdown } from "./markdown.js?v=20261226-100136";
 
 const APP_VERSION_STORAGE_KEY = "keswick26_app_version";
 const AUTO_RELOAD_TARGET_KEY = "keswick26_auto_reload_target";
@@ -21,6 +24,10 @@ const AUTO_RELOAD_AT_KEY = "keswick26_auto_reload_at";
 const FONT_SIZE_KEY = "keswick26_guide_font_px";
 const SESSION_MEMBER_KEY = "keswick26_session_member";
 const CHAT_MUTE_KEY = "keswick26_chat_muted";
+const LAST_VIEW_KEY = "keswick26_last_view_v1";
+const SCRIPTURE_SESSIONS_KEY = "keswick26_scripture_sessions_v1";
+const QUIZ_SESSIONS_KEY = "keswick26_quiz_sessions_v1";
+const OFFLINE_READY_TOAST_KEY = "keswick26_offline_ready_ver";
 
 /**
  * Safely validates client storage across version upgrades so stale or
@@ -53,6 +60,13 @@ function sanitizeClientStorage() {
     const mutedRaw = localStorage.getItem(CHAT_MUTE_KEY);
     if (mutedRaw !== null && mutedRaw !== "true" && mutedRaw !== "false") {
       localStorage.removeItem(CHAT_MUTE_KEY);
+    }
+  } catch {}
+
+  try {
+    const savedLocal = localStorage.getItem(SESSION_MEMBER_KEY);
+    if (savedLocal && !TEAM_MEMBERS.some((m) => m.name === savedLocal)) {
+      localStorage.removeItem(SESSION_MEMBER_KEY);
     }
   } catch {}
 
@@ -125,11 +139,128 @@ function getSavedChatMuted() {
 
 function getSavedSessionMember() {
   try {
-    const saved = sessionStorage.getItem(SESSION_MEMBER_KEY);
-    return TEAM_MEMBERS.some((m) => m.name === saved) ? saved : null;
+    const savedLocal = localStorage.getItem(SESSION_MEMBER_KEY);
+    if (TEAM_MEMBERS.some((m) => m.name === savedLocal)) {
+      return savedLocal;
+    }
+    // Seamless migration from older sessionStorage-only builds
+    const savedSession = sessionStorage.getItem(SESSION_MEMBER_KEY);
+    if (TEAM_MEMBERS.some((m) => m.name === savedSession)) {
+      localStorage.setItem(SESSION_MEMBER_KEY, savedSession);
+      return savedSession;
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+function loadSavedLastView() {
+  try {
+    const raw = localStorage.getItem(LAST_VIEW_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    const member = TEAM_MEMBERS.some((m) => m.name === parsed.member) ? parsed.member : null;
+    const view = ["home", "tracker", "guides", "scripture", "quiz"].includes(parsed.view) ? parsed.view : null;
+    const day = Number.isInteger(parsed.day) && parsed.day >= 1 && parsed.day <= DAYS.length ? parsed.day : null;
+    return { member, view, day };
+  } catch {
+    return null;
+  }
+}
+
+function saveLastView() {
+  try {
+    localStorage.setItem(
+      LAST_VIEW_KEY,
+      JSON.stringify({
+        member: state.selectedMember,
+        view: state.activeView,
+        day: state.selectedDay
+      })
+    );
+  } catch {}
+}
+
+function loadSavedScriptureSessions() {
+  const map = new Map();
+  try {
+    const raw = localStorage.getItem(SCRIPTURE_SESSIONS_KEY);
+    if (!raw) return map;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return map;
+    for (const [memberName, s] of Object.entries(parsed)) {
+      if (!TEAM_MEMBERS.some((m) => m.name === memberName) || !s || typeof s !== "object") continue;
+      map.set(memberName, {
+        scope: s.scope === "all" ? "all" : "assigned",
+        chapterKey: typeof s.chapterKey === "string" && s.chapterKey ? s.chapterKey : "GAL:1",
+        mode: ["kjv", "parallel", "bsb"].includes(s.mode) ? s.mode : "parallel",
+        refOpen: typeof s.refOpen === "boolean" ? s.refOpen : true
+      });
+    }
+  } catch {}
+  return map;
+}
+
+function saveScriptureSessions() {
+  try {
+    const obj = {};
+    for (const [memberName, session] of state.scriptureSessions.entries()) {
+      obj[memberName] = {
+        scope: session.scope,
+        chapterKey: session.chapterKey,
+        mode: session.mode,
+        refOpen: Boolean(session.refOpen)
+      };
+    }
+    localStorage.setItem(SCRIPTURE_SESSIONS_KEY, JSON.stringify(obj));
+  } catch {}
+}
+
+function loadSavedQuizSessions() {
+  const map = new Map();
+  try {
+    const raw = localStorage.getItem(QUIZ_SESSIONS_KEY);
+    if (!raw) return map;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return map;
+    for (const [memberName, s] of Object.entries(parsed)) {
+      if (!TEAM_MEMBERS.some((m) => m.name === memberName) || !s || typeof s !== "object") continue;
+      if (!Array.isArray(s.pool) || s.pool.length === 0) continue;
+      const validPool = s.pool.every(
+        (q) => q && typeof q.id === "string" && Array.isArray(q.options) && q.options.length >= 2 && typeof q.answer === "number"
+      );
+      if (!validPool) continue;
+      const safeIndex = Math.max(0, Math.min(s.pool.length - 1, Number(s.index) || 0));
+      map.set(memberName, {
+        pool: s.pool,
+        filter: ["All", "Easy", "Average", "Difficult"].includes(s.filter) ? s.filter : "All",
+        isFullRun: Boolean(s.isFullRun),
+        index: safeIndex,
+        answers: s.answers && typeof s.answers === "object" && !Array.isArray(s.answers) ? s.answers : {},
+        finished: Boolean(s.finished)
+      });
+    }
+  } catch {}
+  return map;
+}
+
+function saveQuizSessions() {
+  try {
+    const obj = {};
+    for (const [memberName, session] of state.quizSessions.entries()) {
+      obj[memberName] = {
+        pool: session.pool,
+        filter: session.filter,
+        isFullRun: Boolean(session.isFullRun),
+        index: session.index,
+        answers: session.answers,
+        finished: Boolean(session.finished)
+      };
+    }
+    localStorage.setItem(QUIZ_SESSIONS_KEY, JSON.stringify(obj));
+  } catch {}
 }
 
 function detectInitialBlitzDay() {
@@ -154,13 +285,18 @@ const state = {
   selectedMember: null,
   sessionMember: getSavedSessionMember(),
   onlineMembers: [],
+  isOnline: typeof navigator === "undefined" ? true : navigator.onLine !== false,
+  pendingSyncCount: getPendingTaskSyncCount(),
+  offlineReady: false,
+  offlineReadyVersion: null,
+  offlineSyncToastShown: false,
   selectedDay: detectInitialBlitzDay(),
   hideCompleted: false,
   guideFontSize: getSavedFontSize(),
   guideCache: new Map(),
   scriptureData: null,
-  scriptureSessions: new Map(),
-  quizSessions: new Map(),
+  scriptureSessions: loadSavedScriptureSessions(),
+  quizSessions: loadSavedQuizSessions(),
   chatOpen: false,
   chatMuted: getSavedChatMuted(),
   chatMessages: [],
@@ -179,7 +315,11 @@ const state = {
 };
 
 let presenceClient = null;
+let progressSub = null;
+let messagesSub = null;
 let chatAudioCtx = null;
+let deferredInstallPrompt = null;
+let swRegistration = null;
 
 // DOM Elements
 const els = {
@@ -190,13 +330,27 @@ const els = {
   updateReloadBtn: document.getElementById("update-reload-btn"),
   workspaceInner: document.querySelector(".workspace-inner"),
 
+  offlineStatusPill: document.getElementById("offline-status-pill"),
+  offlineStatusText: document.getElementById("offline-status-text"),
+  installAppBtn: document.getElementById("install-app-btn"),
+
   presenceBar: document.getElementById("presence-bar"),
   presenceTrigger: document.getElementById("presence-trigger"),
   presenceStack: document.getElementById("presence-stack"),
   presencePopover: document.getElementById("presence-popover"),
+  presencePopoverTitle: document.getElementById("presence-popover-title"),
   presenceCount: document.getElementById("presence-count"),
   presenceList: document.getElementById("presence-list"),
+  presenceOfflineMeta: document.getElementById("presence-offline-meta"),
+  presenceOfflineDot: document.getElementById("presence-offline-dot"),
+  presenceOfflineText: document.getElementById("presence-offline-text"),
   switchPersonBtn: document.getElementById("switch-person-btn"),
+
+  installGuideModal: document.getElementById("install-guide-modal"),
+  installGuideTitle: document.getElementById("install-guide-title"),
+  installGuideLead: document.getElementById("install-guide-lead"),
+  installGuideSteps: document.getElementById("install-guide-steps"),
+  installGuideCloseBtn: document.getElementById("install-guide-close-btn"),
 
   identityModal: document.getElementById("identity-modal"),
   identityForm: document.getElementById("identity-form"),
@@ -217,6 +371,8 @@ const els = {
   chatPinnedDrawer: document.getElementById("chat-pinned-drawer"),
   chatPinnedList: document.getElementById("chat-pinned-list"),
   chatMessages: document.getElementById("chat-messages"),
+  chatOfflineNotice: document.getElementById("chat-offline-notice"),
+  chatComposerWrap: document.getElementById("chat-composer-wrap"),
   chatEmojiPicker: document.getElementById("chat-emoji-picker"),
   chatEmojiTabs: document.getElementById("chat-emoji-tabs"),
   chatEmojiGrid: document.getElementById("chat-emoji-grid"),
@@ -364,6 +520,218 @@ function closeIdentityModal() {
   document.body.classList.remove("modal-open");
 }
 
+/* =========================================================
+   PWA INSTALL, SERVICE WORKER & CONNECTIVITY STATUS
+   ========================================================= */
+
+function isStandaloneDisplayMode() {
+  try {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isIosSafari() {
+  const ua = navigator.userAgent || "";
+  const isIos =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  return isIos && isSafari;
+}
+
+function updateInstallButtonVisibility() {
+  if (!els.installAppBtn) return;
+  if (isStandaloneDisplayMode()) {
+    els.installAppBtn.hidden = true;
+    return;
+  }
+  const canShow = Boolean(deferredInstallPrompt) || isIosSafari();
+  els.installAppBtn.hidden = !canShow;
+}
+
+function openInstallGuideModal() {
+  if (!els.installGuideModal) return;
+  closePresencePopover();
+  if (isIosSafari()) {
+    els.installGuideTitle.textContent = "Add to Home Screen";
+    els.installGuideSteps.innerHTML = `
+      <li>Tap the <strong>Share</strong> button (<span class="install-icon-inline" aria-hidden="true">⎋</span>) at the bottom or top of Safari.</li>
+      <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+      <li>Tap <strong>Add</strong> in the upper-right corner — then open <strong>MFBC Quiz Bee</strong> anytime, even offline.</li>
+    `;
+  } else {
+    els.installGuideTitle.textContent = "Install for Offline Study";
+    els.installGuideSteps.innerHTML = `
+      <li>Open your browser’s menu or click the <strong>Install</strong> icon in the address bar.</li>
+      <li>Choose <strong>Install MFBC Quiz Bee</strong> (or <strong>Add to Home Screen</strong>).</li>
+      <li>Launch the installed app anytime to study your guides, Scripture, quizzes, and PDFs offline.</li>
+    `;
+  }
+  els.installGuideModal.hidden = false;
+  document.body.classList.add("modal-open");
+  requestAnimationFrame(() => els.installGuideCloseBtn && els.installGuideCloseBtn.focus());
+}
+
+function closeInstallGuideModal() {
+  if (!els.installGuideModal) return;
+  els.installGuideModal.hidden = true;
+  if (els.identityModal.hidden) {
+    document.body.classList.remove("modal-open");
+  }
+}
+
+async function handleInstallButtonClick() {
+  if (deferredInstallPrompt) {
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    updateInstallButtonVisibility();
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        showToast("Installing MFBC Quiz Bee for offline study…", "success");
+      }
+    } catch {
+      openInstallGuideModal();
+    }
+    return;
+  }
+  openInstallGuideModal();
+}
+
+function updateConnectivityUi() {
+  const offline = !state.isOnline;
+  const pending = state.pendingSyncCount;
+
+  if (els.offlineStatusPill && els.offlineStatusText) {
+    if (offline) {
+      els.offlineStatusPill.hidden = false;
+      els.offlineStatusPill.classList.remove("is-syncing");
+      els.offlineStatusText.textContent =
+        pending > 0 ? `Offline · ${pending} pending` : "Offline";
+    } else if (pending > 0) {
+      els.offlineStatusPill.hidden = false;
+      els.offlineStatusPill.classList.add("is-syncing");
+      els.offlineStatusText.textContent = `Syncing ${pending}…`;
+    } else {
+      els.offlineStatusPill.hidden = true;
+      els.offlineStatusPill.classList.remove("is-syncing");
+    }
+  }
+
+  if (els.presenceOfflineDot && els.presenceOfflineText) {
+    els.presenceOfflineDot.classList.toggle("is-ready", state.offlineReady && !offline);
+    els.presenceOfflineDot.classList.toggle("is-offline", offline);
+    if (offline) {
+      els.presenceOfflineText.textContent =
+        pending > 0
+          ? `Offline mode · ${pending} task update${pending === 1 ? "" : "s"} queued to sync`
+          : state.offlineReady
+            ? "Offline mode · Guides, Scripture, quiz & PDFs ready"
+            : "Offline mode · Local study files active";
+    } else if (state.offlineReady) {
+      els.presenceOfflineText.textContent =
+        pending > 0
+          ? `Offline study ready · Syncing ${pending} update${pending === 1 ? "" : "s"}…`
+          : "Offline study ready ✓ (Guides, Scripture, quiz & PDFs)";
+    } else if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      els.presenceOfflineText.textContent = "Saving guides, Scripture & PDFs for offline…";
+    } else {
+      els.presenceOfflineText.textContent = "Online";
+    }
+  }
+
+  if (els.chatPanel) {
+    els.chatPanel.classList.toggle("is-offline", offline);
+  }
+  if (els.chatOfflineNotice) {
+    els.chatOfflineNotice.hidden = !offline;
+  }
+  if (els.chatInput) {
+    els.chatInput.disabled = offline;
+    els.chatInput.placeholder = offline ? "Offline — reconnect to send a message…" : "Message the team…";
+  }
+  if (els.chatEmojiBtn) {
+    els.chatEmojiBtn.disabled = offline;
+    if (offline && state.chatEmojiOpen) {
+      setEmojiPickerOpen(false);
+    }
+  }
+  if (els.chatSendBtn) {
+    els.chatSendBtn.disabled = offline || state.chatSending || !els.chatInput.value.trim();
+  }
+}
+
+function handleOfflineReadySignal(payload, { announce = false } = {}) {
+  const ready = Boolean(payload && payload.ready !== false);
+  state.offlineReady = ready;
+  if (payload && payload.version) {
+    state.offlineReadyVersion = payload.version;
+  }
+  updateConnectivityUi();
+
+  if (announce && ready && payload && payload.version) {
+    try {
+      const lastAnnounced = localStorage.getItem(OFFLINE_READY_TOAST_KEY);
+      if (lastAnnounced !== payload.version) {
+        localStorage.setItem(OFFLINE_READY_TOAST_KEY, payload.version);
+        showToast("Ready for offline study — all guides, Scripture, quiz & PDFs saved.", "success");
+      }
+    } catch {}
+  }
+}
+
+function requestOfflineStatusFromSw() {
+  if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+  try {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = (event) => {
+      if (event.data && event.data.type === "OFFLINE_STATUS") {
+        handleOfflineReadySignal(event.data, { announce: false });
+      }
+    };
+    navigator.serviceWorker.controller.postMessage({ type: "GET_OFFLINE_STATUS" }, [channel.port2]);
+  } catch {}
+}
+
+function registerServiceWorker() {
+  if (window.location.protocol === "file:" || !("serviceWorker" in navigator)) {
+    updateConnectivityUi();
+    return;
+  }
+
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    const data = event.data || {};
+    if (data.type === "OFFLINE_READY") {
+      handleOfflineReadySignal({ ...data, ready: true }, { announce: true });
+    } else if (data.type === "OFFLINE_STATUS") {
+      handleOfflineReadySignal(data, { announce: false });
+    }
+  });
+
+  navigator.serviceWorker.register("./sw.js", { scope: "./" })
+    .then((reg) => {
+      swRegistration = reg;
+      if (navigator.serviceWorker.controller) {
+        requestOfflineStatusFromSw();
+      }
+    })
+    .catch(() => {
+      updateConnectivityUi();
+    });
+
+  navigator.serviceWorker.ready
+    .then(() => {
+      requestOfflineStatusFromSw();
+    })
+    .catch(() => {});
+}
+
 function setPresencePopoverOpen(open) {
   els.presencePopover.hidden = !open;
   els.presenceTrigger.setAttribute("aria-expanded", String(open));
@@ -379,33 +747,43 @@ function renderPresence() {
     return;
   }
 
-  const onlineSet = new Set(state.onlineMembers);
-  onlineSet.add(state.sessionMember);
+  const offline = !state.isOnline;
+  const visibleMembers = offline
+    ? [getMemberObj(state.sessionMember)]
+    : (() => {
+        const onlineSet = new Set(state.onlineMembers);
+        onlineSet.add(state.sessionMember);
+        return TEAM_MEMBERS.filter((m) => onlineSet.has(m.name));
+      })();
 
-  const orderedOnline = TEAM_MEMBERS.filter((m) => onlineSet.has(m.name));
   els.presenceBar.hidden = false;
   els.presenceTrigger.setAttribute(
     "aria-label",
-    `${orderedOnline.length} online: ${orderedOnline.map((m) => m.name).join(", ")}`
+    offline
+      ? `${state.sessionMember} (Offline) — open menu to switch person`
+      : `${visibleMembers.length} online: ${visibleMembers.map((m) => m.name).join(", ")}`
   );
 
-  els.presenceStack.innerHTML = orderedOnline.map((m) => {
+  els.presenceStack.innerHTML = visibleMembers.map((m) => {
     const isMe = m.name === state.sessionMember;
     return `
       <span
-        class="presence-avatar${isMe ? " is-self" : ""}"
+        class="presence-avatar${isMe ? " is-self" : ""}${offline ? " is-offline" : ""}"
         style="--badge-bg: ${m.badgeColor}"
-        title="${m.name}${isMe ? " (You)" : ""} · Online"
+        title="${m.name}${isMe ? " (You)" : ""} · ${offline ? "Offline" : "Online"}"
         aria-hidden="true"
       >${m.monogram}</span>
     `;
   }).join("");
 
-  els.presenceCount.textContent = String(orderedOnline.length);
-  if (els.chatOnlineMeta) {
-    els.chatOnlineMeta.textContent = `${orderedOnline.length} online`;
+  if (els.presencePopoverTitle) {
+    els.presencePopoverTitle.textContent = offline ? "Offline Mode" : "Online Now";
   }
-  els.presenceList.innerHTML = orderedOnline.map((m) => {
+  els.presenceCount.textContent = offline ? "Offline" : String(visibleMembers.length);
+  if (els.chatOnlineMeta) {
+    els.chatOnlineMeta.textContent = offline ? "Offline · read-only" : `${visibleMembers.length} online`;
+  }
+  els.presenceList.innerHTML = visibleMembers.map((m) => {
     const isMe = m.name === state.sessionMember;
     return `
       <li class="presence-list-item">
@@ -413,18 +791,21 @@ function renderPresence() {
           <span class="presence-avatar-sm" style="--badge-bg: ${m.badgeColor}" aria-hidden="true">${m.monogram}</span>
           <span class="presence-list-name">${m.name}${isMe ? ' <span class="presence-you">(You)</span>' : ""}</span>
         </span>
-        <span class="presence-status-pill">
+        <span class="presence-status-pill${offline ? " is-offline" : ""}">
           <span class="presence-online-dot" aria-hidden="true"></span>
-          Online
+          ${offline ? "Offline" : "Online"}
         </span>
       </li>
     `;
   }).join("");
+
+  updateConnectivityUi();
 }
 
 function startOrUpdatePresence(memberName) {
   state.sessionMember = memberName;
   try {
+    localStorage.setItem(SESSION_MEMBER_KEY, memberName);
     sessionStorage.setItem(SESSION_MEMBER_KEY, memberName);
   } catch {}
 
@@ -828,13 +1209,54 @@ function setChatOpen(open) {
     closePresencePopover();
     markChatAsRead();
     renderChatMessages({ stickToBottom: true });
-    requestAnimationFrame(() => els.chatInput.focus());
+    if (state.isOnline) {
+      requestAnimationFrame(() => els.chatInput.focus());
+    }
   } else {
     setEmojiPickerOpen(false);
     state.chatPinnedOpen = false;
     state.chatActiveMsgId = null;
     state.chatReactPickerMsgId = null;
   }
+}
+
+function serializeChatReactions() {
+  const reactions = [];
+  for (const [messageId, emojiMap] of state.chatReactions.entries()) {
+    for (const [emoji, members] of emojiMap.entries()) {
+      for (const member of members) {
+        reactions.push({ message_id: messageId, member, emoji });
+      }
+    }
+  }
+  return reactions;
+}
+
+function persistChatCacheFromState() {
+  saveCachedMessages({
+    messages: state.chatMessages,
+    pinnedMessages: state.chatPinnedMessages,
+    reactions: serializeChatReactions()
+  });
+}
+
+function hydrateChatFromCache() {
+  const cached = loadCachedMessages();
+  if (!cached || (cached.messages.length === 0 && cached.pinnedMessages.length === 0)) return;
+  state.chatMessages = [];
+  state.chatMessageIds.clear();
+  for (const m of cached.messages) {
+    const normalized = { ...m, id: Number(m.id) };
+    state.chatMessageIds.add(normalized.id);
+    state.chatMessages.push(normalized);
+  }
+  state.chatPinnedMessages = (cached.pinnedMessages || []).map((m) => ({ ...m, id: Number(m.id) }));
+  state.chatReactions.clear();
+  for (const r of cached.reactions || []) {
+    addReactionToState(r.message_id, r.member, r.emoji);
+  }
+  recomputeChatUnread();
+  renderChatMessages({ stickToBottom: state.chatOpen });
 }
 
 function appendIncomingMessage(msg, { isLive = false } = {}) {
@@ -847,6 +1269,7 @@ function appendIncomingMessage(msg, { isLive = false } = {}) {
     const dropped = state.chatMessages.shift();
     if (dropped) state.chatMessageIds.delete(Number(dropped.id));
   }
+  persistChatCacheFromState();
 
   const isFromTeammate = state.sessionMember && normalized.sender !== state.sessionMember;
   if (state.chatOpen) {
@@ -875,11 +1298,16 @@ function applyMessageUpdate(updatedRow) {
     existing.pinned_at = updatedRow.pinned_at || null;
   }
   upsertPinnedMessageState({ ...(existing || {}), ...updatedRow, id });
+  persistChatCacheFromState();
   renderChatMessages({ stickToBottom: false });
 }
 
 async function handleToggleReaction(messageId, emoji) {
   if (!state.sessionMember) return;
+  if (!state.isOnline) {
+    showToast("You're offline — reconnect to react to messages.", "info");
+    return;
+  }
   const id = Number(messageId);
   const emojiMap = state.chatReactions.get(id);
   const currentlyActive = Boolean(emojiMap && emojiMap.has(emoji) && emojiMap.get(emoji).has(state.sessionMember));
@@ -907,11 +1335,17 @@ async function handleToggleReaction(messageId, emoji) {
     else removeReactionFromState(id, state.sessionMember, emoji);
     renderChatMessages({ stickToBottom: false });
     showToast(`Could not update reaction (${result.error})`, "error");
+    return;
   }
+  persistChatCacheFromState();
 }
 
 async function handleTogglePin(messageId, explicitNextPinned = null) {
   if (!state.sessionMember) return;
+  if (!state.isOnline) {
+    showToast("You're offline — reconnect to pin or unpin messages.", "info");
+    return;
+  }
   const id = Number(messageId);
   const msg =
     state.chatMessages.find((m) => Number(m.id) === id) ||
@@ -944,7 +1378,12 @@ async function handleTogglePin(messageId, explicitNextPinned = null) {
 
 async function syncInitialMessages() {
   const result = await fetchRecentMessages(100);
-  if (!result.ok) return;
+  if (!result.ok) {
+    if (state.chatMessages.length === 0 && (result.messages.length > 0 || result.pinnedMessages.length > 0)) {
+      hydrateChatFromCache();
+    }
+    return;
+  }
   state.chatMessages = [];
   state.chatMessageIds.clear();
   for (const m of result.messages) {
@@ -996,6 +1435,10 @@ function showUpdateBanner(message) {
 }
 
 function performCacheBustedReload(targetVersion) {
+  if (!state.isOnline) {
+    showToast("You're offline — updates will apply once you reconnect.", "info");
+    return;
+  }
   const url = new URL(window.location.href);
   url.searchParams.set("v", String(targetVersion || Date.now()));
   url.searchParams.delete("recover");
@@ -1018,7 +1461,7 @@ function canAutoReloadForVersion(targetVersion) {
 }
 
 function maybeApplyDeferredUpdate() {
-  if (!state.pendingUpdateVersion || isUserBusyForReload()) return;
+  if (!state.isOnline || !state.pendingUpdateVersion || isUserBusyForReload()) return;
   const target = state.pendingUpdateVersion;
   if (canAutoReloadForVersion(target)) {
     state.pendingUpdateVersion = null;
@@ -1030,13 +1473,17 @@ function maybeApplyDeferredUpdate() {
 }
 
 async function checkForDashboardUpdate() {
-  if (window.location.protocol === "file:") return;
+  if (window.location.protocol === "file:" || !state.isOnline) return;
   try {
     const res = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return;
     const data = await res.json();
     const remoteVersion = data && typeof data.version === "string" ? data.version.trim() : "";
     if (!remoteVersion || remoteVersion === APP_VERSION) return;
+
+    if (swRegistration && typeof swRegistration.update === "function") {
+      swRegistration.update().catch(() => {});
+    }
 
     state.pendingUpdateVersion = remoteVersion;
     if (isUserBusyForReload()) {
@@ -1059,7 +1506,7 @@ async function checkForDashboardUpdate() {
 function autoSizeChatInput() {
   els.chatInput.style.height = "auto";
   els.chatInput.style.height = `${Math.min(els.chatInput.scrollHeight, 96)}px`;
-  els.chatSendBtn.disabled = state.chatSending || !els.chatInput.value.trim();
+  els.chatSendBtn.disabled = !state.isOnline || state.chatSending || !els.chatInput.value.trim();
   if (!els.chatInput.value.trim()) {
     maybeApplyDeferredUpdate();
   }
@@ -1067,6 +1514,10 @@ function autoSizeChatInput() {
 
 async function handleChatSubmit() {
   if (!state.sessionMember || state.chatSending) return;
+  if (!state.isOnline) {
+    showToast("You're offline — reconnect to send messages.", "info");
+    return;
+  }
   const text = els.chatInput.value.trim();
   if (!text) return;
 
@@ -1189,6 +1640,7 @@ function selectDay(dayNum) {
     slide.classList.toggle("is-active", Number(slide.dataset.daySlide) === clamped);
   });
   updateCarouselControls();
+  saveLastView();
 }
 
 function renderDayCarousel() {
@@ -1655,6 +2107,7 @@ function openScriptureChapter(chapterKey) {
   if (!assigned.includes(chapterKey)) {
     session.scope = "all";
   }
+  saveScriptureSessions();
   switchView("scripture");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1689,6 +2142,7 @@ function createQuizSession(memberName, { filter = "All", customPool = null } = {
     finished: false
   };
   state.quizSessions.set(memberName, session);
+  saveQuizSessions();
   return session;
 }
 
@@ -1821,6 +2275,7 @@ function handleQuizOption(optionIdx) {
   if (!currentQ || typeof session.answers[currentQ.id] === "number") return;
 
   session.answers[currentQ.id] = optionIdx;
+  saveQuizSessions();
   renderQuiz();
 }
 
@@ -1831,11 +2286,13 @@ async function handleQuizNext() {
 
   if (session.index + 1 < session.pool.length) {
     session.index += 1;
+    saveQuizSessions();
     renderQuiz();
     return;
   }
 
   session.finished = true;
+  saveQuizSessions();
   renderQuiz();
 
   // Auto-mark this member's Day 4 Quiz task done ONLY when they complete their own full quiz
@@ -1874,11 +2331,12 @@ function switchView(viewName) {
     els.viewScripture.hidden = true;
     els.viewQuiz.hidden = true;
     els.backToTopBtn.hidden = true;
+    saveLastView();
     return;
   }
 
   if (!state.selectedMember) {
-    state.selectedMember = TEAM_MEMBERS[0].name;
+    state.selectedMember = state.sessionMember || TEAM_MEMBERS[0].name;
     renderAll();
   }
 
@@ -1898,6 +2356,7 @@ function switchView(viewName) {
   els.viewScripture.hidden = viewName !== "scripture";
   els.viewQuiz.hidden = viewName !== "quiz";
   els.backToTopBtn.hidden = (viewName !== "guides" && viewName !== "scripture") || window.scrollY <= 360;
+  saveLastView();
 
   if (viewName === "guides") {
     loadSelectedGuide();
@@ -1921,6 +2380,18 @@ function selectMember(memberName) {
 async function syncInitialProgress() {
   const result = await fetchRemoteProgress();
   state.progress = result.state;
+  state.pendingSyncCount =
+    typeof result.pendingCount === "number" ? result.pendingCount : getPendingTaskSyncCount();
+  updateConnectivityUi();
+
+  if (result.flushed > 0) {
+    state.offlineSyncToastShown = false;
+    showToast(
+      `Synced ${result.flushed} offline task update${result.flushed === 1 ? "" : "s"}!`,
+      "success"
+    );
+  }
+
   if (!state.selectedMember) return;
   // Patch all rendered rows in-place without jarring rebuild
   for (const t of TASKS) {
@@ -1937,8 +2408,20 @@ async function handleTaskToggle(taskId, checked) {
   }
   const result = await updateTaskProgress(taskId, checked);
   state.progress = result.state;
+  state.pendingSyncCount =
+    typeof result.pendingCount === "number" ? result.pendingCount : getPendingTaskSyncCount();
   syncTaskRowInPlace(taskId);
+  updateConnectivityUi();
 
+  if (result.queued) {
+    if (!state.offlineSyncToastShown) {
+      state.offlineSyncToastShown = true;
+      showToast("Saved offline — will sync automatically when you're back online.", "info");
+    }
+    return;
+  }
+
+  state.offlineSyncToastShown = false;
   if (!result.ok) {
     showToast(result.error, "error");
   }
@@ -2232,6 +2715,21 @@ function bindEvents() {
     openScriptureChapter(btn.dataset.openScripture);
   });
 
+  // PWA Install button & guide modal
+  if (els.installAppBtn) {
+    els.installAppBtn.addEventListener("click", () => handleInstallButtonClick());
+  }
+  if (els.installGuideCloseBtn) {
+    els.installGuideCloseBtn.addEventListener("click", () => closeInstallGuideModal());
+  }
+  if (els.installGuideModal) {
+    els.installGuideModal.addEventListener("click", (e) => {
+      if (e.target === els.installGuideModal) {
+        closeInstallGuideModal();
+      }
+    });
+  }
+
   // Scripture reader controls
   els.scriptureScopeGroup.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-scripture-scope]");
@@ -2244,6 +2742,7 @@ function bindEvents() {
         session.chapterKey = assigned[0];
       }
     }
+    saveScriptureSessions();
     renderScripture();
   });
 
@@ -2252,6 +2751,7 @@ function bindEvents() {
     if (!btn || !state.selectedMember) return;
     const session = getScriptureSession(state.selectedMember);
     session.mode = btn.dataset.scriptureMode;
+    saveScriptureSessions();
     renderScripture();
   });
 
@@ -2260,6 +2760,7 @@ function bindEvents() {
     if (!btn || !state.selectedMember || !btn.dataset.scriptureCh) return;
     const session = getScriptureSession(state.selectedMember);
     session.chapterKey = btn.dataset.scriptureCh;
+    saveScriptureSessions();
     renderScripture();
   });
 
@@ -2267,6 +2768,7 @@ function bindEvents() {
     if (!state.selectedMember) return;
     const session = getScriptureSession(state.selectedMember);
     session.refOpen = !session.refOpen;
+    saveScriptureSessions();
     renderScripture();
   });
 
@@ -2275,6 +2777,7 @@ function bindEvents() {
     if (!btn || !state.selectedMember || !btn.dataset.scriptureCh) return;
     const session = getScriptureSession(state.selectedMember);
     session.chapterKey = btn.dataset.scriptureCh;
+    saveScriptureSessions();
     renderScripture();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
@@ -2290,6 +2793,10 @@ function bindEvents() {
   // Global keyboard shortcuts (when not typing in an input)
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (els.installGuideModal && !els.installGuideModal.hidden) {
+        closeInstallGuideModal();
+        return;
+      }
       if (!els.presencePopover.hidden) {
         closePresencePopover();
         return;
@@ -2319,7 +2826,7 @@ function bindEvents() {
       }
     }
 
-    if (!els.identityModal.hidden) return;
+    if (!els.identityModal.hidden || (els.installGuideModal && !els.installGuideModal.hidden)) return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
@@ -2340,20 +2847,51 @@ function init() {
   applyGuideFontSize(state.guideFontSize);
   updateChatMuteUi();
   bindEvents();
-  renderAll();
-  switchView("home");
-  window.__DASHBOARD_BOOTED__ = true;
-  cleanReloadQueryParams();
-  syncInitialProgress();
-  syncInitialMessages();
+  hydrateChatFromCache();
+  updateConnectivityUi();
+  updateInstallButtonVisibility();
+
+  // Capture browser install prompt for Android & Desktop one-tap install
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButtonVisibility();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    closeInstallGuideModal();
+    updateInstallButtonVisibility();
+    showToast("MFBC Quiz Bee installed — ready for offline study!", "success");
+  });
 
   if (state.sessionMember) {
+    const savedView = loadSavedLastView();
+    if (savedView && savedView.day) {
+      state.selectedDay = savedView.day;
+    }
+    const initialMember = (savedView && savedView.member) || state.sessionMember;
+    const initialView =
+      savedView && ["tracker", "guides", "scripture", "quiz"].includes(savedView.view)
+        ? savedView.view
+        : "tracker";
+    state.selectedMember = initialMember;
+    renderAll();
+    switchView(initialView);
     startOrUpdatePresence(state.sessionMember);
   } else {
+    renderAll();
+    switchView("home");
     openIdentityModal({ allowCancel: false });
   }
 
-  const unsubscribe = subscribeToProgress({
+  window.__DASHBOARD_BOOTED__ = true;
+  cleanReloadQueryParams();
+  registerServiceWorker();
+  syncInitialProgress();
+  syncInitialMessages();
+
+  progressSub = subscribeToProgress({
     onUpdate: (updatedState, row) => {
       state.progress = updatedState;
       if (!state.selectedMember) return;
@@ -2369,15 +2907,17 @@ function init() {
     }
   });
 
-  const unsubscribeMessages = subscribeToMessages({
+  messagesSub = subscribeToMessages({
     onMessage: (row) => appendIncomingMessage(row, { isLive: true }),
     onUpdate: (row) => applyMessageUpdate(row),
     onReactionAdd: (row) => {
       addReactionToState(row.message_id, row.member, row.emoji);
+      persistChatCacheFromState();
       renderChatMessages({ stickToBottom: false });
     },
     onReactionRemove: (row) => {
       removeReactionFromState(row.message_id, row.member, row.emoji);
+      persistChatCacheFromState();
       renderChatMessages({ stickToBottom: false });
     }
   });
@@ -2390,22 +2930,41 @@ function init() {
     }
   }, 120000);
 
+  window.addEventListener("offline", () => {
+    state.isOnline = false;
+    renderPresence();
+    updateConnectivityUi();
+    renderChatMessages({ stickToBottom: false });
+  });
+
   window.addEventListener("online", () => {
+    state.isOnline = true;
+    renderPresence();
+    updateConnectivityUi();
+    if (progressSub) progressSub.reconnect();
+    if (messagesSub) messagesSub.reconnect();
+    if (presenceClient) presenceClient.reconnect();
     syncInitialProgress();
     syncInitialMessages();
     checkForDashboardUpdate();
   });
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      syncInitialProgress();
-      syncInitialMessages();
-      checkForDashboardUpdate();
+      state.isOnline = navigator.onLine !== false;
+      updateConnectivityUi();
+      if (state.isOnline) {
+        syncInitialProgress();
+        syncInitialMessages();
+        checkForDashboardUpdate();
+      }
     }
   });
+
   window.addEventListener("beforeunload", () => {
     clearInterval(versionInterval);
-    unsubscribe();
-    unsubscribeMessages();
+    if (progressSub) progressSub.unsubscribe();
+    if (messagesSub) messagesSub.unsubscribe();
     if (presenceClient) presenceClient.unsubscribe();
   });
 }

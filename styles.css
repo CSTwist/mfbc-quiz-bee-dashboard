@@ -3547,9 +3547,196 @@ body.modal-open {
   }
 }
 
+/* =========================================================
+   PWA INSTALL BUTTON, OFFLINE STATUS & INSTALL GUIDE MODAL
+   ========================================================= */
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.offline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fdecc8;
+  background: rgba(143, 36, 30, 0.42);
+  border: 1px solid rgba(235, 198, 128, 0.42);
+  white-space: nowrap;
+}
+
+.offline-pill.is-syncing {
+  background: rgba(159, 113, 25, 0.36);
+  border-color: rgba(235, 208, 137, 0.55);
+}
+
+.offline-pill[hidden] {
+  display: none;
+}
+
+.offline-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.install-app-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.36rem 0.74rem;
+  border-radius: 999px;
+  background: rgba(200, 154, 56, 0.16);
+  color: #f7ebd0;
+  border: 1px solid rgba(200, 154, 56, 0.56);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.install-app-btn:hover {
+  background: rgba(200, 154, 56, 0.28);
+  border-color: #ebd089;
+  color: #fffaf0;
+}
+
+.install-app-btn[hidden] {
+  display: none;
+}
+
+.presence-avatar.is-offline::after {
+  background: #d97706;
+}
+
+.presence-status-pill.is-offline {
+  color: #9a5b13;
+}
+
+.presence-status-pill.is-offline .presence-online-dot {
+  background: #d97706;
+}
+
+.presence-offline-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.presence-offline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--subtle);
+  flex-shrink: 0;
+}
+
+.presence-offline-dot.is-ready {
+  background: var(--success);
+}
+
+.presence-offline-dot.is-offline {
+  background: #d97706;
+}
+
+.chat-offline-notice {
+  padding: 0.48rem 0.85rem;
+  background: var(--gold-soft);
+  border-top: 1px solid var(--gold-border);
+  color: #6b460a;
+  font-family: var(--font-ui);
+  font-size: 0.77rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.chat-offline-notice[hidden] {
+  display: none;
+}
+
+.chat-panel.is-offline .chat-composer-wrap {
+  opacity: 0.58;
+}
+
+.chat-panel.is-offline .chat-input,
+.chat-panel.is-offline .chat-emoji-trigger,
+.chat-panel.is-offline .chat-send-btn {
+  cursor: not-allowed;
+}
+
+.chat-panel.is-offline .chat-msg-actions {
+  display: none;
+}
+
+.install-guide-card {
+  max-width: 440px;
+}
+
+.install-guide-steps {
+  margin: 0.85rem 0 1.25rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  color: var(--text);
+  line-height: 1.48;
+}
+
+.install-icon-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.25rem;
+  border-radius: 3px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
 @media (max-width: 520px) {
   .site-header {
-    padding: 0.78rem 0.95rem;
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+    padding: 0.75rem 0.95rem;
+  }
+
+  .header-actions {
+    gap: 0.38rem;
+    margin-left: auto;
+  }
+
+  .offline-pill {
+    padding: 0.22rem 0.5rem;
+    font-size: 0.7rem;
+  }
+
+  .install-app-btn {
+    padding: 0.28rem 0.54rem;
+    font-size: 0.72rem;
   }
 
   .presence-avatar {
@@ -3560,7 +3747,7 @@ body.modal-open {
   }
 
   .presence-popover {
-    width: min(248px, calc(100vw - 1.5rem));
+    width: min(268px, calc(100vw - 1.5rem));
   }
 
   .identity-modal-card {
@@ -3690,6 +3877,8 @@ body.modal-open {
   .scripture-footer-nav,
   .chapter-read-btn,
   .presence-bar,
+  .install-app-btn,
+  .offline-pill,
   .identity-modal-backdrop,
   .chat-widget,
   .update-banner,

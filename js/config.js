@@ -1,4 +1,4 @@
-export const APP_VERSION = "20261223-001502";
+export const APP_VERSION = "20261226-100136";
 
 export const EVENT_CONFIG = {
   title: "MFBC YP — Bible Quiz Bee Dashboard",

@@ -1,0 +1,34 @@
+{
+  "id": "./",
+  "name": "MFBC YP — Bible Quiz Bee Dashboard",
+  "short_name": "MFBC Quiz Bee",
+  "description": "Offline-ready team study hub, KJV/BSB parallel Scripture reader, study guides, and KJV quiz for the 77th VFFBC-AFC Keswick Conference Ultimate Bible Quiz Bee.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f3ecde",
+  "theme_color": "#211913",
+  "categories": ["education", "books"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
